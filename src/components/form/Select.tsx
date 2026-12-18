@@ -19,6 +19,7 @@ export interface SelectProps {
   disabled?: boolean;
   size?: "sm" | "md";
   align?: "left" | "right";
+  minimal?: boolean;
 }
 
 export default function Select({
@@ -31,6 +32,7 @@ export default function Select({
   disabled = false,
   size = "md",
   align = "left",
+  minimal = false,
 }: SelectProps) {
   const currentValue = value !== undefined ? value : defaultValue;
 
@@ -50,6 +52,7 @@ export default function Select({
       disabled={disabled}
       size={size}
       align={align}
+      minimal={minimal}
     />
   );
 }

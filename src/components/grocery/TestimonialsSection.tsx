@@ -1,7 +1,6 @@
 "use client";
 
 import React from "react";
-import { motion } from "framer-motion";
 import { useLocale } from "next-intl";
 import { ShieldCheckIcon, StarIcon } from "@/icons";
 
@@ -93,58 +92,48 @@ export const TestimonialsSection: React.FC = () => {
   const testimonials = isEs ? TESTIMONIALS_ES : TESTIMONIALS_EN;
 
   return (
-    <div className="mt-16 w-full">
-      {/* Section Header */}
-      <div className="text-center max-w-xl mx-auto pb-8">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100/90 px-3 py-1 text-xs font-black tracking-wider uppercase text-emerald-800 shadow-xs dark:bg-emerald-950/80 dark:text-emerald-300">
-          {isEs ? "⭐ Historias Reales de Clientes" : "⭐ Real Customer Stories"}
+    <section className="mt-12 w-full">
+      <div className="mx-auto max-w-xl pb-6 text-center">
+        <span className="inline-block rounded-md border border-[#009B59]/20 bg-[#EAF8F1] px-3 py-1 text-xs font-medium text-[#007D48] dark:border-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-300">
+          {isEs ? "Opiniones de Clientes" : "Customer Reviews"}
         </span>
-        <h3 className="mt-3 font-outfit text-2xl sm:text-3xl font-black tracking-tight text-gray-900 dark:text-white">
+        <h3 className="mt-3 text-xl sm:text-2xl font-bold tracking-tight text-[#172033] dark:text-white">
           {isEs ? "Más de 12.000 hogares felices en España" : "Loved by 12,000+ Happy Kitchens"}
         </h3>
-        <p className="mt-1 text-xs sm:text-sm font-medium text-gray-500 dark:text-emerald-300/70">
+        <p className="mt-1 text-xs sm:text-sm text-[#6B7280] dark:text-gray-400">
           {isEs
             ? "Descubre por qué tantas familias en España confían en SuperBarrio para su compra diaria"
             : "Discover why neighborhood households trust SuperBarrio for daily groceries"}
         </p>
       </div>
 
-      {/* Testimonials Cards: Swipeable carousel on mobile, 3-column grid on desktop */}
-      <div className="flex overflow-x-auto gap-4 pb-3 no-scrollbar snap-x md:grid md:grid-cols-3 md:gap-6 md:pb-0">
-        {testimonials.map((item, index) => (
-          <motion.div
+      <div className="flex overflow-x-auto gap-4 pb-2 no-scrollbar snap-x md:grid md:grid-cols-3 md:gap-5 md:pb-0">
+        {testimonials.map((item) => (
+          <div
             key={item.id}
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-40px" }}
-            transition={{ duration: 0.5, delay: index * 0.12 }}
-            whileHover={{ y: -6 }}
-            className="w-[280px] sm:w-[320px] md:w-auto shrink-0 snap-center flex flex-col justify-between rounded-2xl sm:rounded-3xl border border-gray-200/80 bg-white/80 p-5 sm:p-6 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.06)] backdrop-blur-sm transition-all hover:border-emerald-300 hover:shadow-[0_16px_32px_-8px_rgba(22,163,74,0.18)] dark:border-emerald-950/60 dark:bg-[#071910]/70 dark:hover:border-emerald-800"
+            className="w-[280px] sm:w-[320px] md:w-auto shrink-0 snap-center flex flex-col justify-between rounded-xl border border-[#E5E9ED] bg-white p-5 sm:p-6 dark:border-gray-800 dark:bg-gray-900"
           >
             <div>
-              {/* Star Rating & Verified Badge */}
               <div className="flex items-center justify-between pb-3">
-                <div className="flex items-center gap-1 text-amber-500 text-sm">
+                <div className="flex items-center gap-0.5">
                   {Array.from({ length: item.stars }).map((_, i) => (
                     <StarIcon key={i} className="h-3.5 w-3.5 fill-amber-500 text-amber-500" />
                   ))}
                 </div>
-                <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
+                <span className="inline-flex items-center gap-1 text-xs font-medium text-[#009B59]">
                   <ShieldCheckIcon className="h-3.5 w-3.5" />
-                  <span>{isEs ? "Comprador Verificado" : "Verified Buyer"}</span>
+                  <span>{isEs ? "Verificado" : "Verified"}</span>
                 </span>
               </div>
 
-              {/* Quote */}
-              <p className="text-xs sm:text-sm text-gray-700 dark:text-gray-300 leading-relaxed font-medium italic">
+              <p className="text-xs sm:text-sm text-[#172033] dark:text-gray-300 leading-relaxed">
                 &ldquo;{item.quote}&rdquo;
               </p>
             </div>
 
-            {/* Customer Profile & Favorite Item */}
-            <div className="mt-6 border-t border-gray-100 pt-4 dark:border-emerald-950/60">
+            <div className="mt-5 border-t border-[#E5E9ED] pt-4 dark:border-gray-800">
               <div className="flex items-center gap-3">
-                <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-full ring-2 ring-emerald-500/40 shadow-sm bg-gray-100 dark:bg-emerald-950">
+                <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-full border border-[#E5E9ED] bg-[#F8FAF9] dark:border-gray-700">
                   <img
                     src={item.avatar}
                     alt={item.name}
@@ -153,29 +142,28 @@ export const TestimonialsSection: React.FC = () => {
                     onError={(e) => {
                       (e.currentTarget as HTMLImageElement).src = `https://ui-avatars.com/api/?name=${encodeURIComponent(
                         item.name
-                      )}&background=10b981&color=fff&bold=true`;
+                      )}&background=009B59&color=fff&bold=true`;
                     }}
                   />
                 </div>
-                <div>
-                  <h4 className="font-outfit text-sm font-extrabold text-gray-900 dark:text-white">
+                <div className="min-w-0">
+                  <h4 className="truncate text-sm font-semibold text-[#172033] dark:text-white">
                     {item.name}
                   </h4>
-                  <p className="text-[10px] font-bold text-gray-400 dark:text-emerald-400/60">
+                  <p className="truncate text-xs text-[#6B7280] dark:text-gray-400">
                     {item.role}
                   </p>
-                  <p className="mt-0.5 text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
+                  <p className="mt-0.5 truncate text-[11px] font-medium text-[#009B59]">
                     {isEs ? "Favorito:" : "Favorite:"} {item.favoriteItem}
                   </p>
                 </div>
               </div>
             </div>
-          </motion.div>
+          </div>
         ))}
       </div>
-    </div>
+    </section>
   );
 };
 
 export default TestimonialsSection;
-

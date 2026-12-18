@@ -5,7 +5,7 @@ import Image from "next/image";
 import { GroceryProduct } from "@/types/grocery";
 import { getProductLocalized } from "@/data/groceryData";
 import { useGroceryCart } from "@/context/GroceryCartContext";
-import { HeartIcon, EyeIcon, StarIcon } from "@/icons";
+import { HeartIcon, StarIcon } from "@/icons";
 import { useLocale, useTranslations } from "next-intl";
 import { formatPrice } from "@/utils/currency";
 import { toast } from "sonner";
@@ -96,20 +96,23 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(function Produ
           handleCardClick();
         }
       }}
-      className="group relative flex h-full flex-col justify-between rounded-2xl sm:rounded-3xl border border-gray-200/80 bg-white p-2.5 sm:p-4 shadow-xs transition-all duration-200 hover:-translate-y-1.5 hover:border-emerald-300 hover:shadow-[0_16px_32px_-8px_rgba(22,163,74,0.18)] dark:border-emerald-950/80 dark:bg-[#071d12]/70 dark:hover:border-emerald-700/80 dark:hover:shadow-[0_16px_32px_-8px_rgba(34,197,94,0.15)] cursor-pointer select-none overflow-hidden focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none"
+      className="group flex h-full flex-col justify-between rounded-xl border border-[#E5E9ED] bg-white p-3 sm:p-4 hover:border-[#009B59] dark:border-gray-800 dark:bg-gray-900 dark:hover:border-emerald-500 cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-[#009B59]"
     >
-      {/* High-Performance Pure CSS Ambient Glow on Hover (Zero Re-renders) */}
-      <div
-        className="pointer-events-none absolute inset-0 rounded-2xl sm:rounded-3xl opacity-0 transition-opacity duration-300 group-hover:opacity-100 -z-0 bg-[radial-gradient(circle_at_50%_40%,rgba(22,163,74,0.14),transparent_70%)]"
-      />
-
-      <div className="relative z-10 flex flex-1 flex-col justify-between">
-        {/* Product Visual Container with Static Light Background for Instant Zero-Jank Loading */}
-        <div ref={imageRef} className="relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-xl sm:rounded-2xl bg-gray-100/90 dark:bg-emerald-950/40">
+      <div className="flex flex-1 flex-col justify-between">
+        {/* Product Image Container */}
+        <div
+          ref={imageRef}
+          className="relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-lg border border-[#E5E9ED] bg-[#F8FAF9] dark:border-gray-800 dark:bg-gray-800"
+        >
           {imageError ? (
-            /* Inline SVG fallback — never shows broken icon box */
-            <div className="flex h-full w-full items-center justify-center bg-gray-100 dark:bg-gray-800">
-              <svg className="h-12 w-12 text-gray-300 dark:text-gray-600" fill="none" viewBox="0 0 48 48" stroke="currentColor" strokeWidth={1.2}>
+            <div className="flex h-full w-full items-center justify-center bg-[#F8FAF9] dark:bg-gray-800">
+              <svg
+                className="h-10 w-10 text-[#94A3B8]"
+                fill="none"
+                viewBox="0 0 48 48"
+                stroke="currentColor"
+                strokeWidth={1.2}
+              >
                 <rect x="4" y="4" width="40" height="40" rx="8" />
                 <circle cx="18" cy="18" r="4" />
                 <path d="M4 32l10-10 8 8 6-6 10 10" />
@@ -121,118 +124,110 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(function Produ
               alt={localized.name}
               fill
               sizes="(max-width: 640px) 50vw, (max-width: 1024px) 25vw, 20vw"
-              className="object-cover transition-transform duration-300 ease-out group-hover:scale-[1.07]"
+              className="object-cover"
               loading="lazy"
               decoding="async"
               onError={() => setImageError(true)}
             />
           )}
 
-          {/* Offer / Category Badge (Static, crisp, GPU-friendly) */}
+          {/* Top-Left Clean Offer/Category Tag */}
           {localized.badge && (
-            <div className="absolute start-1.5 top-1.5 sm:start-2.5 sm:top-2.5 z-10 max-w-[65%]">
-              <span className="block truncate rounded-full bg-gradient-to-r from-emerald-600 to-teal-600 px-2 py-0.5 text-[9px] sm:text-[10px] font-black tracking-wide text-white shadow-xs">
+            <div className="absolute start-2 top-2 z-10 max-w-[65%]">
+              <span className="block truncate rounded-md border border-[#009B59]/20 bg-[#EAF8F1] px-2 py-0.5 text-[10px] font-medium text-[#007D48] dark:border-emerald-800 dark:bg-emerald-950/90 dark:text-emerald-300">
                 {localized.badge}
               </span>
             </div>
           )}
 
-          {/* Top-Right Heart Wishlist Button */}
+          {/* Top-Right Wishlist Button */}
           <button
             type="button"
             onClick={handleWishlistClick}
-            className="absolute end-1.5 top-1.5 sm:end-2.5 sm:top-2.5 z-20 flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-full bg-white/90 shadow-sm backdrop-blur-md transition-transform hover:scale-110 active:scale-90 dark:bg-gray-900/90"
+            className="absolute end-2 top-2 z-20 flex h-7 w-7 items-center justify-center rounded-full border border-[#E5E9ED] bg-white dark:border-gray-700 dark:bg-gray-900"
             title="Add to Wishlist"
+            aria-label={isEs ? "Añadir a favoritos" : "Add to wishlist"}
           >
             <HeartIcon
-              className={`h-3.5 w-3.5 sm:h-4 sm:w-4 transition-colors ${
+              className={`h-3.5 w-3.5 ${
                 wishlisted
-                  ? "fill-rose-500 text-rose-500"
-                  : "text-gray-400 dark:text-gray-500 hover:text-rose-500"
+                  ? "fill-[#DC2626] text-[#DC2626]"
+                  : "text-[#94A3B8] hover:text-[#DC2626]"
               }`}
             />
           </button>
 
-          {/* Quick View Hover Eye Overlay */}
-          <div className="pointer-events-none absolute inset-0 z-10 hidden sm:flex items-center justify-center bg-black/20 opacity-0 backdrop-blur-[1px] transition-opacity duration-200 group-hover:opacity-100">
-            <span className="flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-[11px] font-bold text-gray-800 shadow-md backdrop-blur-md dark:bg-gray-900/95 dark:text-white">
-              <EyeIcon className="h-3.5 w-3.5 text-gray-700 dark:text-gray-300" />
-              <span>{isEs ? "Vista rápida" : "Quick View"}</span>
-            </span>
-          </div>
-
-          {/* Bottom Floating Rating Tag */}
-          <div className="absolute end-1.5 bottom-1.5 sm:end-2 sm:bottom-2 z-10 flex items-center gap-0.5 sm:gap-1 rounded-full bg-white/95 px-1.5 sm:px-2 py-0.5 text-[9px] sm:text-[10px] font-black text-gray-800 shadow-sm backdrop-blur-md dark:bg-gray-900/95 dark:text-gray-100">
-            <StarIcon className="h-2.5 w-2.5 sm:h-3 sm:w-3 text-amber-500 fill-amber-500" />
+          {/* Bottom-Right Rating Tag */}
+          <div className="absolute end-2 bottom-2 z-10 flex items-center gap-1 rounded-md border border-[#E5E9ED] bg-white px-1.5 py-0.5 text-[10px] font-medium text-[#172033] dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200">
+            <StarIcon className="h-2.5 w-2.5 text-amber-500 fill-amber-500" />
             <span>{product.rating}</span>
           </div>
         </div>
 
-        {/* Product Info with guaranteed consistent line clamping & min-height */}
-        <div className="mt-2 sm:mt-3 flex-1 flex flex-col justify-between">
+        {/* Product Info */}
+        <div className="mt-3 flex-1 flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between text-[10px] sm:text-[11px] font-semibold text-gray-500 dark:text-emerald-300/70">
+            <div className="flex items-center justify-between gap-1 text-[11px] text-[#6B7280] dark:text-gray-400">
               <span className="truncate">{localized.unit}</span>
               {localized.origin && (
-                <span className="ms-1 truncate rounded-md bg-gray-100 px-1.5 py-0.5 text-[9px] sm:text-[10px] font-bold text-gray-600 dark:bg-emerald-950/60 dark:text-emerald-300">
+                <span className="truncate rounded border border-[#E5E9ED] bg-[#F8FAF9] px-1.5 py-0.5 text-[10px] text-[#6B7280] dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300">
                   {localized.origin}
                 </span>
               )}
             </div>
 
-            <h4 className="mt-1 font-outfit line-clamp-2 min-h-[2.1rem] sm:min-h-[2.5rem] text-xs sm:text-sm font-black text-gray-900 transition-colors duration-200 group-hover:text-emerald-600 dark:text-white dark:group-hover:text-emerald-400 leading-snug">
+            <h4 className="mt-1.5 line-clamp-2 min-h-[2.4rem] text-xs sm:text-sm font-semibold text-[#172033] group-hover:text-[#009B59] dark:text-white dark:group-hover:text-emerald-400 leading-snug">
               {localized.name}
             </h4>
           </div>
         </div>
       </div>
 
-      {/* Bottom Pricing & Dynamic Add Button / Stepper */}
-      <div className="mt-2.5 sm:mt-3 flex items-center justify-between gap-1.5 border-t border-gray-100 pt-2 sm:pt-2.5 dark:border-emerald-950/60">
+      {/* Price & Add Control */}
+      <div className="mt-3 flex items-center justify-between gap-2 border-t border-[#E5E9ED] pt-3 dark:border-gray-800">
         <div className="flex flex-col min-w-0">
-          <span className="font-outfit text-xs sm:text-base font-black text-gray-900 dark:text-white truncate">
+          <span className="text-sm sm:text-base font-bold text-[#172033] dark:text-white truncate">
             {formatPrice(product.price, locale)}
           </span>
           {product.originalPrice && (
-            <span className="text-[10px] sm:text-xs text-gray-400 line-through dark:text-gray-500 font-medium truncate">
+            <span className="text-xs text-[#94A3B8] line-through truncate">
               {formatPrice(product.originalPrice, locale)}
             </span>
           )}
         </div>
 
-        {/* Stepper / Add Button with Zero-Jank CSS Transitions */}
         <div className="shrink-0" onClick={(e) => e.stopPropagation()}>
           {quantity === 0 ? (
             <button
               type="button"
               onClick={handleAdd}
-              className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-emerald-500/60 bg-emerald-50/80 px-2 sm:px-3 py-1 sm:py-1.5 text-[10px] sm:text-xs font-black text-emerald-700 shadow-xs transition-all duration-150 hover:bg-emerald-600 hover:text-white hover:scale-105 active:scale-95 dark:border-emerald-500/80 dark:bg-emerald-950/40 dark:text-emerald-300 dark:hover:bg-emerald-600 dark:hover:text-white whitespace-nowrap"
+              className="inline-flex h-8 shrink-0 items-center gap-1 rounded-lg border border-[#009B59] bg-white px-2.5 sm:px-3 text-xs font-medium text-[#009B59] hover:bg-[#009B59] hover:text-white dark:border-emerald-500 dark:bg-gray-900 dark:text-emerald-400 dark:hover:bg-emerald-600 dark:hover:text-white whitespace-nowrap"
             >
-              <span className="text-xs sm:text-sm font-black">+</span>
+              <span>+</span>
               <span>{t("addToCart")}</span>
             </button>
           ) : (
-            <div
-              className="inline-flex items-center rounded-xl bg-gradient-to-r from-emerald-600 to-green-600 text-white shadow-md shadow-emerald-600/30 overflow-hidden"
-            >
+            <div className="inline-flex h-8 items-center rounded-lg bg-[#009B59] text-white overflow-hidden">
               <button
                 type="button"
                 onClick={handleDecrement}
-                className="flex h-6 w-6 sm:h-7 sm:w-7 items-center justify-center text-xs font-black hover:bg-emerald-700/60 active:scale-90 transition-colors"
+                className="flex h-full w-6 sm:w-7 items-center justify-center text-xs font-medium hover:bg-[#007D48]"
                 title="Decrease"
+                aria-label="Decrease quantity"
               >
                 -
               </button>
 
-              <span className="px-1.5 sm:px-2 text-[11px] sm:text-xs font-black min-w-4 sm:min-w-5 text-center select-none">
+              <span className="min-w-5 px-1 text-center text-xs font-semibold select-none">
                 {quantity}
               </span>
 
               <button
                 type="button"
                 onClick={handleIncrement}
-                className="flex h-6 w-6 sm:h-7 sm:w-7 items-center justify-center text-xs font-black hover:bg-emerald-700/60 active:scale-90 transition-colors"
+                className="flex h-full w-6 sm:w-7 items-center justify-center text-xs font-medium hover:bg-[#007D48]"
                 title="Increase"
+                aria-label="Increase quantity"
               >
                 +
               </button>

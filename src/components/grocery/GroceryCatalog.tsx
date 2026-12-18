@@ -11,11 +11,9 @@ import { GroceryProduct } from "@/types/grocery";
 import { useGroceryCart } from "@/context/GroceryCartContext";
 import { useLocale, useTranslations } from "next-intl";
 import { SearchIcon } from "@/icons";
-import { motion, AnimatePresence } from "framer-motion";
 import { searchGroceryWithFuzzy } from "@/utils/fuzzySearch";
 import { ProductGridSkeleton } from "@/components/grocery/GrocerySkeleton";
 
-// Dynamically import heavy below-the-fold components
 const RecentlyViewedSection = dynamic(
   () => import("@/components/grocery/RecentlyViewedSection").then((m) => ({ default: m.RecentlyViewedSection ?? m.default })),
   { ssr: false },
@@ -51,25 +49,20 @@ export const GroceryCatalog: React.FC = () => {
   );
   const [isFiltering, setIsFiltering] = useState(false);
 
-  // ─── High-Performance Infinite Scroll & Virtual Rendering ───
-  // Initial 40 products (8 rows on 5-col desktop, 20 rows on mobile)
   const INITIAL_BATCH = 40;
-  // Load 30 products per chunk (6 full rows)
   const BATCH_SIZE = 30;
   const [visibleCount, setVisibleCount] = useState(INITIAL_BATCH);
   const loadMoreObserverRef = useRef<HTMLDivElement>(null);
 
-  // Reset pagination on category or filter change
   useEffect(() => {
     setVisibleCount(INITIAL_BATCH);
   }, [activeCategory, searchQuery, sortBy, filterInStockOnly, filterOnSaleOnly]);
 
-  // Micro skeleton shimmer feedback when user changes category
   useEffect(() => {
     setIsFiltering(true);
     const timer = setTimeout(() => {
       setIsFiltering(false);
-    }, 140);
+    }, 100);
     return () => clearTimeout(timer);
   }, [activeCategory]);
 
@@ -88,31 +81,23 @@ export const GroceryCatalog: React.FC = () => {
 
   const { filteredProducts, autoCorrection } = useMemo(() => {
     let base = products.filter((product) => {
-      // Category check
       const matchesCategory =
         activeCategory === "all" || product.category === activeCategory;
-
-      // In stock only filter
       const matchesStock = !filterInStockOnly || product.inStock;
-
-      // On sale filter
       const matchesSale =
         !filterOnSaleOnly ||
         Boolean(product.originalPrice && product.originalPrice > product.price);
-
       return matchesCategory && matchesStock && matchesSale;
     });
 
     let didYouMean: string | undefined = undefined;
 
-    // Intelligent Fuzzy Search with Typo Tolerance
     if (searchQuery.trim()) {
       const fuzzy = searchGroceryWithFuzzy(base, searchQuery, locale);
       base = fuzzy.results;
       didYouMean = fuzzy.didYouMean;
     }
 
-    // Apply Sorting
     switch (sortBy) {
       case "price-asc":
         base = [...base].sort((a, b) => a.price - b.price);
@@ -132,7 +117,6 @@ export const GroceryCatalog: React.FC = () => {
         break;
       case "featured":
       default:
-        // Keep catalog order
         break;
     }
 
@@ -153,8 +137,6 @@ export const GroceryCatalog: React.FC = () => {
   );
   const hasMore = visibleCount < filteredProducts.length;
 
-  // Ultra-responsive IntersectionObserver with 1000px lookahead buffer
-  // Pre-fetches the next 30 items BEFORE the user reaches the bottom
   useEffect(() => {
     if (!hasMore) return;
     const target = loadMoreObserverRef.current;
@@ -178,130 +160,99 @@ export const GroceryCatalog: React.FC = () => {
   }, [hasMore, visibleCount, filteredProducts.length]);
 
   return (
-    <div className="mx-auto w-full max-w-[1920px] px-3 py-3 sm:px-6 md:py-8 lg:px-8 xl:px-10 pb-20 md:pb-8">
-      {/* Top Hero Promotions */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4, ease: "easeOut" }}
-      >
-        <GroceryHeroBanner />
-      </motion.div>
+    <>
+      <GroceryHeroBanner />
 
-      {/* Sticky Category Pills Bar */}
-      <motion.div
-        initial={{ opacity: 0, y: 15 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.35, delay: 0.08, ease: "easeOut" }}
-        className="mt-2.5 sm:mt-6"
-      >
+      <div className="mx-auto w-full max-w-[1920px] px-3 py-4 sm:px-6 md:py-6 lg:px-8 xl:px-10 pb-20 md:pb-10">
+        {/* Sticky Category Bar */}
         <CategoryBar />
-      </motion.div>
 
-      {/* Infinite Organic Ticker Marquee Strip */}
-      <div className="hidden sm:block">
+        {/* Calm Store Trust Highlights */}
         <MarqueeStrip />
-      </div>
 
-      {/* Products Catalog Grid */}
-      <div id="grocery-catalog" className="mt-4 sm:mt-8 scroll-mt-32">
-        {/* Section Header */}
-        <div className="flex items-center justify-between pb-3">
-          <div>
-            <h3 className="font-outfit text-xl sm:text-2xl font-black tracking-tight text-gray-900 dark:text-white">
-              {searchQuery
-                ? (isEs ? `Búsqueda: "${searchQuery}"` : `Search: "${searchQuery}"`)
-                : activeCategory === "all"
-                ? t("popularEssentials")
-                : t("categoryItems")}
-            </h3>
-            <p className="text-xs font-semibold text-gray-500 dark:text-emerald-300/70">
-              {t("showingItems", { count: filteredProducts.length })}
-            </p>
-          </div>
-
-          {searchQuery && (
-            <button
-              type="button"
-              onClick={() => setSearchQuery("")}
-              className="rounded-xl border border-gray-200 bg-white px-3.5 py-1.5 text-xs font-bold text-gray-700 shadow-xs hover:bg-gray-50 active:scale-95 dark:border-emerald-950/80 dark:bg-gray-900 dark:text-gray-300 transition-all"
-            >
-              {t("clearSearch")}
-            </button>
-          )}
-        </div>
-
-        {/* Typo Auto-Correction Notification Banner */}
-        {searchQuery && autoCorrection && (
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-500/30 bg-emerald-50/80 p-3.5 backdrop-blur-sm dark:border-emerald-700/50 dark:bg-emerald-950/40 shadow-xs">
-            <div className="flex items-center gap-2 text-xs sm:text-sm text-emerald-900 dark:text-emerald-200">
-              <span className="text-base">✨</span>
-              <span>
-                {isEs ? "Mostrando resultados para" : "Showing results for"}:{" "}
-                <strong className="font-extrabold text-emerald-700 dark:text-emerald-300 underline">
-                  "{autoCorrection}"
-                </strong>
-              </span>
-              <span className="text-xs text-gray-500 dark:text-gray-400">
-                ({isEs ? `corregido automáticamente de "${searchQuery}"` : `auto-corrected from "${searchQuery}"`})
-              </span>
+        {/* Products Catalog Grid */}
+        <div id="grocery-catalog" className="mt-5 sm:mt-6 scroll-mt-32">
+          {/* Section Heading */}
+          <div className="flex items-center justify-between pb-3">
+            <div>
+              <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-[#172033] dark:text-white">
+                {searchQuery
+                  ? isEs
+                    ? `Búsqueda: "${searchQuery}"`
+                    : `Search: "${searchQuery}"`
+                  : activeCategory === "all"
+                  ? t("popularEssentials")
+                  : t("categoryItems")}
+              </h3>
+              <p className="mt-0.5 text-xs text-[#6B7280] dark:text-gray-400">
+                {t("showingItems", { count: filteredProducts.length })}
+              </p>
             </div>
-            <button
-              onClick={() => setSearchQuery(autoCorrection)}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-1.5 text-xs font-bold text-white shadow-xs transition hover:bg-emerald-700 active:scale-95 dark:bg-emerald-500 dark:hover:bg-emerald-400 dark:text-gray-950"
-            >
-              <span>✓</span>
-              <span>{isEs ? `Aceptar "${autoCorrection}"` : `Apply "${autoCorrection}"`}</span>
-            </button>
+
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery("")}
+                className="h-9 rounded-lg border border-[#E5E9ED] bg-white px-3.5 text-xs font-medium text-[#172033] hover:border-[#009B59] hover:text-[#009B59] dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200"
+              >
+                {t("clearSearch")}
+              </button>
+            )}
           </div>
-        )}
 
-        {/* Sort & Filter Bar */}
-        <div className="relative z-30">
-          <SortFilterBar totalCount={filteredProducts.length} />
-        </div>
-
-        {/* Empty State vs Optimized Product Grid vs Skeleton */}
-        <AnimatePresence mode="wait">
-          {isFiltering ? (
-            <motion.div
-              key="filtering-skeleton"
-              initial={{ opacity: 0.6 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.12 }}
-            >
-              <ProductGridSkeleton count={10} />
-            </motion.div>
-          ) : filteredProducts.length === 0 ? (
-            <motion.div
-              key="empty-state"
-              initial={{ opacity: 0, scale: 0.98 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.98 }}
-              transition={{ duration: 0.2 }}
-              className="flex flex-col items-center justify-center rounded-3xl border border-gray-200/80 bg-white p-12 text-center shadow-sm dark:border-emerald-950/60 dark:bg-[#071d12]/60"
-            >
-              <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400">
-                <SearchIcon className="h-8 w-8 stroke-[1.5]" />
+          {/* Typo Auto-Correction Banner */}
+          {searchQuery && autoCorrection && (
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#009B59]/25 bg-[#EAF8F1] px-4 py-3 dark:border-emerald-900 dark:bg-emerald-950/40">
+              <div className="flex items-center gap-2 text-xs sm:text-sm text-[#172033] dark:text-emerald-200">
+                <span>
+                  {isEs ? "Mostrando resultados para" : "Showing results for"}:{" "}
+                  <strong className="font-semibold text-[#007D48] dark:text-emerald-300 underline">
+                    &ldquo;{autoCorrection}&rdquo;
+                  </strong>
+                </span>
+                <span className="text-xs text-[#6B7280] dark:text-gray-400">
+                  ({isEs ? `corregido de "${searchQuery}"` : `auto-corrected from "${searchQuery}"`})
+                </span>
               </div>
-              <h4 className="mt-4 font-outfit text-lg font-bold text-gray-900 dark:text-white">
+              <button
+                type="button"
+                onClick={() => setSearchQuery(autoCorrection)}
+                className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#009B59] hover:bg-[#007D48] px-3 text-xs font-medium text-white"
+              >
+                <span>✓</span>
+                <span>{isEs ? `Aplicar "${autoCorrection}"` : `Apply "${autoCorrection}"`}</span>
+              </button>
+            </div>
+          )}
+
+          {/* Filter & Sort Toolbar */}
+          <SortFilterBar totalCount={filteredProducts.length} />
+
+          {/* Catalog Grid */}
+          {isFiltering ? (
+            <ProductGridSkeleton count={10} />
+          ) : filteredProducts.length === 0 ? (
+            <div className="flex flex-col items-center justify-center rounded-xl border border-[#E5E9ED] bg-white p-10 sm:p-12 text-center dark:border-gray-800 dark:bg-gray-900">
+              <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-[#EAF8F1] text-[#009B59] dark:bg-emerald-950/60 dark:text-emerald-400">
+                <SearchIcon className="h-6 w-6 stroke-[1.5]" />
+              </div>
+              <h4 className="mt-4 text-lg font-bold text-[#172033] dark:text-white">
                 {t("noItemsTitle")}
               </h4>
-              <p className="mt-1 text-xs text-gray-500 dark:text-gray-400 max-w-sm">
+              <p className="mt-1 text-xs sm:text-sm text-[#6B7280] dark:text-gray-400 max-w-sm">
                 {t("noItemsDesc")}
               </p>
-              
-              {/* Popular Search Suggestions on Empty State */}
+
               <div className="mt-4 flex flex-wrap items-center justify-center gap-1.5 max-w-md">
-                <span className="text-[11px] font-medium text-gray-400 dark:text-emerald-400/70 w-full mb-1">
+                <span className="text-xs text-[#6B7280] dark:text-gray-400 w-full mb-1">
                   {isEs ? "Prueba buscando alimentos populares:" : "Try searching popular essentials:"}
                 </span>
                 {["Plátanos", "Tomates", "Manzanas", "Aguacates", "Fresas", "Patatas", "Leche"].map((term) => (
                   <button
                     key={term}
+                    type="button"
                     onClick={() => setSearchQuery(term)}
-                    className="rounded-lg border border-gray-200 bg-gray-50 px-2.5 py-1 text-xs font-semibold text-gray-700 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-300 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-300 dark:hover:bg-emerald-900/60 transition-colors"
+                    className="h-8 rounded-lg border border-[#E5E9ED] bg-[#F8FAF9] px-3 text-xs font-medium text-[#172033] hover:border-[#009B59] hover:text-[#009B59] dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
                   >
                     {term}
                   </button>
@@ -309,18 +260,16 @@ export const GroceryCatalog: React.FC = () => {
               </div>
 
               <button
+                type="button"
                 onClick={() => setSearchQuery("")}
-                className="mt-5 rounded-2xl bg-gradient-to-r from-emerald-600 to-green-600 px-5 py-2.5 text-xs font-bold text-white shadow-md shadow-emerald-600/30 transition-transform hover:scale-105 active:scale-95"
+                className="mt-5 h-10 rounded-lg bg-[#009B59] hover:bg-[#007D48] px-5 text-xs font-medium text-white"
               >
                 {t("showAll")}
               </button>
-            </motion.div>
+            </div>
           ) : (
             <>
-              {/* Native Virtualized Grid with CSS content-visibility: auto */}
-              <div
-                className="relative z-10 grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-5 2xl:grid-cols-5 gap-y-4 sm:gap-y-6"
-              >
+              <div className="relative z-10 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 lg:grid-cols-5">
                 {displayedProducts.map((product) => (
                   <div
                     key={product.id}
@@ -331,20 +280,16 @@ export const GroceryCatalog: React.FC = () => {
                 ))}
               </div>
 
-              {/* Seamless Infinite Scroll Buffer & Load More Action */}
               {hasMore && (
                 <div
                   ref={loadMoreObserverRef}
-                  className="mt-10 flex flex-col items-center justify-center gap-3.5 py-8 select-none"
+                  className="mt-8 flex flex-col items-center justify-center gap-3 py-6 select-none"
                 >
-                  <div className="flex items-center gap-2.5 text-xs font-semibold text-gray-500 dark:text-emerald-400">
-                    <div className="h-4 w-4 animate-spin rounded-full border-2 border-emerald-500/30 border-t-emerald-500" />
-                    <span>
-                      {isEs
-                        ? `Mostrando ${displayedProducts.length} de ${filteredProducts.length} productos`
-                        : `Showing ${displayedProducts.length} of ${filteredProducts.length} products`}
-                    </span>
-                  </div>
+                  <span className="text-xs text-[#6B7280] dark:text-gray-400">
+                    {isEs
+                      ? `Mostrando ${displayedProducts.length} de ${filteredProducts.length} productos`
+                      : `Showing ${displayedProducts.length} of ${filteredProducts.length} products`}
+                  </span>
 
                   <button
                     type="button"
@@ -353,7 +298,7 @@ export const GroceryCatalog: React.FC = () => {
                         Math.min(prev + BATCH_SIZE * 2, filteredProducts.length),
                       )
                     }
-                    className="inline-flex items-center gap-2 rounded-full border border-gray-200 bg-white px-6 py-2.5 text-xs font-bold text-gray-700 shadow-xs hover:bg-gray-50 hover:border-emerald-300 hover:text-emerald-700 active:scale-95 dark:border-emerald-950 dark:bg-gray-900 dark:text-gray-200 dark:hover:border-emerald-700 dark:hover:text-emerald-300 transition-all"
+                    className="inline-flex h-10 items-center gap-2 rounded-lg border border-[#E5E9ED] bg-white px-5 text-xs font-medium text-[#172033] hover:border-[#009B59] hover:text-[#009B59] dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200"
                   >
                     <span>↓</span>
                     <span>
@@ -364,24 +309,18 @@ export const GroceryCatalog: React.FC = () => {
               )}
             </>
           )}
-        </AnimatePresence>
-      </div>
+        </div>
 
-      {/* Recently Viewed & Recommendations */}
-      <div className="min-h-[60px]">
+        {/* Recently Viewed & Recommendations */}
         <RecentlyViewedSection />
-      </div>
 
-      {/* Customer Testimonials Carousel & Reviews */}
-      <div className="min-h-[60px]">
+        {/* Customer Testimonials */}
         <TestimonialsSection />
-      </div>
 
-      {/* Newsletter Subscription */}
-      <div className="min-h-[60px]">
+        {/* Newsletter */}
         <NewsletterSection />
       </div>
-    </div>
+    </>
   );
 };
 

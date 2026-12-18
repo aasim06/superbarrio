@@ -4,7 +4,7 @@ import { isRtl } from "@/i18n/languages";
 import { type Locale, routing } from "@/i18n/routing";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages, setRequestLocale } from "next-intl/server";
-import { Outfit } from "next/font/google";
+import { Hanken_Grotesk, Outfit } from "next/font/google";
 import { notFound } from "next/navigation";
 import { cookies } from "next/headers";
 import "../globals.css";
@@ -14,6 +14,14 @@ const outfit = Outfit({
   subsets: ["latin"],
   display: "swap",
   preload: true,
+  fallback: ["system-ui", "-apple-system", "sans-serif"],
+});
+
+const hankenGrotesk = Hanken_Grotesk({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-hanken-grotesk",
+  display: "swap",
   fallback: ["system-ui", "-apple-system", "sans-serif"],
 });
 
@@ -110,7 +118,7 @@ export default async function RootLayout({
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
       </head>
-      <body className={`${outfit.className} dark:bg-gray-900`} suppressHydrationWarning>
+      <body className={`${outfit.className} ${hankenGrotesk.variable} dark:bg-gray-900`} suppressHydrationWarning>
         <NextIntlClientProvider locale={locale} messages={messages}>
           <ThemeProvider>
             <SidebarProvider>{children}</SidebarProvider>

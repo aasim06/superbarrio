@@ -1,12 +1,9 @@
 "use client";
 
-import React, { useEffect, useState, useMemo } from "react";
+import React, { useEffect, useState, useMemo, useRef } from "react";
 import { Link, useRouter } from "@/i18n/navigation";
 import { useGroceryCart } from "@/context/GroceryCartContext";
-import {
-  SPAIN_PROVINCES,
-  TOP_SPAIN_CITIES,
-} from "@/data/spainCheckoutData";
+import { SPAIN_PROVINCES } from "@/data/spainCheckoutData";
 import { CustomerOrder, PaymentMethod } from "@/types/grocery";
 import { KhataCustomer } from "@/types/khata";
 import { getProductLocalized } from "@/data/groceryData";
@@ -15,12 +12,8 @@ import {
   WhatsAppIcon,
   CreditCardIcon,
   DollarLineIcon,
-  CheckCircleIcon,
-  ShieldCheckIcon,
-  CartIcon,
   LeafIcon,
-  FruitIcon,
-  BoltIcon,
+  CartIcon,
   EsFlagIcon,
 } from "@/icons";
 import {
@@ -38,11 +31,21 @@ import {
   getClientToCompanyWhatsAppUrl,
   SUPERBARRIO_WHATSAPP_NUMBER,
 } from "@/utils/whatsappMessages";
-import { motion, AnimatePresence, useReducedMotion, type Variants } from "framer-motion";
 import { toast } from "sonner";
 import { z } from "zod";
 import CustomSelect from "../ui/dropdown/CustomSelect";
 import Select from "@/components/form/Select";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  ChevronDown,
+  ChevronUp,
+  Home,
+  ShoppingBag,
+  Tag,
+  X,
+} from "lucide-react";
 
 // Zod Validation Schema for Spain Checkout Form
 const spainCheckoutSchema = z.object({
@@ -77,127 +80,58 @@ const spainCheckoutSchema = z.object({
   notes: z.string().optional(),
 });
 
-// Staggered entrance animation variants (with reduced-motion awareness)
-const containerVariants: Variants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.1,
-    },
-  },
-};
-
-const cardVariants: Variants = {
-  hidden: { opacity: 0, y: 16 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.4,
-      ease: [0.16, 1, 0.3, 1],
-    },
-  },
-};
-
-// Shimmer Skeleton Loader when cart is hydrating
+// Clean static skeleton loader matching the 3-step minimal checkout layout
 export const CheckoutSkeleton: React.FC = () => {
   return (
     <div
       role="status"
       aria-busy="true"
       aria-label="Cargando proceso de compra"
-      className="container mx-auto max-w-6xl px-4 py-6 sm:px-6 md:py-8 lg:px-8 animate-pulse"
+      className="mx-auto max-w-[1160px] px-4 py-8 sm:px-6"
     >
-      {/* Stepper Skeleton */}
-      <div className="mb-8">
-        <div className="flex items-center justify-between pb-4">
-          <div className="h-4 w-28 rounded-lg bg-gray-200 dark:bg-emerald-950/60" />
-          <div className="h-4 w-44 rounded-lg bg-gray-200 dark:bg-emerald-950/60" />
+      <div className="mx-auto mb-8 max-w-lg">
+        <div className="h-2 w-full rounded bg-[#E5E9ED]" />
+      </div>
+
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <div className="lg:col-span-7 rounded-xl border border-[#E5E9ED] bg-white p-6 sm:p-8 dark:border-gray-800 dark:bg-gray-900">
+          <div className="h-6 w-48 rounded bg-[#E5E9ED] dark:bg-gray-800" />
+          <div className="mt-2 h-4 w-64 rounded bg-[#F8FAF9] dark:bg-gray-800" />
+          <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="h-11 rounded-lg bg-[#F8FAF9] border border-[#E5E9ED] dark:bg-gray-800 dark:border-gray-700" />
+            <div className="h-11 rounded-lg bg-[#F8FAF9] border border-[#E5E9ED] dark:bg-gray-800 dark:border-gray-700" />
+            <div className="sm:col-span-2 h-11 rounded-lg bg-[#F8FAF9] border border-[#E5E9ED] dark:bg-gray-800 dark:border-gray-700" />
+            <div className="sm:col-span-2 h-11 rounded-lg bg-[#F8FAF9] border border-[#E5E9ED] dark:bg-gray-800 dark:border-gray-700" />
+            <div className="h-11 rounded-lg bg-[#F8FAF9] border border-[#E5E9ED] dark:bg-gray-800 dark:border-gray-700" />
+            <div className="h-11 rounded-lg bg-[#F8FAF9] border border-[#E5E9ED] dark:bg-gray-800 dark:border-gray-700" />
+          </div>
+          <div className="mt-6 h-11 rounded-lg bg-[#E5E9ED] dark:bg-gray-800" />
         </div>
-        <div className="relative mx-auto max-w-3xl pt-2">
-          <div className="h-1.5 w-full rounded-full bg-gray-200 dark:bg-emerald-950/60" />
-          <div className="flex justify-between pt-3">
-            {[1, 2, 3, 4].map((i) => (
-              <div key={i} className="flex flex-col items-center gap-2">
-                <div className="h-8 w-8 rounded-full bg-gray-200 dark:bg-emerald-950/60" />
-                <div className="h-3 w-16 rounded-md bg-gray-200 dark:bg-emerald-950/60" />
+
+        <div className="lg:col-span-5 rounded-xl border border-[#E5E9ED] bg-white p-6 dark:border-gray-800 dark:bg-gray-900 space-y-4">
+          <div className="flex justify-between">
+            <div className="h-5 w-36 rounded bg-[#E5E9ED] dark:bg-gray-800" />
+            <div className="h-4 w-16 rounded bg-[#E5E9ED] dark:bg-gray-800" />
+          </div>
+          <div className="h-10 rounded-lg bg-[#EAF8F1] dark:bg-gray-800" />
+          <div className="space-y-3">
+            {[1, 2].map((i) => (
+              <div key={i} className="flex items-center justify-between py-2">
+                <div className="flex items-center gap-3">
+                  <div className="h-12 w-12 rounded-lg bg-[#F8FAF9] border border-[#E5E9ED] dark:bg-gray-800 dark:border-gray-700" />
+                  <div className="space-y-1.5">
+                    <div className="h-4 w-32 rounded bg-[#E5E9ED] dark:bg-gray-800" />
+                    <div className="h-3 w-20 rounded bg-[#F8FAF9] dark:bg-gray-800" />
+                  </div>
+                </div>
+                <div className="h-4 w-14 rounded bg-[#E5E9ED] dark:bg-gray-800" />
               </div>
             ))}
           </div>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-        {/* Form Column Skeleton */}
-        <div className="space-y-6 lg:col-span-7">
-          {/* Card 1: Address */}
-          <div className="rounded-3xl border border-gray-200/80 bg-white p-6 shadow-sm dark:border-emerald-950/70 dark:bg-[#071910]">
-            <div className="flex items-center gap-3 pb-4 border-b border-gray-100 dark:border-emerald-950/60">
-              <div className="h-8 w-8 rounded-xl bg-gray-200 dark:bg-emerald-950/60" />
-              <div className="space-y-1.5">
-                <div className="h-5 w-48 rounded-md bg-gray-200 dark:bg-emerald-950/60" />
-                <div className="h-3 w-64 rounded-md bg-gray-100 dark:bg-emerald-950/40" />
-              </div>
-            </div>
-            <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div className="h-11 rounded-2xl bg-gray-100 dark:bg-[#05130b]" />
-              <div className="h-11 rounded-2xl bg-gray-100 dark:bg-[#05130b]" />
-              <div className="sm:col-span-2 h-11 rounded-2xl bg-gray-100 dark:bg-[#05130b]" />
-              <div className="sm:col-span-2 h-11 rounded-2xl bg-gray-100 dark:bg-[#05130b]" />
-              <div className="h-11 rounded-2xl bg-gray-100 dark:bg-[#05130b]" />
-              <div className="h-11 rounded-2xl bg-gray-100 dark:bg-[#05130b]" />
-            </div>
-          </div>
-
-          {/* Card 2: Payment */}
-          <div className="rounded-3xl border border-gray-200/80 bg-white p-6 shadow-sm dark:border-emerald-950/70 dark:bg-[#071910]">
-            <div className="h-5 w-44 rounded-md bg-gray-200 dark:bg-emerald-950/60 mb-4" />
-            <div className="space-y-3">
-              {[1, 2, 3, 4, 5].map((i) => (
-                <div key={i} className="h-16 rounded-2xl bg-gray-100 dark:bg-[#05130b]" />
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* Summary Column Skeleton */}
-        <div className="lg:col-span-5">
-          <div className="rounded-3xl border border-gray-200/80 bg-white p-6 shadow-sm dark:border-emerald-950/70 dark:bg-[#071910] space-y-4">
-            <div className="flex justify-between items-center pb-3 border-b border-gray-100 dark:border-emerald-950/60">
-              <div className="h-5 w-36 rounded-md bg-gray-200 dark:bg-emerald-950/60" />
-              <div className="h-5 w-16 rounded-full bg-gray-200 dark:bg-emerald-950/60" />
-            </div>
-            <div className="h-12 rounded-2xl bg-gray-100 dark:bg-[#05130b]" />
-            <div className="space-y-3 pt-2">
-              {[1, 2, 3].map((i) => (
-                <div key={i} className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="h-11 w-11 rounded-xl bg-gray-200 dark:bg-emerald-950/60" />
-                    <div className="space-y-1">
-                      <div className="h-4 w-32 rounded-md bg-gray-200 dark:bg-emerald-950/60" />
-                      <div className="h-3 w-20 rounded-md bg-gray-100 dark:bg-emerald-950/40" />
-                    </div>
-                  </div>
-                  <div className="h-4 w-14 rounded-md bg-gray-200 dark:bg-emerald-950/60" />
-                </div>
-              ))}
-            </div>
-            <div className="pt-4 border-t border-gray-100 dark:border-emerald-950/60 space-y-2.5">
-              <div className="flex justify-between">
-                <div className="h-4 w-20 rounded bg-gray-200 dark:bg-emerald-950/60" />
-                <div className="h-4 w-14 rounded bg-gray-200 dark:bg-emerald-950/60" />
-              </div>
-              <div className="flex justify-between">
-                <div className="h-4 w-24 rounded bg-gray-200 dark:bg-emerald-950/60" />
-                <div className="h-4 w-14 rounded bg-gray-200 dark:bg-emerald-950/60" />
-              </div>
-              <div className="flex justify-between pt-3 border-t border-gray-100 dark:border-emerald-950/60">
-                <div className="h-6 w-24 rounded bg-gray-200 dark:bg-emerald-950/60" />
-                <div className="h-7 w-24 rounded bg-gray-200 dark:bg-emerald-950/60" />
-              </div>
-            </div>
-            <div className="h-14 rounded-2xl bg-gray-200 dark:bg-emerald-950/60" />
+          <div className="border-t border-[#E5E9ED] pt-4 space-y-2 dark:border-gray-800">
+            <div className="h-4 w-full rounded bg-[#F8FAF9] dark:bg-gray-800" />
+            <div className="h-4 w-full rounded bg-[#F8FAF9] dark:bg-gray-800" />
+            <div className="h-6 w-full rounded bg-[#E5E9ED] dark:bg-gray-800" />
           </div>
         </div>
       </div>
@@ -210,7 +144,7 @@ export const CheckoutView: React.FC = () => {
   const locale = useLocale();
   const t = useTranslations("checkout");
   const isEs = locale === "es";
-  const shouldReduceMotion = useReducedMotion();
+  const formRef = useRef<HTMLFormElement>(null);
 
   const {
     cart,
@@ -228,6 +162,9 @@ export const CheckoutView: React.FC = () => {
     freeDeliveryThreshold,
     amountNeededForFreeDelivery,
   } = useGroceryCart();
+
+  // 3-Step Checkout Wizard State: 1 = Delivery Address, 2 = Payment Method (Step 3 = Confirmation route)
+  const [checkoutStep, setCheckoutStep] = useState<1 | 2>(1);
 
   // Delivery Form State (Spanish Address)
   const [formData, setFormData] = useState({
@@ -300,7 +237,6 @@ export const CheckoutView: React.FC = () => {
   // Promo code in checkout
   const [couponInput, setCouponInput] = useState("");
   const [couponError, setCouponError] = useState("");
-  const [isCouponShaking, setIsCouponShaking] = useState(false);
 
   // UI state
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -331,7 +267,6 @@ export const CheckoutView: React.FC = () => {
 
   const handleFieldChange = (field: string, value: string | boolean) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
-    // Clear error for that field as user types
     if (formErrors[field]) {
       setFormErrors((prev) => {
         const next = { ...prev };
@@ -352,10 +287,6 @@ export const CheckoutView: React.FC = () => {
       setCouponInput("");
     } else {
       setCouponError(res.message);
-      if (!shouldReduceMotion) {
-        setIsCouponShaking(true);
-        setTimeout(() => setIsCouponShaking(false), 500);
-      }
       toast.error(res.message);
     }
   };
@@ -379,7 +310,6 @@ export const CheckoutView: React.FC = () => {
       });
       setFormErrors(errorsMap);
 
-      // Trigger user toast with the first error message
       const firstError = Object.values(errorsMap)[0];
       if (firstError) {
         toast.error(firstError);
@@ -391,9 +321,41 @@ export const CheckoutView: React.FC = () => {
     return true;
   };
 
-  const handleSubmitOrder = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const persistSavedAddressIfOpted = () => {
+    if (!formData.saveData) return;
+    try {
+      localStorage.setItem(
+        "tailgrocery_saved_address",
+        JSON.stringify({
+          fullName: formData.fullName,
+          email: formData.email,
+          phone: formData.phone,
+          street: formData.street,
+          apartment: formData.apartment,
+          postalCode: formData.postalCode,
+          city: formData.city,
+          province: formData.province,
+        }),
+      );
+    } catch {
+      // Ignore
+    }
+  };
+
+  const handleContinueToPayment = () => {
     if (!validateWithZod()) return;
+    persistSavedAddressIfOpted();
+    setCheckoutStep(2);
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "auto" });
+    }
+  };
+
+  const submitOrder = async () => {
+    if (!validateWithZod()) {
+      setCheckoutStep(1);
+      return;
+    }
 
     if (cart.length === 0) {
       toast.error(isEs ? "Tu cesta está vacía." : "Your basket is empty.");
@@ -401,27 +363,7 @@ export const CheckoutView: React.FC = () => {
     }
 
     setIsSubmitting(true);
-
-    // Save address if opted
-    if (formData.saveData) {
-      try {
-        localStorage.setItem(
-          "tailgrocery_saved_address",
-          JSON.stringify({
-            fullName: formData.fullName,
-            email: formData.email,
-            phone: formData.phone,
-            street: formData.street,
-            apartment: formData.apartment,
-            postalCode: formData.postalCode,
-            city: formData.city,
-            province: formData.province,
-          }),
-        );
-      } catch {
-        // Ignore
-      }
-    }
+    persistSavedAddressIfOpted();
 
     const chosenSlotLabel = isEs
       ? "Entrega Express (25-35 min)"
@@ -436,7 +378,7 @@ export const CheckoutView: React.FC = () => {
     let serverSubtotal = subtotal;
     let serverFee = deliveryFee;
 
-    // Server-side verification & persistence to Firestore
+    // Server-side verification & persistence
     try {
       const response = await fetch("/api/orders", {
         method: "POST",
@@ -508,7 +450,6 @@ export const CheckoutView: React.FC = () => {
       localStorage.setItem("tailgrocery_orders", JSON.stringify(list));
       localStorage.setItem("tailgrocery_last_order", JSON.stringify(newOrder));
 
-      // Award VIP loyalty points on purchase
       if (user) {
         try {
           const earned = Math.max(50, Math.round(serverTotal * 10));
@@ -565,7 +506,6 @@ export const CheckoutView: React.FC = () => {
       }
     }
 
-    // Store formatted WhatsApp message for client & company
     const clientOrderMsg = formatClientToCompanyOrderMessage(newOrder, locale);
     const clientWhatsAppUrl = getClientToCompanyWhatsAppUrl(newOrder, SUPERBARRIO_WHATSAPP_NUMBER, locale);
     try {
@@ -575,7 +515,6 @@ export const CheckoutView: React.FC = () => {
       // ignore
     }
 
-    // Auto-open WhatsApp with the client's pre-filled cart & address message
     try {
       if (typeof window !== "undefined") {
         window.open(clientWhatsAppUrl, "_blank");
@@ -585,10 +524,17 @@ export const CheckoutView: React.FC = () => {
     }
 
     setIsSuccess(true);
-    setTimeout(() => {
-      clearCart();
-      router.push(`/grocery/order-success?orderId=${newOrder.orderId}`);
-    }, 800);
+    clearCart();
+    router.push(`/grocery/order-success?orderId=${newOrder.orderId}`);
+  };
+
+  const handleSubmitOrder = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (checkoutStep === 1) {
+      handleContinueToPayment();
+      return;
+    }
+    await submitOrder();
   };
 
   const getWhatsAppOrderUrl = () => {
@@ -613,89 +559,33 @@ export const CheckoutView: React.FC = () => {
     return getClientToCompanyWhatsAppUrl(dummyOrder, SUPERBARRIO_WHATSAPP_NUMBER, locale);
   };
 
-  // If still hydrating from localStorage, show shimmering Skeleton Loader
   if (!isLoaded) {
     return <CheckoutSkeleton />;
   }
 
-  // Friendly Empty Cart State with Animated Illustration
+  // Clean Empty Cart State (zero shadows, zero animations, zero decorative clutter)
   if (cart.length === 0 && !isSubmitting && !isSuccess) {
     return (
-      <div className="mx-auto max-w-xl px-4 py-20 text-center">
-        {/* Friendly Grocery Basket Illustration with subtle floating particles */}
-        <div className="relative mx-auto flex h-36 w-36 items-center justify-center">
-          {/* Glowing backdrop halo */}
-          <div className="absolute inset-0 rounded-full bg-emerald-500/10 blur-2xl dark:bg-emerald-500/15" />
-
-          {/* Floating Fresh Veggie & Fruit Badges */}
-          <motion.div
-            animate={
-              shouldReduceMotion
-                ? {}
-                : {
-                    y: [-4, 6, -4],
-                    rotate: [-3, 3, -3],
-                  }
-            }
-            transition={{ duration: 3.5, repeat: Infinity, ease: "easeInOut" }}
-            className="absolute -top-1 -start-1 flex h-10 w-10 items-center justify-center rounded-2xl bg-amber-50 text-amber-600 shadow-md border border-amber-200/60 dark:bg-amber-950/70 dark:border-amber-900/50 dark:text-amber-400"
-            title="Frutas frescas"
-          >
-            <FruitIcon className="h-5 w-5" />
-          </motion.div>
-
-          <motion.div
-            animate={
-              shouldReduceMotion
-                ? {}
-                : {
-                    y: [6, -4, 6],
-                    rotate: [4, -4, 4],
-                  }
-            }
-            transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-            className="absolute -bottom-1 -end-1 flex h-10 w-10 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600 shadow-md border border-emerald-200/60 dark:bg-emerald-950/70 dark:border-emerald-900/50 dark:text-emerald-400"
-            title="Productos naturales"
-          >
-            <LeafIcon className="h-5 w-5" />
-          </motion.div>
-
-          {/* Center Shopping Basket */}
-          <div className="relative flex h-24 w-24 items-center justify-center rounded-3xl bg-gradient-to-tr from-emerald-600 to-green-500 text-white shadow-2xl shadow-emerald-600/30">
-            <svg
-              className="h-12 w-12"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-              strokeWidth={1.8}
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"
-              />
-            </svg>
+      <div className="mx-auto max-w-lg px-4 py-16 sm:px-6">
+        <div className="rounded-xl border border-[#E5E9ED] bg-white p-8 sm:p-10 text-center dark:border-gray-800 dark:bg-gray-900">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-xl bg-[#EAF8F1] text-[#009B59] dark:bg-emerald-950/60 dark:text-emerald-400">
+            <ShoppingBag className="h-6 w-6" />
           </div>
-        </div>
-
-        <h2 className="mt-6 font-outfit text-2xl font-black text-gray-900 dark:text-white sm:text-3xl">
-          {t("emptyTitle")}
-        </h2>
-        <p className="mx-auto mt-2.5 max-w-md text-xs sm:text-sm font-medium leading-relaxed text-gray-500 dark:text-gray-300">
-          {t("emptySubtitle")}
-        </p>
-
-        {/* Primary Action Button */}
-        <div className="mt-7 flex justify-center">
-          <Link
-            href="/"
-            className="group inline-flex items-center gap-2.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-green-600 px-7 py-4 text-xs font-black text-white shadow-xl shadow-emerald-600/35 transition-all duration-200 hover:scale-105 active:scale-95 hover:shadow-2xl hover:shadow-emerald-600/45"
-          >
-            <span className="transition-transform group-hover:-translate-x-1 font-bold">
-              ←
-            </span>
-            <span>{t("startShopping")}</span>
-          </Link>
+          <h2 className="mt-5 text-xl sm:text-2xl font-bold text-[#172033] dark:text-white">
+            {t("emptyTitle")}
+          </h2>
+          <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-[#6B7280] dark:text-gray-400">
+            {t("emptySubtitle")}
+          </p>
+          <div className="mt-6 flex justify-center">
+            <Link
+              href="/"
+              className="inline-flex h-11 items-center gap-2 rounded-lg bg-[#009B59] hover:bg-[#007D48] px-6 text-sm font-medium text-white"
+            >
+              <ArrowLeft className="h-4 w-4 rtl:rotate-180" />
+              <span>{t("startShopping")}</span>
+            </Link>
+          </div>
         </div>
       </div>
     );
@@ -703,1152 +593,1119 @@ export const CheckoutView: React.FC = () => {
 
   // Calculate 10% food VAT (IVA) included in Spain
   const vatAmount = Number((total - total / 1.1).toFixed(2));
+  const totalProductUnits = cart.reduce((acc, item) => acc + item.quantity, 0);
+
+  const inputBaseClass =
+    "mt-1.5 h-11 w-full rounded-lg border bg-white px-3.5 text-sm text-[#172033] placeholder-[#94A3B8] focus:outline-none dark:bg-gray-900 dark:text-white dark:placeholder-gray-500";
+
+  const getFieldClass = (hasError: boolean) =>
+    `${inputBaseClass} ${
+      hasError
+        ? "border-[#DC2626] focus:border-[#DC2626] dark:border-red-500"
+        : "border-[#E5E9ED] focus:border-[#009B59] dark:border-gray-700 dark:focus:border-emerald-500"
+    }`;
+
+  const steps = [
+    { number: 1, label: t("stepper.delivery") },
+    { number: 2, label: t("stepper.payment") },
+    { number: 3, label: t("stepper.confirmation") },
+  ];
+
+  // Shared Order Summary Content for Mobile Accordion & Desktop Sidebar
+  const renderOrderSummaryContent = () => (
+    <>
+      {/* Free Delivery Status Notice */}
+      <div className="mt-4 flex items-center gap-2.5 rounded-lg border border-[#009B59]/20 bg-[#EAF8F1] px-3.5 py-2.5 text-xs font-medium text-[#007D48] dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-300">
+        <Tag className="h-4 w-4 shrink-0 text-[#009B59]" />
+        <span>
+          {amountNeededForFreeDelivery === 0
+            ? t("summary.freeDeliveryGoal")
+            : t("summary.freeDeliveryLeft", {
+                amount: formatPrice(amountNeededForFreeDelivery, locale),
+              })}
+        </span>
+      </div>
+
+      {/* Product Items */}
+      <div
+        className={`mt-4 divide-y divide-[#E5E9ED] dark:divide-gray-800 ${
+          cart.length > 5 ? "max-h-[320px] overflow-y-auto pe-1" : ""
+        }`}
+      >
+        {cart.map((item) => {
+          const loc = getProductLocalized(item, locale);
+          return (
+            <div key={item.id} className="flex items-center justify-between gap-3 py-3">
+              <div className="flex items-center gap-3 min-w-0 flex-1">
+                <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg border border-[#E5E9ED] bg-[#F8FAF9] dark:border-gray-700 dark:bg-gray-800">
+                  <img
+                    src={item.imageUrl}
+                    alt={loc.name}
+                    className="h-full w-full object-cover"
+                    loading="lazy"
+                  />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <h5 className="truncate text-sm font-medium text-[#172033] dark:text-white">
+                    {loc.name}
+                  </h5>
+                  <p className="text-xs text-[#6B7280] dark:text-gray-400">
+                    {loc.unit} · {formatPrice(item.price, locale)}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-col items-end gap-1.5 shrink-0">
+                <div className="flex items-center gap-2">
+                  <span className="text-sm font-semibold text-[#172033] dark:text-white">
+                    {formatPrice(item.price * item.quantity, locale)}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => removeFromCart(item.id)}
+                    aria-label={`Eliminar ${loc.name} de la cesta`}
+                    className="text-[#94A3B8] hover:text-[#DC2626]"
+                    title={isEs ? "Eliminar artículo" : "Remove item"}
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+
+                <div className="inline-flex h-7 items-center rounded-md border border-[#E5E9ED] bg-white dark:border-gray-700 dark:bg-gray-800">
+                  <button
+                    type="button"
+                    onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                    aria-label={`Disminuir cantidad de ${loc.name}`}
+                    className="flex h-full w-6 items-center justify-center text-xs font-medium text-[#6B7280] hover:text-[#009B59] dark:text-gray-300"
+                  >
+                    -
+                  </button>
+                  <span className="w-6 text-center text-xs font-semibold text-[#172033] dark:text-white">
+                    {item.quantity}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                    aria-label={`Aumentar cantidad de ${loc.name}`}
+                    className="flex h-full w-6 items-center justify-center text-xs font-medium text-[#6B7280] hover:text-[#009B59] dark:text-gray-300"
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Promo Code Input */}
+      <div className="mt-4 border-t border-[#E5E9ED] pt-4 dark:border-gray-800">
+        {discountAmount > 0 ? (
+          <div className="flex items-center justify-between rounded-lg border border-[#009B59]/30 bg-[#EAF8F1] px-3 py-2 text-xs font-medium text-[#007D48] dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-300">
+            <span>{promoCode} (20% OFF)</span>
+            <button
+              type="button"
+              onClick={handleRemoveCoupon}
+              className="font-medium text-[#DC2626] hover:underline"
+            >
+              {isEs ? "Eliminar" : "Remove"}
+            </button>
+          </div>
+        ) : (
+          <div className="space-y-1.5">
+            <div className="flex items-center gap-2">
+              <label htmlFor="checkout-coupon" className="sr-only">
+                {t("summary.promoPlaceholder")}
+              </label>
+              <input
+                id="checkout-coupon"
+                name="coupon"
+                type="text"
+                value={couponInput}
+                onChange={(e) => setCouponInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    handleApplyCoupon(e);
+                  }
+                }}
+                placeholder={t("summary.promoPlaceholder")}
+                className="h-10 flex-1 rounded-lg border border-[#E5E9ED] bg-white px-3 text-xs uppercase tracking-wide text-[#172033] placeholder-[#94A3B8] focus:border-[#009B59] focus:outline-none dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+              />
+              <button
+                type="button"
+                onClick={handleApplyCoupon}
+                className="h-10 rounded-lg border border-[#E5E9ED] bg-white px-4 text-xs font-medium text-[#172033] hover:border-[#009B59] hover:text-[#009B59] dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+              >
+                {t("summary.apply")}
+              </button>
+            </div>
+            {couponError && (
+              <p className="text-xs font-medium text-[#DC2626]">{couponError}</p>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* Price Breakdown */}
+      <div className="mt-4 space-y-2.5 border-t border-[#E5E9ED] pt-4 text-sm text-[#6B7280] dark:border-gray-800 dark:text-gray-400">
+        <div className="flex justify-between">
+          <span>{t("summary.subtotal")}</span>
+          <span className="font-medium text-[#172033] dark:text-white">
+            {formatPrice(subtotal, locale)}
+          </span>
+        </div>
+
+        {discountAmount > 0 && (
+          <div className="flex justify-between font-medium text-[#009B59]">
+            <span>{t("summary.discount")} (20%)</span>
+            <span>-{formatPrice(discountAmount, locale)}</span>
+          </div>
+        )}
+
+        <div className="flex justify-between">
+          <span>{t("summary.delivery")}</span>
+          <span className="font-medium text-[#172033] dark:text-white">
+            {deliveryFee === 0 ? (
+              <span className="text-[#009B59]">{t("summary.free")}</span>
+            ) : (
+              formatPrice(deliveryFee, locale)
+            )}
+          </span>
+        </div>
+
+        <div className="flex justify-between text-xs text-[#6B7280] dark:text-gray-400">
+          <span>{t("summary.vatIncluded")}</span>
+          <span>{formatPrice(vatAmount, locale)}</span>
+        </div>
+
+        <div className="flex items-baseline justify-between border-t border-[#E5E9ED] pt-4 dark:border-gray-800">
+          <span className="text-base font-bold text-[#172033] dark:text-white">
+            {t("summary.total")}
+          </span>
+          <span className="text-2xl font-bold text-[#009B59] dark:text-emerald-400">
+            {formatPrice(total, locale)}
+          </span>
+        </div>
+      </div>
+    </>
+  );
 
   return (
-    <div className="container mx-auto max-w-6xl px-4 py-6 sm:px-6 md:py-8 lg:px-8 pb-28 lg:pb-12">
-      {/* 1. Top Navigation & Progress Stepper */}
-      {/* Native-style Back Navigation & Header Bar */}
-      <div className="mb-5 sm:mb-8">
-        <div className="flex items-center justify-between pb-3 sm:pb-4 border-b border-gray-100/80 sm:border-0 dark:border-emerald-950/60">
-          <Link
-            href="/"
-            className="group inline-flex items-center gap-2 rounded-xl bg-gray-100/90 sm:bg-transparent px-3 py-1.5 sm:p-0 text-xs font-extrabold text-emerald-700 transition-all hover:text-emerald-800 active:scale-95 dark:bg-emerald-950/50 sm:dark:bg-transparent dark:text-emerald-400 dark:hover:text-emerald-300"
-          >
-            <span className="flex h-5 w-5 items-center justify-center rounded-lg bg-emerald-600/10 text-emerald-600 sm:bg-transparent sm:text-current dark:bg-emerald-500/20">
-              ←
-            </span>
-            <span>{t("backToStore")}</span>
-          </Link>
-          <div className="flex items-center gap-1.5 rounded-full bg-emerald-50/80 px-2.5 py-1 text-[11px] sm:text-xs font-bold text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-400">
-            <ShieldCheckIcon className="h-3.5 w-3.5 text-emerald-500" />
-            <span className="hidden sm:inline">{t("secureCheckout")}</span>
-            <span className="sm:hidden">SSL 256-Bit</span>
-          </div>
-        </div>
+    <div className="mx-auto max-w-[1160px] px-4 py-6 sm:px-6 md:py-8 pb-24 lg:pb-12">
+      {/* Top Return Navigation */}
+      <div className="mb-4 flex items-center justify-between print:hidden">
+        <Link
+          href="/"
+          className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-[#6B7280] hover:text-[#009B59] dark:text-gray-400 dark:hover:text-emerald-400"
+        >
+          <ArrowLeft className="h-4 w-4 rtl:rotate-180" />
+          <span>{t("backToStore")}</span>
+        </Link>
+        {checkoutStep === 2 && (
+          <span className="text-xs font-medium text-[#6B7280] dark:text-gray-400">
+            {isEs ? `Envío gratis desde ${freeDeliveryThreshold} €` : `Free delivery from €${freeDeliveryThreshold}`}
+          </span>
+        )}
+      </div>
 
-        {/* Animated 4-Step Checkout Progress Stepper */}
-        <div className="relative mx-auto max-w-xl pt-1">
-          <div className="absolute top-1/2 start-0 end-0 -translate-y-1/2 h-0.5 bg-gray-200 dark:bg-emerald-950/80 -z-0 rounded-full" />
-          <motion.div
-            initial={{ width: "25%" }}
-            animate={{ width: "66%" }}
-            transition={shouldReduceMotion ? { duration: 0.1 } : { duration: 0.6, ease: "easeOut" }}
-            className="absolute top-1/2 start-0 -translate-y-1/2 h-0.5 bg-gradient-to-r from-emerald-500 to-green-500 -z-0 rounded-full"
+      {/* Horizontal 3-Step Checkout Progress Indicator */}
+      <nav aria-label="Checkout progress" className="mx-auto mb-8 max-w-lg print:hidden">
+        <div className="relative flex items-start justify-between">
+          {/* Background horizontal connector */}
+          <div
+            aria-hidden="true"
+            className="absolute top-4 start-8 end-8 h-[1px] bg-[#E5E9ED] dark:bg-gray-700"
+          />
+          {/* Active horizontal connector */}
+          <div
+            aria-hidden="true"
+            className="absolute top-4 start-8 h-[1px] bg-[#009B59]"
+            style={{
+              width: checkoutStep === 1 ? "0%" : "calc(50% - 1rem)",
+            }}
           />
 
-          <div className="relative z-10 flex items-center justify-between">
-            {/* Step 1: Cesta */}
-            <div className="flex flex-col items-center">
-              <div className="flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-full bg-emerald-600 text-[11px] sm:text-xs font-black text-white shadow-xs">
-                ✓
-              </div>
-              <span className="mt-1 text-[10px] sm:text-[11px] font-bold text-emerald-700 dark:text-emerald-400 text-center truncate max-w-[64px] sm:max-w-none">
-                {t("stepper.basket")}
-              </span>
-            </div>
+          {steps.map((step) => {
+            const isCompleted = step.number < checkoutStep;
+            const isActive = step.number === checkoutStep;
+            const canClick = step.number === 1 && checkoutStep === 2;
 
-            {/* Step 2: Entrega (Active) */}
-            <div className="flex flex-col items-center">
-              <div className="flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-full bg-gradient-to-tr from-emerald-600 to-green-500 text-[11px] sm:text-xs font-black text-white shadow-md shadow-emerald-600/35 ring-3 ring-emerald-500/25">
-                2
-              </div>
-              <span className="mt-1 text-[10px] sm:text-[11px] font-black text-emerald-700 dark:text-emerald-300 text-center truncate max-w-[64px] sm:max-w-none">
-                {t("stepper.delivery")}
-              </span>
-            </div>
+            const circleContent = isCompleted ? (
+              <Check className="h-4 w-4 stroke-[2.5]" />
+            ) : (
+              step.number
+            );
 
-            {/* Step 3: Pago */}
-            <div className="flex flex-col items-center">
-              <div className="flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-full border-2 border-emerald-500/70 bg-white text-[11px] sm:text-xs font-black text-emerald-600 dark:bg-[#071910] dark:text-emerald-400 shadow-2xs">
-                3
-              </div>
-              <span className="mt-1 text-[10px] sm:text-[11px] font-semibold text-gray-500 dark:text-gray-400 text-center truncate max-w-[64px] sm:max-w-none">
-                {t("stepper.payment")}
-              </span>
-            </div>
+            return (
+              <div key={step.number} className="relative z-10 flex flex-col items-center text-center w-28 sm:w-36">
+                {canClick ? (
+                  <button
+                    type="button"
+                    onClick={() => setCheckoutStep(1)}
+                    className="flex h-8 w-8 items-center justify-center rounded-full bg-[#009B59] text-xs font-semibold text-white cursor-pointer"
+                    aria-label={step.label}
+                  >
+                    {circleContent}
+                  </button>
+                ) : (
+                  <div
+                    className={`flex h-8 w-8 items-center justify-center rounded-full text-xs font-semibold ${
+                      isCompleted || isActive
+                        ? "bg-[#009B59] text-white"
+                        : "border border-[#E5E9ED] bg-white text-[#94A3B8] dark:border-gray-700 dark:bg-gray-900 dark:text-gray-500"
+                    }`}
+                  >
+                    {circleContent}
+                  </div>
+                )}
 
-            {/* Step 4: Confirmación */}
-            <div className="flex flex-col items-center">
-              <div className="flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-full border border-gray-300 bg-white text-[11px] sm:text-xs font-bold text-gray-400 dark:border-emerald-950 dark:bg-gray-800">
-                4
+                <span
+                  className={`mt-2 text-xs leading-tight ${
+                    isActive
+                      ? "font-semibold text-[#172033] dark:text-white"
+                      : isCompleted
+                      ? "font-medium text-[#009B59] dark:text-emerald-400"
+                      : "font-normal text-[#94A3B8] dark:text-gray-500"
+                  }`}
+                >
+                  {step.label}
+                </span>
               </div>
-              <span className="mt-1 text-[10px] sm:text-[11px] font-medium text-gray-400 dark:text-gray-500 text-center truncate max-w-[64px] sm:max-w-none">
-                {t("stepper.confirmation")}
+            );
+          })}
+        </div>
+      </nav>
+
+      {/* Mobile Collapsible Order Summary */}
+      <div className="mb-6 lg:hidden">
+        <div className="rounded-xl border border-[#E5E9ED] bg-white dark:border-gray-800 dark:bg-gray-900">
+          <button
+            type="button"
+            onClick={() => setIsMobileSummaryOpen((prev) => !prev)}
+            className="flex w-full items-center justify-between px-4 py-3.5 text-sm font-medium text-[#172033] dark:text-white"
+            aria-expanded={isMobileSummaryOpen}
+          >
+            <div className="flex items-center gap-2">
+              <CartIcon className="h-4 w-4 text-[#009B59]" />
+              <span>
+                {t("summary.title")} ({totalProductUnits})
               </span>
             </div>
-          </div>
+            <div className="flex items-center gap-2">
+              <span className="font-bold text-[#009B59]">
+                {formatPrice(total, locale)}
+              </span>
+              {isMobileSummaryOpen ? (
+                <ChevronUp className="h-4 w-4 text-[#6B7280]" />
+              ) : (
+                <ChevronDown className="h-4 w-4 text-[#6B7280]" />
+              )}
+            </div>
+          </button>
+
+          {isMobileSummaryOpen && (
+            <div className="border-t border-[#E5E9ED] px-4 pb-4 dark:border-gray-800">
+              {renderOrderSummaryContent()}
+            </div>
+          )}
         </div>
       </div>
 
-      {/* Mobile Collapsible Order Summary Accordion Bar */}
-      <div className="lg:hidden mb-6">
-        <button
-          type="button"
-          onClick={() => setIsMobileSummaryOpen(!isMobileSummaryOpen)}
-          className="flex w-full items-center justify-between rounded-2xl border border-emerald-500/30 bg-emerald-50/90 px-4 py-3.5 text-xs font-bold text-emerald-950 shadow-sm backdrop-blur-md dark:border-emerald-950/80 dark:bg-[#071d12] dark:text-emerald-200"
-          aria-expanded={isMobileSummaryOpen}
-        >
-          <div className="flex items-center gap-2">
-            <CartIcon className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-            <span>
-              {isMobileSummaryOpen ? "Ocultar resumen" : "Ver resumen del pedido"} ({cart.length})
-            </span>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="font-outfit text-sm font-black text-emerald-700 dark:text-emerald-300">
-              {formatPrice(total, locale)}
-            </span>
-            <span className="text-xs">{isMobileSummaryOpen ? "▲" : "▼"}</span>
-          </div>
-        </button>
-
-        <AnimatePresence>
-          {isMobileSummaryOpen && (
-            <motion.div
-              initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, height: 0 }}
-              animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, height: "auto" }}
-              exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, height: 0 }}
-              className="mt-2 overflow-hidden rounded-2xl border border-gray-200/90 bg-white p-4 shadow-md dark:border-emerald-950/80 dark:bg-[#071910]"
-            >
-              {/* Smart max-height for mobile list */}
-              <div className="divide-y divide-gray-100 dark:divide-emerald-950/60 max-h-[360px] overflow-y-auto custom-scrollbar">
-                {cart.map((item) => {
-                  const loc = getProductLocalized(item, locale);
-                  return (
-                    <div key={item.id} className="flex items-center justify-between py-2.5 text-xs">
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <img
-                          src={item.imageUrl}
-                          alt={loc.name}
-                          className="h-10 w-10 rounded-xl object-cover shrink-0"
-                        />
-                        <div className="truncate">
-                          <span className="font-bold text-gray-900 dark:text-white truncate block">
-                            {loc.name}
-                          </span>
-                          <span className="text-[10px] text-gray-500 dark:text-emerald-300/60">
-                            {item.quantity} x {formatPrice(item.price, locale)} ({loc.unit})
-                          </span>
-                        </div>
-                      </div>
-                      <span className="font-outfit font-black text-gray-900 dark:text-white ms-2">
-                        {formatPrice(item.price * item.quantity, locale)}
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
-
-      {/* Main Form & Sticky Summary Grid */}
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-        {/* Left Column: Delivery Form, Slots, Payment (7 Columns) with Staggered Entrance */}
-        <motion.div
-          variants={shouldReduceMotion ? {} : containerVariants}
-          initial={shouldReduceMotion ? undefined : "hidden"}
-          animate={shouldReduceMotion ? undefined : "visible"}
-          className="space-y-6 lg:col-span-7"
-        >
-          <form onSubmit={handleSubmitOrder} noValidate className="space-y-6">
-            {/* Section 1: Spain Delivery Address & Contact */}
-            <motion.div
-              variants={shouldReduceMotion ? {} : cardVariants}
-              className="rounded-2xl sm:rounded-3xl border border-gray-200/80 bg-white p-4 sm:p-6 shadow-[0_4px_24px_-4px_rgba(0,0,0,0.06)] backdrop-blur-sm dark:border-emerald-950/70 dark:bg-[#071910]"
-            >
-              <div className="flex items-center gap-3 pb-3 sm:pb-3.5 border-b border-gray-100 dark:border-emerald-950/60">
-                <span className="flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-xl bg-emerald-50 text-xs font-black text-emerald-600 shadow-xs dark:bg-emerald-950/60 dark:text-emerald-400">
-                  1
-                </span>
-                <div>
-                  <h3 className="font-outfit text-base sm:text-lg font-black tracking-tight text-gray-900 dark:text-white">
-                    {t("deliverySection.title")}
-                  </h3>
-                  <p className="text-xs text-gray-500 dark:text-emerald-300/70">
-                    {t("deliverySection.subtitle")}
-                  </p>
-                </div>
-              </div>
-
-              <div className="mt-4 grid grid-cols-1 gap-3 sm:gap-3.5 sm:grid-cols-2">
-                {/* Full Name */}
-                <div>
-                  <label
-                    htmlFor="checkout-fullName"
-                    className="block text-xs font-bold text-gray-700 dark:text-gray-300"
-                  >
-                    {t("deliverySection.fullName")}
-                  </label>
-                  <input
-                    id="checkout-fullName"
-                    name="fullName"
-                    type="text"
-                    required
-                    autoComplete="name"
-                    aria-required="true"
-                    aria-invalid={!!formErrors.fullName}
-                    value={formData.fullName}
-                    onChange={(e) =>
-                      handleFieldChange("fullName", e.target.value)
-                    }
-                    placeholder={t("deliverySection.fullNamePlaceholder")}
-                    className={`mt-1.5 w-full rounded-2xl border px-4 py-2.5 text-xs sm:text-sm font-semibold transition focus:bg-white focus:outline-none focus-visible:ring-2 dark:bg-[#05130b] dark:text-white ${
-                      formErrors.fullName
-                        ? "border-rose-400 bg-rose-50/30 text-rose-900 focus:border-rose-500 focus-visible:ring-rose-500/20 dark:border-rose-800"
-                        : "border-gray-200/80 bg-gray-50/70 text-gray-800 placeholder-gray-400 focus:border-emerald-500 focus-visible:ring-emerald-500/30 dark:border-emerald-950 dark:placeholder-emerald-400/40"
-                    }`}
-                  />
-                  {formErrors.fullName && (
-                    <span className="mt-1 block text-[11px] font-bold text-rose-600 dark:text-rose-400">
-                      ⚠ {formErrors.fullName}
-                    </span>
-                  )}
-                </div>
-
-                {/* Email */}
-                <div>
-                  <label
-                    htmlFor="checkout-email"
-                    className="block text-xs font-bold text-gray-700 dark:text-gray-300"
-                  >
-                    {t("deliverySection.email")}
-                  </label>
-                  <input
-                    id="checkout-email"
-                    name="email"
-                    type="email"
-                    required
-                    autoComplete="email"
-                    aria-required="true"
-                    aria-invalid={!!formErrors.email}
-                    value={formData.email}
-                    onChange={(e) =>
-                      handleFieldChange("email", e.target.value)
-                    }
-                    placeholder={t("deliverySection.emailPlaceholder")}
-                    className={`mt-1.5 w-full rounded-2xl border px-4 py-2.5 text-xs sm:text-sm font-semibold transition focus:bg-white focus:outline-none focus-visible:ring-2 dark:bg-[#05130b] dark:text-white ${
-                      formErrors.email
-                        ? "border-rose-400 bg-rose-50/30 text-rose-900 focus:border-rose-500 focus-visible:ring-rose-500/20 dark:border-rose-800"
-                        : "border-gray-200/80 bg-gray-50/70 text-gray-800 placeholder-gray-400 focus:border-emerald-500 focus-visible:ring-emerald-500/30 dark:border-emerald-950 dark:placeholder-emerald-400/40"
-                    }`}
-                  />
-                  {formErrors.email && (
-                    <span className="mt-1 block text-[11px] font-bold text-rose-600 dark:text-rose-400">
-                      ⚠ {formErrors.email}
-                    </span>
-                  )}
-                </div>
-
-                {/* Phone (+34 Spain) */}
-                <div className="sm:col-span-2">
-                  <label
-                    htmlFor="checkout-phone"
-                    className="block text-xs font-bold text-gray-700 dark:text-gray-300"
-                  >
-                    {t("deliverySection.phone")}
-                  </label>
-                  <div className="relative mt-1.5 flex items-center">
-                    <span className="absolute start-3.5 inline-flex items-center gap-1.5 text-xs font-black text-emerald-700 dark:text-emerald-400">
-                      <EsFlagIcon className="h-3.5 w-4.5 rounded-[3px] shadow-2xs object-cover" />
-                      <span>+34</span>
-                    </span>
-                    <input
-                      id="checkout-phone"
-                      name="tel"
-                      type="tel"
-                      required
-                      autoComplete="tel"
-                      aria-required="true"
-                      aria-invalid={!!formErrors.phone}
-                      value={formData.phone}
-                      onChange={(e) =>
-                        handleFieldChange(
-                          "phone",
-                          e.target.value.replace(/[^0-9\s]/g, ""),
-                        )
-                      }
-                      placeholder={t("deliverySection.phonePlaceholder")}
-                      className={`w-full rounded-2xl border py-2.5 pe-4 ps-20 text-xs sm:text-sm font-semibold transition focus:bg-white focus:outline-none focus-visible:ring-2 dark:bg-[#05130b] dark:text-white ${
-                        formErrors.phone
-                          ? "border-rose-400 bg-rose-50/30 text-rose-900 focus:border-rose-500 focus-visible:ring-rose-500/20 dark:border-rose-800"
-                          : "border-gray-200/80 bg-gray-50/70 text-gray-800 placeholder-gray-400 focus:border-emerald-500 focus-visible:ring-emerald-500/30 dark:border-emerald-950 dark:placeholder-emerald-400/40"
-                      }`}
-                    />
+      {/* Main Two-Column Desktop Layout */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
+        {/* Left Column: Active Checkout Step */}
+        <div className="lg:col-span-7">
+          <form ref={formRef} onSubmit={handleSubmitOrder} noValidate>
+            {checkoutStep === 1 && (
+              <div className="rounded-xl border border-[#E5E9ED] bg-white p-5 sm:p-8 dark:border-gray-800 dark:bg-gray-900">
+                <div className="flex items-start gap-3 pb-5 border-b border-[#E5E9ED] dark:border-gray-800">
+                  <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#EAF8F1] text-[#009B59] dark:bg-emerald-950/60 dark:text-emerald-400">
+                    <Home className="h-4.5 w-4.5" />
                   </div>
-                  {formErrors.phone ? (
-                    <span className="mt-1 block text-[11px] font-bold text-rose-600 dark:text-rose-400">
-                      ⚠ {formErrors.phone}
-                    </span>
-                  ) : (
-                    <p className="mt-1 text-[11px] font-medium text-gray-400 dark:text-emerald-400/60">
-                      {t("deliverySection.phoneHelp")}
+                  <div>
+                    <h1 className="text-xl font-bold tracking-tight text-[#172033] dark:text-white">
+                      {t("deliverySection.title")}
+                    </h1>
+                    <p className="mt-0.5 text-xs sm:text-sm text-[#6B7280] dark:text-gray-400">
+                      {t("deliverySection.subtitle")}
                     </p>
-                  )}
-                </div>
-
-                {/* Street & Number */}
-                <div className="sm:col-span-2">
-                  <label
-                    htmlFor="checkout-street"
-                    className="block text-xs font-bold text-gray-700 dark:text-gray-300"
-                  >
-                    {t("deliverySection.street")}
-                  </label>
-                  <input
-                    id="checkout-street"
-                    name="street-address"
-                    type="text"
-                    required
-                    autoComplete="street-address"
-                    aria-required="true"
-                    aria-invalid={!!formErrors.street}
-                    value={formData.street}
-                    onChange={(e) =>
-                      handleFieldChange("street", e.target.value)
-                    }
-                    placeholder={t("deliverySection.streetPlaceholder")}
-                    className={`mt-1.5 w-full rounded-2xl border px-4 py-2.5 text-xs sm:text-sm font-semibold transition focus:bg-white focus:outline-none focus-visible:ring-2 dark:bg-[#05130b] dark:text-white ${
-                      formErrors.street
-                        ? "border-rose-400 bg-rose-50/30 text-rose-900 focus:border-rose-500 focus-visible:ring-rose-500/20 dark:border-rose-800"
-                        : "border-gray-200/80 bg-gray-50/70 text-gray-800 placeholder-gray-400 focus:border-emerald-500 focus-visible:ring-emerald-500/30 dark:border-emerald-950 dark:placeholder-emerald-400/40"
-                    }`}
-                  />
-                  {formErrors.street && (
-                    <span className="mt-1 block text-[11px] font-bold text-rose-600 dark:text-rose-400">
-                      ⚠ {formErrors.street}
-                    </span>
-                  )}
-                </div>
-
-                {/* Floor / Apartment */}
-                <div>
-                  <label
-                    htmlFor="checkout-apartment"
-                    className="block text-xs font-bold text-gray-700 dark:text-gray-300"
-                  >
-                    {t("deliverySection.apartment")}
-                  </label>
-                  <input
-                    id="checkout-apartment"
-                    type="text"
-                    value={formData.apartment}
-                    onChange={(e) =>
-                      handleFieldChange("apartment", e.target.value)
-                    }
-                    placeholder={t("deliverySection.apartmentPlaceholder")}
-                    className="mt-1.5 w-full rounded-2xl border border-gray-200/80 bg-gray-50/70 px-4 py-2.5 text-xs sm:text-sm font-semibold text-gray-800 placeholder-gray-400 transition focus:border-emerald-500 focus:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/30 dark:border-emerald-950 dark:bg-[#05130b] dark:text-white dark:placeholder-emerald-400/40"
-                  />
-                </div>
-
-                {/* Postal Code (5 Digits) */}
-                <div>
-                  <label
-                    htmlFor="checkout-postalCode"
-                    className="block text-xs font-bold text-gray-700 dark:text-gray-300"
-                  >
-                    {t("deliverySection.postalCode")}
-                  </label>
-                  <input
-                    id="checkout-postalCode"
-                    name="postal-code"
-                    type="text"
-                    maxLength={5}
-                    required
-                    autoComplete="postal-code"
-                    aria-required="true"
-                    aria-invalid={!!formErrors.postalCode}
-                    value={formData.postalCode}
-                    onChange={(e) =>
-                      handleFieldChange(
-                        "postalCode",
-                        e.target.value.replace(/\D/g, "").slice(0, 5),
-                      )
-                    }
-                    placeholder={t("deliverySection.postalCodePlaceholder")}
-                    className={`mt-1.5 w-full rounded-2xl border px-4 py-2.5 text-xs sm:text-sm font-semibold transition focus:bg-white focus:outline-none focus-visible:ring-2 dark:bg-[#05130b] dark:text-white ${
-                      formErrors.postalCode
-                        ? "border-rose-400 bg-rose-50/30 text-rose-900 focus:border-rose-500 focus-visible:ring-rose-500/20 dark:border-rose-800"
-                        : "border-gray-200/80 bg-gray-50/70 text-gray-800 placeholder-gray-400 focus:border-emerald-500 focus-visible:ring-emerald-500/30 dark:border-emerald-950 dark:placeholder-emerald-400/40"
-                    }`}
-                  />
-                  {formErrors.postalCode && (
-                    <span className="mt-1 block text-[11px] font-bold text-rose-600 dark:text-rose-400">
-                      ⚠ {formErrors.postalCode}
-                    </span>
-                  )}
-                </div>
-
-                {/* City */}
-                <div>
-                  <label
-                    htmlFor="checkout-city"
-                    className="block text-xs font-bold text-gray-700 dark:text-gray-300"
-                  >
-                    {t("deliverySection.city")}
-                  </label>
-                  <input
-                    id="checkout-city"
-                    name="city"
-                    type="text"
-                    required
-                    autoComplete="address-level2"
-                    aria-required="true"
-                    aria-invalid={!!formErrors.city}
-                    value={formData.city}
-                    onChange={(e) =>
-                      handleFieldChange("city", e.target.value)
-                    }
-                    placeholder={t("deliverySection.cityPlaceholder")}
-                    className={`mt-1.5 w-full rounded-2xl border px-4 py-2.5 text-xs sm:text-sm font-semibold transition focus:bg-white focus:outline-none focus-visible:ring-2 dark:bg-[#05130b] dark:text-white ${
-                      formErrors.city
-                        ? "border-rose-400 bg-rose-50/30 text-rose-900 focus:border-rose-500 focus-visible:ring-rose-500/20 dark:border-rose-800"
-                        : "border-gray-200/80 bg-gray-50/70 text-gray-800 placeholder-gray-400 focus:border-emerald-500 focus-visible:ring-emerald-500/30 dark:border-emerald-950 dark:placeholder-emerald-400/40"
-                    }`}
-                  />
-                  {formErrors.city && (
-                    <span className="mt-1 block text-[11px] font-bold text-rose-600 dark:text-rose-400">
-                      ⚠ {formErrors.city}
-                    </span>
-                  )}
-                </div>
-
-                {/* Province Dropdown */}
-                <div>
-                  <label
-                    htmlFor="checkout-province"
-                    className="block text-xs font-bold text-gray-700 dark:text-gray-300"
-                  >
-                    {t("deliverySection.province")}
-                  </label>
-                  <div className="mt-1.5">
-                    <CustomSelect
-                      options={SPAIN_PROVINCES.map((prov) => ({
-                        value: prov,
-                        label: prov,
-                      }))}
-                      value={formData.province}
-                      onChange={(val) => handleFieldChange("province", val)}
-                    />
                   </div>
                 </div>
 
-                {/* Quick City Suggestions */}
-                <div className="sm:col-span-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
-                  <span className="text-[10px] sm:text-[11px] font-bold text-gray-400 shrink-0">
-                    {t("deliverySection.quickCities")}
-                  </span>
-                  {TOP_SPAIN_CITIES.map((c) => (
-                    <button
-                      key={c}
-                      type="button"
-                      onClick={() =>
-                        setFormData((prev) => ({
-                          ...prev,
-                          city: c,
-                          province: c,
-                        }))
-                      }
-                      className="shrink-0 rounded-lg border border-emerald-500/20 bg-emerald-50/70 px-2.5 py-0.5 text-[10px] sm:text-[11px] font-bold text-emerald-800 transition hover:bg-emerald-600 hover:text-white dark:bg-emerald-950/40 dark:text-emerald-300 dark:hover:bg-emerald-600"
+                <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  {/* Full Name */}
+                  <div>
+                    <label
+                      htmlFor="checkout-fullName"
+                      className="block text-xs font-medium text-[#172033] dark:text-gray-200"
                     >
-                      {c}
-                    </button>
-                  ))}
-                </div>
-
-                {/* Delivery Instructions */}
-                <div className="sm:col-span-2">
-                  <label
-                    htmlFor="checkout-notes"
-                    className="block text-xs font-bold text-gray-700 dark:text-gray-300"
-                  >
-                    {t("deliverySection.instructions")}
-                  </label>
-                  <input
-                    id="checkout-notes"
-                    type="text"
-                    value={formData.notes}
-                    onChange={(e) =>
-                      handleFieldChange("notes", e.target.value)
-                    }
-                    placeholder={t("deliverySection.instructionsPlaceholder")}
-                    className="mt-1.5 w-full rounded-2xl border border-gray-200/80 bg-gray-50/70 px-4 py-2.5 text-xs sm:text-sm font-semibold text-gray-800 placeholder-gray-400 transition focus:border-emerald-500 focus:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/30 dark:border-emerald-950 dark:bg-[#05130b] dark:text-white dark:placeholder-emerald-400/40"
-                  />
-                </div>
-
-                {/* Checkboxes: Save Data & Guest Account */}
-                <div className="sm:col-span-2 space-y-2 pt-2 border-t border-gray-100 dark:border-emerald-950/60">
-                  <label className="flex items-center gap-2.5 cursor-pointer text-xs font-semibold text-gray-700 dark:text-gray-300 select-none">
-                    <input
-                      type="checkbox"
-                      checked={formData.saveData}
-                      onChange={(e) =>
-                        handleFieldChange("saveData", e.target.checked)
-                      }
-                      className="h-4 w-4 rounded-md border-gray-300 text-emerald-600 focus:ring-emerald-500 accent-emerald-600"
-                    />
-                    <span>{t("deliverySection.saveData")}</span>
-                  </label>
-
-                  <label className="flex items-center gap-2.5 cursor-pointer text-xs font-semibold text-gray-700 dark:text-gray-300 select-none">
-                    <input
-                      type="checkbox"
-                      checked={formData.createAccount}
-                      onChange={(e) =>
-                        handleFieldChange("createAccount", e.target.checked)
-                      }
-                      className="h-4 w-4 rounded-md border-gray-300 text-emerald-600 focus:ring-emerald-500 accent-emerald-600"
-                    />
-                    <span>{t("deliverySection.createAccount")}</span>
-                  </label>
-                </div>
-              </div>
-            </motion.div>
-
-            {/* Section 2: Spain Payment Methods */}
-            <motion.div
-              variants={shouldReduceMotion ? {} : cardVariants}
-              className="rounded-2xl sm:rounded-3xl border border-gray-200/80 bg-white p-4 sm:p-6 shadow-[0_4px_24px_-4px_rgba(0,0,0,0.06)] backdrop-blur-sm dark:border-emerald-950/70 dark:bg-[#071910]"
-            >
-              <div className="flex items-center gap-3 pb-3 sm:pb-3.5 border-b border-gray-100 dark:border-emerald-950/60">
-                <span className="flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-xl bg-emerald-50 text-xs font-black text-emerald-600 shadow-xs dark:bg-emerald-950/60 dark:text-emerald-400">
-                  2
-                </span>
-                <div>
-                  <h3 className="font-outfit text-base sm:text-lg font-black tracking-tight text-gray-900 dark:text-white">
-                    {t("paymentSection.title")}
-                  </h3>
-                  <p className="text-xs text-gray-500 dark:text-emerald-300/70">
-                    {t("paymentSection.subtitle")}
-                  </p>
-                </div>
-              </div>
-
-              <div className="mt-3.5 space-y-2.5">
-                {/* 1. Credit / Debit Card (Visa, Mastercard) */}
-                <motion.div
-                  whileHover={shouldReduceMotion ? {} : { scale: 1.008 }}
-                  whileTap={shouldReduceMotion ? {} : { scale: 0.992 }}
-                  onClick={() => setPaymentMethod("card")}
-                  className={`flex cursor-pointer items-center justify-between rounded-xl sm:rounded-2xl border p-3 sm:p-3.5 transition-all duration-200 ${
-                    paymentMethod === "card"
-                      ? "border-emerald-500 bg-emerald-50/60 shadow-xs ring-2 ring-emerald-500/25 dark:border-emerald-500 dark:bg-emerald-950/40"
-                      : "border-gray-200/80 bg-white hover:border-gray-300 dark:border-emerald-950 dark:bg-[#05130b]"
-                  }`}
-                >
-                  <div className="flex items-center gap-3 min-w-0 flex-1">
-                    <div className="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 shadow-2xs dark:bg-emerald-950/60 dark:text-emerald-400">
-                      <CreditCardIcon className="h-5 w-5" />
-                    </div>
-                    <div className="min-w-0 flex-1 pe-2">
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="font-outfit text-sm font-black text-gray-900 dark:text-white">
-                          {t("paymentSection.card")}
-                        </span>
-                        <span className="inline-flex items-center rounded-md border border-blue-500/20 bg-blue-50 px-1.5 py-0.5 shadow-2xs dark:bg-blue-950/60">
-                          <VisaLogo className="h-2.5 w-auto" />
-                        </span>
-                        <span className="inline-flex items-center rounded-md border border-amber-500/20 bg-amber-50 px-1.5 py-0.5 shadow-2xs dark:bg-amber-950/60">
-                          <MastercardLogo className="h-3 w-auto" />
-                        </span>
-                      </div>
-                      <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400 truncate sm:whitespace-normal">
-                        {t("paymentSection.cardDesc")}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="shrink-0 ms-2">
-                    {paymentMethod === "card" ? (
-                      <div className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-600 text-white shadow-xs">
-                        <svg className="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={3}>
-                          <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                        </svg>
-                      </div>
-                    ) : (
-                      <div className="h-4 w-4 rounded-full border-2 border-gray-300 dark:border-emerald-950 bg-white dark:bg-gray-800" />
-                    )}
-                  </div>
-                </motion.div>
-
-                {/* 2. Bizum (Famous Spain mobile instant payment) */}
-                <motion.div
-                  whileHover={shouldReduceMotion ? {} : { scale: 1.008 }}
-                  whileTap={shouldReduceMotion ? {} : { scale: 0.992 }}
-                  onClick={() => setPaymentMethod("bizum")}
-                  className={`flex cursor-pointer items-center justify-between rounded-xl sm:rounded-2xl border p-3 sm:p-3.5 transition-all duration-200 ${
-                    paymentMethod === "bizum"
-                      ? "border-emerald-500 bg-emerald-50/60 shadow-xs ring-2 ring-emerald-500/25 dark:border-emerald-500 dark:bg-emerald-950/40"
-                      : "border-gray-200/80 bg-white hover:border-gray-300 dark:border-emerald-950 dark:bg-[#05130b]"
-                  }`}
-                >
-                  <div className="flex items-center gap-3 min-w-0 flex-1">
-                    <div className="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl bg-white border border-gray-200 dark:border-gray-700 shadow-2xs dark:bg-gray-800">
-                      <BizumLogo className="h-3.5 w-auto" />
-                    </div>
-                    <div className="min-w-0 flex-1 pe-2">
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="font-outfit text-sm font-black text-gray-900 dark:text-white">
-                          {t("paymentSection.bizum")}
-                        </span>
-                        <span className="rounded-full bg-[#00A99D]/15 px-2 py-0.5 text-[9px] font-extrabold text-[#00A99D]">
-                          España
-                        </span>
-                      </div>
-                      <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400 truncate sm:whitespace-normal">
-                        {t("paymentSection.bizumDesc")}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="shrink-0 ms-2">
-                    {paymentMethod === "bizum" ? (
-                      <div className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-600 text-white shadow-xs">
-                        <svg className="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={3}>
-                          <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                        </svg>
-                      </div>
-                    ) : (
-                      <div className="h-4 w-4 rounded-full border-2 border-gray-300 dark:border-emerald-950 bg-white dark:bg-gray-800" />
-                    )}
-                  </div>
-                </motion.div>
-
-                {/* 3. PayPal */}
-                <motion.div
-                  whileHover={shouldReduceMotion ? {} : { scale: 1.008 }}
-                  whileTap={shouldReduceMotion ? {} : { scale: 0.992 }}
-                  onClick={() => setPaymentMethod("paypal")}
-                  className={`flex cursor-pointer items-center justify-between rounded-xl sm:rounded-2xl border p-3 sm:p-3.5 transition-all duration-200 ${
-                    paymentMethod === "paypal"
-                      ? "border-emerald-500 bg-emerald-50/60 shadow-xs ring-2 ring-emerald-500/25 dark:border-emerald-500 dark:bg-emerald-950/40"
-                      : "border-gray-200/80 bg-white hover:border-gray-300 dark:border-emerald-950 dark:bg-[#05130b]"
-                  }`}
-                >
-                  <div className="flex items-center gap-3 min-w-0 flex-1">
-                    <div className="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl bg-white border border-gray-200 dark:border-gray-700 shadow-2xs dark:bg-gray-800">
-                      <PayPalLogo className="h-3.5 w-auto" />
-                    </div>
-                    <div className="min-w-0 flex-1 pe-2">
-                      <span className="font-outfit text-sm font-black text-gray-900 dark:text-white">
-                        {t("paymentSection.paypal")}
-                      </span>
-                      <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400 truncate sm:whitespace-normal">
-                        {t("paymentSection.paypalDesc")}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="shrink-0 ms-2">
-                    {paymentMethod === "paypal" ? (
-                      <div className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-600 text-white shadow-xs">
-                        <svg className="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={3}>
-                          <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                        </svg>
-                      </div>
-                    ) : (
-                      <div className="h-4 w-4 rounded-full border-2 border-gray-300 dark:border-emerald-950 bg-white dark:bg-gray-800" />
-                    )}
-                  </div>
-                </motion.div>
-
-                {/* 4. Apple Pay / Google Pay */}
-                <motion.div
-                  whileHover={shouldReduceMotion ? {} : { scale: 1.008 }}
-                  whileTap={shouldReduceMotion ? {} : { scale: 0.992 }}
-                  onClick={() => setPaymentMethod("apple_google")}
-                  className={`flex cursor-pointer items-center justify-between rounded-xl sm:rounded-2xl border p-3 sm:p-3.5 transition-all duration-200 ${
-                    paymentMethod === "apple_google"
-                      ? "border-emerald-500 bg-emerald-50/60 shadow-xs ring-2 ring-emerald-500/25 dark:border-emerald-500 dark:bg-emerald-950/40"
-                      : "border-gray-200/80 bg-white hover:border-gray-300 dark:border-emerald-950 dark:bg-[#05130b]"
-                  }`}
-                >
-                  <div className="flex items-center gap-3 min-w-0 flex-1">
-                    <div className="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl bg-white border border-gray-200 dark:border-gray-700 shadow-2xs dark:bg-gray-800">
-                      <ApplePayLogo className="h-3.5 w-auto text-gray-900 dark:text-white" />
-                    </div>
-                    <div className="min-w-0 flex-1 pe-2">
-                      <span className="font-outfit text-sm font-black text-gray-900 dark:text-white">
-                        {t("paymentSection.appleGoogle")}
-                      </span>
-                      <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400 truncate sm:whitespace-normal">
-                        {t("paymentSection.appleGoogleDesc")}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="shrink-0 ms-2">
-                    {paymentMethod === "apple_google" ? (
-                      <div className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-600 text-white shadow-xs">
-                        <svg className="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={3}>
-                          <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                        </svg>
-                      </div>
-                    ) : (
-                      <div className="h-4 w-4 rounded-full border-2 border-gray-300 dark:border-emerald-950 bg-white dark:bg-gray-800" />
-                    )}
-                  </div>
-                </motion.div>
-
-                {/* 5. Efectivo al recibir (Cash on Delivery) */}
-                <motion.div
-                  whileHover={shouldReduceMotion ? {} : { scale: 1.008 }}
-                  whileTap={shouldReduceMotion ? {} : { scale: 0.992 }}
-                  onClick={() => setPaymentMethod("cod")}
-                  className={`flex cursor-pointer items-center justify-between rounded-xl sm:rounded-2xl border p-3 sm:p-3.5 transition-all duration-200 ${
-                    paymentMethod === "cod"
-                      ? "border-emerald-500 bg-emerald-50/60 shadow-xs ring-2 ring-emerald-500/25 dark:border-emerald-500 dark:bg-emerald-950/40"
-                      : "border-gray-200/80 bg-white hover:border-gray-300 dark:border-emerald-950 dark:bg-[#05130b]"
-                  }`}
-                >
-                  <div className="flex items-center gap-3 min-w-0 flex-1">
-                    <div className="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600 shadow-2xs dark:bg-amber-950/60 dark:text-amber-400">
-                      <DollarLineIcon className="h-5 w-5" />
-                    </div>
-                    <div className="min-w-0 flex-1 pe-2">
-                      <span className="font-outfit text-sm font-black text-gray-900 dark:text-white">
-                        {t("paymentSection.cod")}
-                      </span>
-                      <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400 truncate sm:whitespace-normal">
-                        {t("paymentSection.codDesc")}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="shrink-0 ms-2">
-                    {paymentMethod === "cod" ? (
-                      <div className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-600 text-white shadow-xs">
-                        <svg className="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={3}>
-                          <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                        </svg>
-                      </div>
-                    ) : (
-                      <div className="h-4 w-4 rounded-full border-2 border-gray-300 dark:border-emerald-950 bg-white dark:bg-gray-800" />
-                    )}
-                  </div>
-                </motion.div>
-
-                {/* 6. Monthly Khata (کھاتہ / بعد میں ادائیگی) */}
-                <motion.div
-                  whileHover={shouldReduceMotion ? {} : { scale: 1.008 }}
-                  whileTap={shouldReduceMotion ? {} : { scale: 0.992 }}
-                  onClick={() => setPaymentMethod("khata")}
-                  className={`flex cursor-pointer items-center justify-between rounded-xl sm:rounded-2xl border p-3 sm:p-3.5 transition-all duration-200 ${
-                    paymentMethod === "khata"
-                      ? "border-emerald-500 bg-emerald-50/60 shadow-xs ring-2 ring-emerald-500/25 dark:border-emerald-500 dark:bg-emerald-950/40"
-                      : "border-gray-200/80 bg-white hover:border-gray-300 dark:border-emerald-950 dark:bg-[#05130b]"
-                  }`}
-                >
-                  <div className="flex items-center gap-3 min-w-0 flex-1">
-                    <div className="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl bg-purple-50 text-purple-700 shadow-2xs dark:bg-purple-950/60 dark:text-purple-300">
-                      <LeafIcon className="h-5 w-5" />
-                    </div>
-                    <div className="min-w-0 flex-1 pe-2">
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="font-outfit text-sm font-black text-gray-900 dark:text-white">
-                          B2B Credit Invoice / Crédito Mensual
-                        </span>
-                        <span className="rounded-full bg-purple-100 px-2 py-0.5 text-[9px] font-extrabold text-purple-800 dark:bg-purple-950/80 dark:text-purple-300">
-                          15/30 Days Credit
-                        </span>
-                      </div>
-                      <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400 truncate sm:whitespace-normal">
-                        Hospitality & Regular Customers • Consolidated monthly invoice & bank settlement
-                      </p>
-                    </div>
-                  </div>
-                  <div className="shrink-0 ms-2">
-                    {paymentMethod === "khata" ? (
-                      <div className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-600 text-white shadow-xs">
-                        <svg className="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={3}>
-                          <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                        </svg>
-                      </div>
-                    ) : (
-                      <div className="h-4 w-4 rounded-full border-2 border-gray-300 dark:border-emerald-950 bg-white dark:bg-gray-800" />
-                    )}
-                  </div>
-                </motion.div>
-
-                {/* B2B Khata Account Selection Box */}
-                {paymentMethod === "khata" && (
-                  <motion.div
-                    initial={{ opacity: 0, height: 0 }}
-                    animate={{ opacity: 1, height: "auto" }}
-                    className="rounded-2xl border border-purple-200 bg-purple-50/60 p-4 dark:border-purple-900/60 dark:bg-purple-950/30 text-xs mt-2"
-                  >
-                    <div className="flex items-center gap-2 mb-2.5 font-bold text-purple-900 dark:text-purple-300">
-                      <LeafIcon className="h-4 w-4" />
-                      <span>Select Corporate Client Account (B2B Commercial Credit)</span>
-                    </div>
-
-                    <label className="block text-[11px] font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
-                      Client / Business Account:
+                      {t("deliverySection.fullName")}
                     </label>
-                    <div className="w-full">
-                      <Select
-                        options={khataClientSelectOptions}
-                        value={selectedKhataClientId}
-                        onChange={handleSelectKhataClient}
-                        placeholder="Select Client Account"
+                    <input
+                      id="checkout-fullName"
+                      name="fullName"
+                      type="text"
+                      required
+                      autoComplete="name"
+                      aria-required="true"
+                      aria-invalid={!!formErrors.fullName}
+                      value={formData.fullName}
+                      onChange={(e) => handleFieldChange("fullName", e.target.value)}
+                      placeholder={t("deliverySection.fullNamePlaceholder")}
+                      className={getFieldClass(!!formErrors.fullName)}
+                    />
+                    {formErrors.fullName && (
+                      <p className="mt-1 text-xs font-medium text-[#DC2626] dark:text-red-400">
+                        {formErrors.fullName}
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Email Address */}
+                  <div>
+                    <label
+                      htmlFor="checkout-email"
+                      className="block text-xs font-medium text-[#172033] dark:text-gray-200"
+                    >
+                      {t("deliverySection.email")}
+                    </label>
+                    <input
+                      id="checkout-email"
+                      name="email"
+                      type="email"
+                      required
+                      autoComplete="email"
+                      aria-required="true"
+                      aria-invalid={!!formErrors.email}
+                      value={formData.email}
+                      onChange={(e) => handleFieldChange("email", e.target.value)}
+                      placeholder={t("deliverySection.emailPlaceholder")}
+                      className={getFieldClass(!!formErrors.email)}
+                    />
+                    {formErrors.email && (
+                      <p className="mt-1 text-xs font-medium text-[#DC2626] dark:text-red-400">
+                        {formErrors.email}
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Mobile Number (+34 Spain) */}
+                  <div className="sm:col-span-2">
+                    <label
+                      htmlFor="checkout-phone"
+                      className="block text-xs font-medium text-[#172033] dark:text-gray-200"
+                    >
+                      {t("deliverySection.phone")}
+                    </label>
+                    <div
+                      className={`mt-1.5 flex h-11 w-full items-center overflow-hidden rounded-lg border bg-white dark:bg-gray-900 ${
+                        formErrors.phone
+                          ? "border-[#DC2626] dark:border-red-500"
+                          : "border-[#E5E9ED] focus-within:border-[#009B59] dark:border-gray-700"
+                      }`}
+                    >
+                      <span className="flex h-full shrink-0 items-center gap-1.5 border-e border-[#E5E9ED] px-3 text-xs font-medium text-[#172033] dark:border-gray-700 dark:text-gray-200">
+                        <EsFlagIcon className="h-3.5 w-4.5 rounded-[2px] object-cover" />
+                        <span>+34</span>
+                      </span>
+                      <input
+                        id="checkout-phone"
+                        name="tel"
+                        type="tel"
+                        required
+                        autoComplete="tel"
+                        aria-required="true"
+                        aria-invalid={!!formErrors.phone}
+                        value={formData.phone}
+                        onChange={(e) =>
+                          handleFieldChange(
+                            "phone",
+                            e.target.value.replace(/[^0-9\s]/g, ""),
+                          )
+                        }
+                        placeholder={t("deliverySection.phonePlaceholder")}
+                        className="h-full w-full bg-transparent px-3.5 text-sm text-[#172033] placeholder-[#94A3B8] focus:outline-none dark:text-white dark:placeholder-gray-500"
                       />
                     </div>
+                    {formErrors.phone ? (
+                      <p className="mt-1 text-xs font-medium text-[#DC2626] dark:text-red-400">
+                        {formErrors.phone}
+                      </p>
+                    ) : (
+                      <p className="mt-1 text-xs text-[#6B7280] dark:text-gray-400">
+                        {t("deliverySection.phoneHelp")}
+                      </p>
+                    )}
+                  </div>
 
-                    {selectedKhataClient && (
-                      <div className="mt-3.5 space-y-1.5 pt-2.5 border-t border-purple-200/80 dark:border-purple-900/50">
-                        <div className="flex justify-between text-[11px]">
-                          <span className="text-gray-600 dark:text-gray-400">Total Credit Line:</span>
-                          <span className="font-mono font-bold text-gray-800 dark:text-gray-200">
-                            €{selectedKhataClient.creditLimit.toFixed(2)}
-                          </span>
-                        </div>
-                        <div className="flex justify-between text-[11px]">
-                          <span className="text-gray-600 dark:text-gray-400">Outstanding Balance:</span>
-                          <span className="font-mono font-bold text-rose-600">
-                            €{selectedKhataClient.currentBalance.toFixed(2)}
-                          </span>
-                        </div>
-                        <div className="flex justify-between text-[11px]">
-                          <span className="text-gray-600 dark:text-gray-400">Available Credit:</span>
-                          <span className="font-mono font-black text-emerald-600">
-                            €{Math.max(0, selectedKhataClient.creditLimit - selectedKhataClient.currentBalance).toFixed(2)}
-                          </span>
-                        </div>
+                  {/* Street Address */}
+                  <div className="sm:col-span-2">
+                    <label
+                      htmlFor="checkout-street"
+                      className="block text-xs font-medium text-[#172033] dark:text-gray-200"
+                    >
+                      {t("deliverySection.street")}
+                    </label>
+                    <input
+                      id="checkout-street"
+                      name="street-address"
+                      type="text"
+                      required
+                      autoComplete="street-address"
+                      aria-required="true"
+                      aria-invalid={!!formErrors.street}
+                      value={formData.street}
+                      onChange={(e) => handleFieldChange("street", e.target.value)}
+                      placeholder={t("deliverySection.streetPlaceholder")}
+                      className={getFieldClass(!!formErrors.street)}
+                    />
+                    {formErrors.street && (
+                      <p className="mt-1 text-xs font-medium text-[#DC2626] dark:text-red-400">
+                        {formErrors.street}
+                      </p>
+                    )}
+                  </div>
 
-                        {selectedKhataClient.status === "blocked" ? (
-                          <div className="mt-2 rounded-xl bg-rose-50 border border-rose-200 p-2.5 text-rose-700 text-[11px] font-bold dark:bg-rose-950/50 dark:border-rose-900 dark:text-rose-300">
-                            <strong>Account Blocked:</strong> This corporate account is currently frozen. Please contact store management to clear pending settlements.
+                  {/* Floor / Apartment (Optional) */}
+                  <div>
+                    <label
+                      htmlFor="checkout-apartment"
+                      className="block text-xs font-medium text-[#172033] dark:text-gray-200"
+                    >
+                      {t("deliverySection.apartment")}
+                    </label>
+                    <input
+                      id="checkout-apartment"
+                      type="text"
+                      value={formData.apartment}
+                      onChange={(e) => handleFieldChange("apartment", e.target.value)}
+                      placeholder={t("deliverySection.apartmentPlaceholder")}
+                      className={getFieldClass(false)}
+                    />
+                  </div>
+
+                  {/* Postal Code */}
+                  <div>
+                    <label
+                      htmlFor="checkout-postalCode"
+                      className="block text-xs font-medium text-[#172033] dark:text-gray-200"
+                    >
+                      {t("deliverySection.postalCode")}
+                    </label>
+                    <input
+                      id="checkout-postalCode"
+                      name="postal-code"
+                      type="text"
+                      maxLength={5}
+                      required
+                      autoComplete="postal-code"
+                      aria-required="true"
+                      aria-invalid={!!formErrors.postalCode}
+                      value={formData.postalCode}
+                      onChange={(e) =>
+                        handleFieldChange(
+                          "postalCode",
+                          e.target.value.replace(/\D/g, "").slice(0, 5),
+                        )
+                      }
+                      placeholder={t("deliverySection.postalCodePlaceholder")}
+                      className={getFieldClass(!!formErrors.postalCode)}
+                    />
+                    {formErrors.postalCode && (
+                      <p className="mt-1 text-xs font-medium text-[#DC2626] dark:text-red-400">
+                        {formErrors.postalCode}
+                      </p>
+                    )}
+                  </div>
+
+                  {/* City */}
+                  <div>
+                    <label
+                      htmlFor="checkout-city"
+                      className="block text-xs font-medium text-[#172033] dark:text-gray-200"
+                    >
+                      {t("deliverySection.city")}
+                    </label>
+                    <input
+                      id="checkout-city"
+                      name="city"
+                      type="text"
+                      required
+                      autoComplete="address-level2"
+                      aria-required="true"
+                      aria-invalid={!!formErrors.city}
+                      value={formData.city}
+                      onChange={(e) => handleFieldChange("city", e.target.value)}
+                      placeholder={t("deliverySection.cityPlaceholder")}
+                      className={getFieldClass(!!formErrors.city)}
+                    />
+                    {formErrors.city && (
+                      <p className="mt-1 text-xs font-medium text-[#DC2626] dark:text-red-400">
+                        {formErrors.city}
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Province */}
+                  <div>
+                    <label
+                      htmlFor="checkout-province"
+                      className="block text-xs font-medium text-[#172033] dark:text-gray-200"
+                    >
+                      {t("deliverySection.province")}
+                    </label>
+                    <div className="mt-1.5">
+                      <CustomSelect
+                        minimal
+                        options={SPAIN_PROVINCES.map((prov) => ({
+                          value: prov,
+                          label: prov,
+                        }))}
+                        value={formData.province}
+                        onChange={(val) => handleFieldChange("province", val)}
+                      />
+                    </div>
+                  </div>
+
+                  {/* Delivery Instructions (Optional) */}
+                  <div className="sm:col-span-2">
+                    <label
+                      htmlFor="checkout-notes"
+                      className="block text-xs font-medium text-[#172033] dark:text-gray-200"
+                    >
+                      {t("deliverySection.instructions")}
+                    </label>
+                    <input
+                      id="checkout-notes"
+                      type="text"
+                      value={formData.notes}
+                      onChange={(e) => handleFieldChange("notes", e.target.value)}
+                      placeholder={t("deliverySection.instructionsPlaceholder")}
+                      className={getFieldClass(false)}
+                    />
+                  </div>
+
+                  {/* Optional Address / Account Checkboxes */}
+                  <div className="sm:col-span-2 space-y-2 border-t border-[#E5E9ED] pt-3 dark:border-gray-800">
+                    <label className="flex items-center gap-2.5 cursor-pointer text-xs text-[#6B7280] dark:text-gray-400 select-none">
+                      <input
+                        type="checkbox"
+                        checked={formData.saveData}
+                        onChange={(e) => handleFieldChange("saveData", e.target.checked)}
+                        className="h-4 w-4 rounded border-[#E5E9ED] accent-[#009B59]"
+                      />
+                      <span>{t("deliverySection.saveData")}</span>
+                    </label>
+
+                    <label className="flex items-center gap-2.5 cursor-pointer text-xs text-[#6B7280] dark:text-gray-400 select-none">
+                      <input
+                        type="checkbox"
+                        checked={formData.createAccount}
+                        onChange={(e) => handleFieldChange("createAccount", e.target.checked)}
+                        className="h-4 w-4 rounded border-[#E5E9ED] accent-[#009B59]"
+                      />
+                      <span>{t("deliverySection.createAccount")}</span>
+                    </label>
+                  </div>
+                </div>
+
+                {/* Step 1 Primary CTA & WhatsApp Secondary Button */}
+                <div className="mt-6 space-y-3">
+                  <button
+                    type="button"
+                    onClick={handleContinueToPayment}
+                    className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#009B59] hover:bg-[#007D48] px-5 text-sm font-medium text-white"
+                  >
+                    <span>{t("summary.continueToPayment")}</span>
+                    <ArrowRight className="h-4 w-4 rtl:rotate-180" />
+                  </button>
+
+                  <a
+                    href={getWhatsAppOrderUrl()}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-[#E5E9ED] bg-white hover:border-[#009B59] hover:text-[#009B59] px-4 text-sm font-medium text-[#172033] dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200"
+                  >
+                    <WhatsAppIcon className="h-4 w-4 fill-current text-[#009B59]" />
+                    <span>{t("summary.orderViaWhatsApp")}</span>
+                  </a>
+                </div>
+              </div>
+            )}
+
+            {checkoutStep === 2 && (
+              <div className="space-y-4">
+                {/* Compact Address Summary Bar */}
+                <div className="flex items-start justify-between gap-4 rounded-xl border border-[#E5E9ED] bg-white p-4 sm:p-5 dark:border-gray-800 dark:bg-gray-900">
+                  <div className="min-w-0">
+                    <p className="text-xs font-medium text-[#6B7280] dark:text-gray-400">
+                      {t("deliverySection.title")}
+                    </p>
+                    <p className="mt-0.5 text-sm font-semibold text-[#172033] dark:text-white">
+                      {formData.fullName}
+                    </p>
+                    <p className="text-xs text-[#6B7280] dark:text-gray-400">
+                      {formData.street}
+                      {formData.apartment ? `, ${formData.apartment}` : ""}, {formData.postalCode} {formData.city} ({formData.province})
+                    </p>
+                    <p className="mt-0.5 text-xs text-[#6B7280] dark:text-gray-400">
+                      +34 {formData.phone} · {formData.email}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setCheckoutStep(1)}
+                    className="shrink-0 text-xs font-medium text-[#009B59] hover:underline"
+                  >
+                    {t("summary.edit")}
+                  </button>
+                </div>
+
+                {/* Payment Method Selection Card */}
+                <div className="rounded-xl border border-[#E5E9ED] bg-white p-5 sm:p-8 dark:border-gray-800 dark:bg-gray-900">
+                  <div className="pb-5 border-b border-[#E5E9ED] dark:border-gray-800">
+                    <h1 className="text-xl font-bold tracking-tight text-[#172033] dark:text-white">
+                      {t("paymentSection.title")}
+                    </h1>
+                    <p className="mt-0.5 text-xs sm:text-sm text-[#6B7280] dark:text-gray-400">
+                      {t("paymentSection.subtitle")}
+                    </p>
+                  </div>
+
+                  <div role="radiogroup" aria-label={t("paymentSection.title")} className="mt-5 space-y-2.5">
+                    {/* 1. Credit / Debit Card */}
+                    <div
+                      role="radio"
+                      tabIndex={0}
+                      aria-checked={paymentMethod === "card"}
+                      onClick={() => setPaymentMethod("card")}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          setPaymentMethod("card");
+                        }
+                      }}
+                      className={`flex cursor-pointer items-center justify-between gap-3 rounded-lg border p-3.5 ${
+                        paymentMethod === "card"
+                          ? "border-[#009B59] bg-[#EAF8F1]/60 dark:border-emerald-500 dark:bg-emerald-950/30"
+                          : "border-[#E5E9ED] bg-white hover:border-[#009B59]/50 dark:border-gray-700 dark:bg-gray-900"
+                      }`}
+                    >
+                      <div className="flex items-center gap-3 min-w-0 flex-1">
+                        <div className="flex h-9 w-11 shrink-0 items-center justify-center rounded-md border border-[#E5E9ED] bg-white text-[#172033] dark:border-gray-700 dark:bg-gray-800 dark:text-white">
+                          <CreditCardIcon className="h-4.5 w-4.5" />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="text-sm font-semibold text-[#172033] dark:text-white">
+                              {t("paymentSection.card")}
+                            </span>
+                            <span className="inline-flex items-center gap-1.5">
+                              <VisaLogo className="h-2.5 w-auto" />
+                              <MastercardLogo className="h-3 w-auto" />
+                            </span>
                           </div>
-                        ) : total > (selectedKhataClient.creditLimit - selectedKhataClient.currentBalance) ? (
-                          <div className="mt-2 rounded-xl bg-amber-50 border border-amber-200 p-2.5 text-amber-800 text-[11px] font-semibold dark:bg-amber-950/50 dark:border-amber-900 dark:text-amber-300">
-                            <strong>Credit Limit Warning:</strong> This order (€{total.toFixed(2)}) exceeds your available credit line. Order requires store manager pre-approval.
+                          <p className="mt-0.5 text-xs text-[#6B7280] dark:text-gray-400">
+                            {t("paymentSection.cardDesc")}
+                          </p>
+                        </div>
+                      </div>
+                      <span
+                        className={`flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-full border ${
+                          paymentMethod === "card"
+                            ? "border-[#009B59] bg-[#009B59]"
+                            : "border-[#CBD5E1] bg-white dark:border-gray-600 dark:bg-gray-800"
+                        }`}
+                      >
+                        {paymentMethod === "card" && (
+                          <span className="h-1.5 w-1.5 rounded-full bg-white" />
+                        )}
+                      </span>
+                    </div>
+
+                    {/* 2. Bizum */}
+                    <div
+                      role="radio"
+                      tabIndex={0}
+                      aria-checked={paymentMethod === "bizum"}
+                      onClick={() => setPaymentMethod("bizum")}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          setPaymentMethod("bizum");
+                        }
+                      }}
+                      className={`flex cursor-pointer items-center justify-between gap-3 rounded-lg border p-3.5 ${
+                        paymentMethod === "bizum"
+                          ? "border-[#009B59] bg-[#EAF8F1]/60 dark:border-emerald-500 dark:bg-emerald-950/30"
+                          : "border-[#E5E9ED] bg-white hover:border-[#009B59]/50 dark:border-gray-700 dark:bg-gray-900"
+                      }`}
+                    >
+                      <div className="flex items-center gap-3 min-w-0 flex-1">
+                        <div className="flex h-9 w-11 shrink-0 items-center justify-center rounded-md border border-[#E5E9ED] bg-white dark:border-gray-700 dark:bg-gray-800">
+                          <BizumLogo className="h-3.5 w-auto" />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <span className="text-sm font-semibold text-[#172033] dark:text-white">
+                            {t("paymentSection.bizum")}
+                          </span>
+                          <p className="mt-0.5 text-xs text-[#6B7280] dark:text-gray-400">
+                            {t("paymentSection.bizumDesc")}
+                          </p>
+                        </div>
+                      </div>
+                      <span
+                        className={`flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-full border ${
+                          paymentMethod === "bizum"
+                            ? "border-[#009B59] bg-[#009B59]"
+                            : "border-[#CBD5E1] bg-white dark:border-gray-600 dark:bg-gray-800"
+                        }`}
+                      >
+                        {paymentMethod === "bizum" && (
+                          <span className="h-1.5 w-1.5 rounded-full bg-white" />
+                        )}
+                      </span>
+                    </div>
+
+                    {/* 3. PayPal */}
+                    <div
+                      role="radio"
+                      tabIndex={0}
+                      aria-checked={paymentMethod === "paypal"}
+                      onClick={() => setPaymentMethod("paypal")}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          setPaymentMethod("paypal");
+                        }
+                      }}
+                      className={`flex cursor-pointer items-center justify-between gap-3 rounded-lg border p-3.5 ${
+                        paymentMethod === "paypal"
+                          ? "border-[#009B59] bg-[#EAF8F1]/60 dark:border-emerald-500 dark:bg-emerald-950/30"
+                          : "border-[#E5E9ED] bg-white hover:border-[#009B59]/50 dark:border-gray-700 dark:bg-gray-900"
+                      }`}
+                    >
+                      <div className="flex items-center gap-3 min-w-0 flex-1">
+                        <div className="flex h-9 w-11 shrink-0 items-center justify-center rounded-md border border-[#E5E9ED] bg-white dark:border-gray-700 dark:bg-gray-800">
+                          <PayPalLogo className="h-3.5 w-auto" />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <span className="text-sm font-semibold text-[#172033] dark:text-white">
+                            {t("paymentSection.paypal")}
+                          </span>
+                          <p className="mt-0.5 text-xs text-[#6B7280] dark:text-gray-400">
+                            {t("paymentSection.paypalDesc")}
+                          </p>
+                        </div>
+                      </div>
+                      <span
+                        className={`flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-full border ${
+                          paymentMethod === "paypal"
+                            ? "border-[#009B59] bg-[#009B59]"
+                            : "border-[#CBD5E1] bg-white dark:border-gray-600 dark:bg-gray-800"
+                        }`}
+                      >
+                        {paymentMethod === "paypal" && (
+                          <span className="h-1.5 w-1.5 rounded-full bg-white" />
+                        )}
+                      </span>
+                    </div>
+
+                    {/* 4. Apple Pay / Google Pay */}
+                    <div
+                      role="radio"
+                      tabIndex={0}
+                      aria-checked={paymentMethod === "apple_google"}
+                      onClick={() => setPaymentMethod("apple_google")}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          setPaymentMethod("apple_google");
+                        }
+                      }}
+                      className={`flex cursor-pointer items-center justify-between gap-3 rounded-lg border p-3.5 ${
+                        paymentMethod === "apple_google"
+                          ? "border-[#009B59] bg-[#EAF8F1]/60 dark:border-emerald-500 dark:bg-emerald-950/30"
+                          : "border-[#E5E9ED] bg-white hover:border-[#009B59]/50 dark:border-gray-700 dark:bg-gray-900"
+                      }`}
+                    >
+                      <div className="flex items-center gap-3 min-w-0 flex-1">
+                        <div className="flex h-9 w-11 shrink-0 items-center justify-center rounded-md border border-[#E5E9ED] bg-white text-[#172033] dark:border-gray-700 dark:bg-gray-800 dark:text-white">
+                          <ApplePayLogo className="h-3.5 w-auto" />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <span className="text-sm font-semibold text-[#172033] dark:text-white">
+                            {t("paymentSection.appleGoogle")}
+                          </span>
+                          <p className="mt-0.5 text-xs text-[#6B7280] dark:text-gray-400">
+                            {t("paymentSection.appleGoogleDesc")}
+                          </p>
+                        </div>
+                      </div>
+                      <span
+                        className={`flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-full border ${
+                          paymentMethod === "apple_google"
+                            ? "border-[#009B59] bg-[#009B59]"
+                            : "border-[#CBD5E1] bg-white dark:border-gray-600 dark:bg-gray-800"
+                        }`}
+                      >
+                        {paymentMethod === "apple_google" && (
+                          <span className="h-1.5 w-1.5 rounded-full bg-white" />
+                        )}
+                      </span>
+                    </div>
+
+                    {/* 5. Cash on Delivery */}
+                    <div
+                      role="radio"
+                      tabIndex={0}
+                      aria-checked={paymentMethod === "cod"}
+                      onClick={() => setPaymentMethod("cod")}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          setPaymentMethod("cod");
+                        }
+                      }}
+                      className={`flex cursor-pointer items-center justify-between gap-3 rounded-lg border p-3.5 ${
+                        paymentMethod === "cod"
+                          ? "border-[#009B59] bg-[#EAF8F1]/60 dark:border-emerald-500 dark:bg-emerald-950/30"
+                          : "border-[#E5E9ED] bg-white hover:border-[#009B59]/50 dark:border-gray-700 dark:bg-gray-900"
+                      }`}
+                    >
+                      <div className="flex items-center gap-3 min-w-0 flex-1">
+                        <div className="flex h-9 w-11 shrink-0 items-center justify-center rounded-md border border-[#E5E9ED] bg-white text-[#172033] dark:border-gray-700 dark:bg-gray-800 dark:text-white">
+                          <DollarLineIcon className="h-4.5 w-4.5" />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <span className="text-sm font-semibold text-[#172033] dark:text-white">
+                            {t("paymentSection.cod")}
+                          </span>
+                          <p className="mt-0.5 text-xs text-[#6B7280] dark:text-gray-400">
+                            {t("paymentSection.codDesc")}
+                          </p>
+                        </div>
+                      </div>
+                      <span
+                        className={`flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-full border ${
+                          paymentMethod === "cod"
+                            ? "border-[#009B59] bg-[#009B59]"
+                            : "border-[#CBD5E1] bg-white dark:border-gray-600 dark:bg-gray-800"
+                        }`}
+                      >
+                        {paymentMethod === "cod" && (
+                          <span className="h-1.5 w-1.5 rounded-full bg-white" />
+                        )}
+                      </span>
+                    </div>
+
+                    {/* 6. B2B Credit Invoice */}
+                    <div
+                      role="radio"
+                      tabIndex={0}
+                      aria-checked={paymentMethod === "khata"}
+                      onClick={() => setPaymentMethod("khata")}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          setPaymentMethod("khata");
+                        }
+                      }}
+                      className={`flex cursor-pointer items-center justify-between gap-3 rounded-lg border p-3.5 ${
+                        paymentMethod === "khata"
+                          ? "border-[#009B59] bg-[#EAF8F1]/60 dark:border-emerald-500 dark:bg-emerald-950/30"
+                          : "border-[#E5E9ED] bg-white hover:border-[#009B59]/50 dark:border-gray-700 dark:bg-gray-900"
+                      }`}
+                    >
+                      <div className="flex items-center gap-3 min-w-0 flex-1">
+                        <div className="flex h-9 w-11 shrink-0 items-center justify-center rounded-md border border-[#E5E9ED] bg-white text-[#009B59] dark:border-gray-700 dark:bg-gray-800">
+                          <LeafIcon className="h-4.5 w-4.5" />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="text-sm font-semibold text-[#172033] dark:text-white">
+                              B2B Credit Invoice / Crédito Mensual
+                            </span>
+                            <span className="rounded bg-[#EAF8F1] px-2 py-0.5 text-[11px] font-medium text-[#007D48] dark:bg-emerald-950/60 dark:text-emerald-300">
+                              15/30 Days
+                            </span>
                           </div>
-                        ) : (
-                          <div className="mt-1.5 rounded-lg bg-emerald-50/80 border border-emerald-200/60 p-2 text-[11px] text-emerald-800 dark:bg-emerald-950/40 dark:border-emerald-900 dark:text-emerald-300 font-medium">
-                            Within Credit Limit: Order approved for direct delivery with delivery note and slip.
+                          <p className="mt-0.5 text-xs text-[#6B7280] dark:text-gray-400">
+                            Hospitality & Regular Customers · Consolidated monthly invoice & settlement
+                          </p>
+                        </div>
+                      </div>
+                      <span
+                        className={`flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-full border ${
+                          paymentMethod === "khata"
+                            ? "border-[#009B59] bg-[#009B59]"
+                            : "border-[#CBD5E1] bg-white dark:border-gray-600 dark:bg-gray-800"
+                        }`}
+                      >
+                        {paymentMethod === "khata" && (
+                          <span className="h-1.5 w-1.5 rounded-full bg-white" />
+                        )}
+                      </span>
+                    </div>
+
+                    {/* B2B Khata Account Selection Box */}
+                    {paymentMethod === "khata" && (
+                      <div className="mt-3 rounded-lg border border-[#E5E9ED] bg-[#F8FAF9] p-4 text-xs dark:border-gray-700 dark:bg-gray-800/60">
+                        <p className="font-semibold text-[#172033] dark:text-white">
+                          Select Corporate Client Account (B2B Commercial Credit)
+                        </p>
+
+                        <label className="mt-2.5 mb-1.5 block text-xs font-medium text-[#6B7280] dark:text-gray-400">
+                          Client / Business Account:
+                        </label>
+                        <Select
+                          minimal
+                          options={khataClientSelectOptions}
+                          value={selectedKhataClientId}
+                          onChange={handleSelectKhataClient}
+                          placeholder="Select Client Account"
+                        />
+
+                        {selectedKhataClient && (
+                          <div className="mt-3.5 space-y-1.5 border-t border-[#E5E9ED] pt-3 dark:border-gray-700">
+                            <div className="flex justify-between">
+                              <span className="text-[#6B7280] dark:text-gray-400">Total Credit Line:</span>
+                              <span className="font-semibold text-[#172033] dark:text-gray-200">
+                                €{selectedKhataClient.creditLimit.toFixed(2)}
+                              </span>
+                            </div>
+                            <div className="flex justify-between">
+                              <span className="text-[#6B7280] dark:text-gray-400">Outstanding Balance:</span>
+                              <span className="font-semibold text-[#DC2626]">
+                                €{selectedKhataClient.currentBalance.toFixed(2)}
+                              </span>
+                            </div>
+                            <div className="flex justify-between">
+                              <span className="text-[#6B7280] dark:text-gray-400">Available Credit:</span>
+                              <span className="font-semibold text-[#009B59]">
+                                €{Math.max(0, selectedKhataClient.creditLimit - selectedKhataClient.currentBalance).toFixed(2)}
+                              </span>
+                            </div>
+
+                            {selectedKhataClient.status === "blocked" ? (
+                              <div className="mt-2 rounded-lg border border-[#DC2626]/30 bg-red-50 p-2.5 text-xs font-medium text-[#DC2626] dark:border-red-900 dark:bg-red-950/30 dark:text-red-300">
+                                <strong>Account Blocked:</strong> This corporate account is currently frozen. Please contact store management to clear pending settlements.
+                              </div>
+                            ) : total > (selectedKhataClient.creditLimit - selectedKhataClient.currentBalance) ? (
+                              <div className="mt-2 rounded-lg border border-[#E5E9ED] bg-white p-2.5 text-xs font-medium text-[#172033] dark:border-gray-700 dark:bg-gray-900 dark:text-amber-300">
+                                <strong>Credit Limit Warning:</strong> This order (€{total.toFixed(2)}) exceeds your available credit line. Order requires store manager pre-approval.
+                              </div>
+                            ) : (
+                              <div className="mt-2 rounded-lg border border-[#009B59]/20 bg-[#EAF8F1] p-2.5 text-xs font-medium text-[#007D48] dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-300">
+                                Within Credit Limit: Order approved for direct delivery with delivery note and slip.
+                              </div>
+                            )}
                           </div>
                         )}
                       </div>
                     )}
-                  </motion.div>
-                )}
+                  </div>
+
+                  {/* Step 2 Action Buttons */}
+                  <div className="mt-6 space-y-3">
+                    <button
+                      type="submit"
+                      disabled={isSubmitting || isSuccess}
+                      className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#009B59] hover:bg-[#007D48] px-5 text-sm font-medium text-white disabled:opacity-50"
+                    >
+                      {isSubmitting ? (
+                        <span>{t("summary.processing")}</span>
+                      ) : isSuccess ? (
+                        <span>{isEs ? "¡Pedido Realizado con Éxito!" : "Order Placed Successfully!"}</span>
+                      ) : (
+                        <span>
+                          {t("summary.placeOrder")} · {formatPrice(total, locale)}
+                        </span>
+                      )}
+                    </button>
+
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      <button
+                        type="button"
+                        onClick={() => setCheckoutStep(1)}
+                        className="inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-[#E5E9ED] bg-white hover:border-[#009B59] px-4 text-sm font-medium text-[#172033] dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200"
+                      >
+                        <ArrowLeft className="h-4 w-4 rtl:rotate-180" />
+                        <span>{t("summary.backToDelivery")}</span>
+                      </button>
+
+                      <a
+                        href={getWhatsAppOrderUrl()}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-[#E5E9ED] bg-white hover:border-[#009B59] hover:text-[#009B59] px-4 text-sm font-medium text-[#172033] dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200"
+                      >
+                        <WhatsAppIcon className="h-4 w-4 fill-current text-[#009B59]" />
+                        <span>{t("summary.orderViaWhatsApp")}</span>
+                      </a>
+                    </div>
+                  </div>
+                </div>
               </div>
-            </motion.div>
-
-            {/* Desktop Place Order Button (Brand Fresh Green Gradient) */}
-            <div className="hidden lg:block pt-2">
-              <motion.button
-                type="submit"
-                disabled={isSubmitting || isSuccess}
-                whileHover={shouldReduceMotion ? {} : { scale: 1.02 }}
-                whileTap={shouldReduceMotion ? {} : { scale: 0.98 }}
-                className="w-full rounded-2xl bg-gradient-to-r from-emerald-600 via-green-600 to-emerald-700 py-4.5 text-center font-outfit text-base font-black text-white shadow-xl shadow-emerald-600/35 transition-all duration-200 hover:shadow-2xl hover:shadow-emerald-600/45 disabled:opacity-50"
-              >
-                {isSubmitting ? (
-                  <span className="flex items-center justify-center gap-2">
-                    <span className="h-5 w-5 animate-spin rounded-full border-2 border-white border-t-transparent" />
-                    <span>{t("summary.processing")}</span>
-                  </span>
-                ) : isSuccess ? (
-                  <span className="flex items-center justify-center gap-2">
-                    <CheckCircleIcon className="h-5 w-5" />
-                    <span>¡Pedido Realizado con Éxito!</span>
-                  </span>
-                ) : (
-                  <span>
-                    {t("summary.placeOrder")} • {formatPrice(total, locale)}
-                  </span>
-                )}
-              </motion.button>
-            </div>
-
-            {/* Secondary WhatsApp Checkout Button (Clean Outline Style) */}
-            <div className="pt-1">
-              <a
-                href={getWhatsAppOrderUrl()}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group flex w-full items-center justify-center gap-2 rounded-xl border border-[#25D366]/50 bg-white py-2.5 px-3 text-xs font-black text-[#128C7E] shadow-2xs transition-all hover:border-[#25D366] hover:bg-[#25D366]/10 dark:bg-[#071910] dark:text-emerald-300"
-              >
-                <WhatsAppIcon className="h-4 w-4 fill-current transition-transform group-hover:scale-110" />
-                <span>{t("summary.orderViaWhatsApp")}</span>
-              </a>
-              <p className="mt-1 text-center text-[10px] sm:text-[11px] font-medium text-gray-400">
-                {t("summary.whatsAppSubtitle")}
-              </p>
-            </div>
+            )}
           </form>
-        </motion.div>
+        </div>
 
-        {/* Right Column: Sticky Order Summary (5 Columns) */}
-        <div className="lg:col-span-5">
-          <div className="sticky top-28 rounded-2xl sm:rounded-3xl border border-gray-200/80 bg-white p-4 sm:p-6 shadow-[0_8px_30px_-6px_rgba(0,0,0,0.08)] backdrop-blur-sm dark:border-emerald-950/70 dark:bg-[#071910]">
-            {/* Header */}
-            <div className="flex items-center justify-between pb-3 sm:pb-3.5 border-b border-gray-100 dark:border-emerald-950/60">
-              <h3 className="font-outfit text-base font-black text-gray-900 dark:text-white">
+        {/* Right Column: Compact Order Summary Sidebar */}
+        <aside className="hidden lg:block lg:col-span-5">
+          <div className="sticky top-24 rounded-xl border border-[#E5E9ED] bg-white p-6 dark:border-gray-800 dark:bg-gray-900">
+            <div className="flex items-center justify-between border-b border-[#E5E9ED] pb-4 dark:border-gray-800">
+              <h2 className="text-lg font-bold text-[#172033] dark:text-white">
                 {t("summary.title")}
-              </h3>
-              <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-black text-emerald-700 dark:bg-emerald-950/80 dark:text-emerald-300">
-                {t("summary.itemsCount", { count: cart.length })}
+              </h2>
+              <span className="text-xs font-medium text-[#009B59] dark:text-emerald-400">
+                {t("summary.itemsCount", { count: totalProductUnits })}
               </span>
             </div>
 
-            {/* Free Delivery Tracker (25 € threshold) */}
-            <div className="my-3 rounded-xl border border-emerald-500/30 bg-emerald-50/60 p-2.5 sm:p-3 dark:border-emerald-950/80 dark:bg-emerald-950/30">
-              <div className="flex items-center justify-between text-xs font-bold">
-                {amountNeededForFreeDelivery === 0 ? (
-                  <span className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400">
-                    <CheckCircleIcon className="h-4 w-4" />
-                    <span>{t("summary.freeDeliveryGoal")}</span>
-                  </span>
-                ) : (
-                  <span className="text-gray-700 dark:text-gray-300">
-                    {t("summary.freeDeliveryLeft", {
-                      amount: formatPrice(amountNeededForFreeDelivery, locale),
-                    })}
-                  </span>
-                )}
-              </div>
-              <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-emerald-200/70 dark:bg-gray-800">
-                <motion.div
-                  className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-green-500"
-                  initial={{ width: 0 }}
-                  animate={{
-                    width: `${Math.min(
-                      100,
-                      Math.round((subtotal / freeDeliveryThreshold) * 100),
-                    )}%`,
-                  }}
-                  transition={{ duration: 0.5 }}
-                />
-              </div>
-            </div>
-
-            {/* Items list with Smart Height */}
-            <div
-              className={`divide-y divide-gray-100 dark:divide-emerald-950/60 ${
-                cart.length > 5
-                  ? "max-h-[340px] overflow-y-auto custom-scrollbar pe-1"
-                  : "max-h-none"
-              }`}
-            >
-              {cart.map((item) => {
-                const loc = getProductLocalized(item, locale);
-                return (
-                  <div
-                    key={item.id}
-                    className="flex items-center justify-between py-2.5 sm:py-3 text-xs"
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0 flex-1 pe-2">
-                      <div className="h-10 w-10 shrink-0 overflow-hidden rounded-lg bg-gray-100 dark:bg-gray-800 border border-gray-100 dark:border-emerald-950/60">
-                        <img
-                          src={item.imageUrl}
-                          alt={loc.name}
-                          className="h-full w-full object-cover"
-                          loading="lazy"
-                        />
-                      </div>
-                      <div className="min-w-0 truncate">
-                        <h5 className="font-bold text-gray-900 dark:text-white truncate">
-                          {loc.name}
-                        </h5>
-                        <span className="text-[10px] sm:text-[11px] text-gray-500 dark:text-emerald-300/60">
-                          {loc.unit} • {formatPrice(item.price, locale)}
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Quantity Stepper & Remove */}
-                    <div className="flex shrink-0 items-center gap-1.5 ms-1">
-                      <div className="flex items-center rounded-lg border border-gray-200/80 bg-gray-50/80 dark:border-emerald-950 dark:bg-emerald-950/40">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            updateQuantity(item.id, item.quantity - 1)
-                          }
-                          aria-label={`Disminuir cantidad de ${loc.name}`}
-                          className="flex h-6 w-5 items-center justify-center font-black text-gray-600 hover:bg-gray-200/60 hover:text-emerald-600 dark:text-gray-300 dark:hover:bg-emerald-900/40"
-                        >
-                          -
-                        </button>
-                        <span className="w-4 text-center font-black text-gray-900 dark:text-white text-[10px]">
-                          {item.quantity}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            updateQuantity(item.id, item.quantity + 1)
-                          }
-                          aria-label={`Aumentar cantidad de ${loc.name}`}
-                          className="flex h-6 w-5 items-center justify-center font-black text-gray-600 hover:bg-gray-200/60 hover:text-emerald-600 dark:text-gray-300 dark:hover:bg-emerald-900/40"
-                        >
-                          +
-                        </button>
-                      </div>
-
-                      <span className="font-outfit font-black text-xs text-gray-900 dark:text-white min-w-12 text-end">
-                        {formatPrice(item.price * item.quantity, locale)}
-                      </span>
-
-                      <button
-                        type="button"
-                        onClick={() => removeFromCart(item.id)}
-                        aria-label={`Eliminar ${loc.name} de la cesta`}
-                        className="text-gray-400 hover:text-rose-500 transition px-1 text-xs"
-                        title="Eliminar artículo"
-                      >
-                        ✕
-                      </button>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-
-            {/* Promo Code Box with Green Apply Button & Shake on Error */}
-            <div className="mt-4 border-t border-gray-100 pt-3.5 dark:border-emerald-950/60">
-              {discountAmount > 0 ? (
-                <div className="flex items-center justify-between rounded-xl border border-emerald-500/40 bg-emerald-50 px-3 py-2 text-xs text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
-                  <div className="flex items-center gap-1.5">
-                    <CheckCircleIcon className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                    <span className="font-black">
-                      {promoCode} (20% OFF)
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={handleRemoveCoupon}
-                    className="font-bold text-rose-500 hover:underline text-[11px]"
-                  >
-                    ✕ Eliminar
-                  </button>
-                </div>
-              ) : (
-                <motion.form
-                  onSubmit={handleApplyCoupon}
-                  animate={
-                    isCouponShaking && !shouldReduceMotion
-                      ? { x: [0, -8, 8, -6, 6, 0] }
-                      : { x: 0 }
-                  }
-                  transition={{ duration: 0.4 }}
-                  className="space-y-1.5"
-                >
-                  <div className="flex items-center gap-2">
-                    <label htmlFor="checkout-coupon" className="sr-only">
-                      {t("summary.promoPlaceholder")}
-                    </label>
-                    <input
-                      id="checkout-coupon"
-                      name="coupon"
-                      type="text"
-                      value={couponInput}
-                      onChange={(e) => setCouponInput(e.target.value)}
-                      placeholder={t("summary.promoPlaceholder")}
-                      className="flex-1 rounded-xl border border-gray-200 bg-gray-50/70 px-3 py-2 text-xs font-black uppercase tracking-wider text-gray-800 focus:border-emerald-500 focus:bg-white focus:outline-none dark:border-emerald-950 dark:bg-[#05130b] dark:text-white"
-                    />
-                    {/* Brand Green Apply Button */}
-                    <button
-                      type="submit"
-                      className="rounded-xl bg-gradient-to-r from-emerald-600 to-green-600 px-3.5 py-2 text-xs font-black text-white shadow-md shadow-emerald-600/25 transition hover:from-emerald-700 hover:to-green-700 active:scale-95"
-                    >
-                      {t("summary.apply")}
-                    </button>
-                  </div>
-                  {couponError && (
-                    <span className="block text-[11px] font-bold text-rose-500">
-                      {couponError}
-                    </span>
-                  )}
-                </motion.form>
-              )}
-            </div>
-
-            {/* Financial Breakdown */}
-            <div className="mt-4 space-y-2 border-t border-gray-100 pt-3.5 text-xs font-semibold text-gray-600 dark:border-emerald-950/60 dark:text-gray-400">
-              <div className="flex justify-between">
-                <span>{t("summary.subtotal")}</span>
-                <span className="font-bold text-gray-900 dark:text-white">
-                  {formatPrice(subtotal, locale)}
-                </span>
-              </div>
-
-              {discountAmount > 0 && (
-                <motion.div
-                  initial={{ opacity: 0, y: -5 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="flex justify-between text-emerald-600 dark:text-emerald-400 font-bold"
-                >
-                  <span>{t("summary.discount")} (20%)</span>
-                  <span>-{formatPrice(discountAmount, locale)}</span>
-                </motion.div>
-              )}
-
-              <div className="flex justify-between">
-                <span>{t("summary.delivery")}</span>
-                <span className="font-bold">
-                  {deliveryFee === 0 ? (
-                    <span className="text-emerald-600 dark:text-emerald-400">
-                      {t("summary.free")}
-                    </span>
-                  ) : (
-                    formatPrice(deliveryFee, locale)
-                  )}
-                </span>
-              </div>
-
-              <div className="flex justify-between text-[11px] text-gray-400 dark:text-emerald-400/50">
-                <span>{t("summary.vatIncluded")}</span>
-                <span>{formatPrice(vatAmount, locale)}</span>
-              </div>
-
-              {/* Total Row */}
-              <div className="flex items-baseline justify-between border-t border-gray-200/80 pt-3 dark:border-emerald-950/80">
-                <span className="font-outfit text-sm font-black text-gray-900 dark:text-white">
-                  {t("summary.total")}
-                </span>
-                <motion.span
-                  key={total}
-                  initial={{ scale: shouldReduceMotion ? 1 : 0.85 }}
-                  animate={{ scale: 1 }}
-                  className="font-outfit text-2xl font-black text-emerald-600 dark:text-emerald-400"
-                >
-                  {formatPrice(total, locale)}
-                </motion.span>
-              </div>
-            </div>
-
-            {/* Satisfaction Guarantee */}
-            <div className="mt-5 flex items-center gap-2 rounded-2xl bg-gray-50/80 p-3 text-[11px] font-medium text-gray-600 dark:bg-[#05130b] dark:text-emerald-300/80">
-              <ShieldCheckIcon className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
-              <span>{t("summary.guarantee")}</span>
-            </div>
+            {renderOrderSummaryContent()}
           </div>
-        </div>
+        </aside>
       </div>
 
-      {/* Mobile Sticky Bottom Place Order Bar */}
-      <div className="lg:hidden fixed bottom-0 inset-x-0 z-50 border-t border-gray-200/90 bg-white/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-2xl backdrop-blur-xl dark:border-emerald-950/90 dark:bg-[#071910]/95">
-        <div className="flex items-center justify-between gap-3">
+      {/* Mobile Sticky Bottom Bar synced with Active Step */}
+      <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 border-t border-[#E5E9ED] bg-white px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] dark:border-gray-800 dark:bg-gray-900 print:hidden">
+        <div className="flex items-center justify-between gap-4">
           <div>
-            <span className="block text-[10px] font-bold text-gray-400 uppercase">
+            <span className="block text-[11px] font-medium text-[#6B7280] dark:text-gray-400">
               {t("summary.total")}
             </span>
-            <span className="font-outfit text-lg font-black text-emerald-600 dark:text-emerald-400">
+            <span className="text-lg font-bold text-[#009B59] dark:text-emerald-400">
               {formatPrice(total, locale)}
             </span>
           </div>
 
-          <button
-            type="button"
-            disabled={isSubmitting || isSuccess}
-            onClick={handleSubmitOrder}
-            className="flex-1 rounded-2xl bg-gradient-to-r from-emerald-600 via-green-600 to-emerald-700 py-3.5 text-center font-outfit text-sm font-black text-white shadow-lg shadow-emerald-600/30 transition active:scale-95 disabled:opacity-50"
-          >
-            {isSubmitting ? (
-              <span>{t("summary.processing")}</span>
-            ) : isSuccess ? (
-              <span>✓ ¡Éxito!</span>
-            ) : (
-              <span>{t("summary.placeOrder")}</span>
-            )}
-          </button>
+          {checkoutStep === 1 ? (
+            <button
+              type="button"
+              onClick={handleContinueToPayment}
+              className="flex-1 inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-[#009B59] hover:bg-[#007D48] px-4 text-sm font-medium text-white"
+            >
+              <span>{t("summary.continueToPayment")}</span>
+              <ArrowRight className="h-4 w-4 rtl:rotate-180" />
+            </button>
+          ) : (
+            <button
+              type="button"
+              disabled={isSubmitting || isSuccess}
+              onClick={() => submitOrder()}
+              className="flex-1 inline-flex h-11 items-center justify-center rounded-lg bg-[#009B59] hover:bg-[#007D48] px-4 text-sm font-medium text-white disabled:opacity-50"
+            >
+              {isSubmitting ? (
+                <span>{t("summary.processing")}</span>
+              ) : isSuccess ? (
+                <span>{isEs ? "¡Éxito!" : "Confirmed!"}</span>
+              ) : (
+                <span>{t("summary.placeOrder")}</span>
+              )}
+            </button>
+          )}
         </div>
       </div>
     </div>

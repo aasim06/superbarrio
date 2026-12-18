@@ -987,7 +987,11 @@
     "trust3Title": "Instant Replacement",
     "trust3Desc": "100% money-back guarantee",
     "trust4Title": "4.9 Star Rating",
-    "trust4Desc": "12,000+ happy homes"
+    "trust4Desc": "12,000+ happy homes",
+    "heroFreshKicker": "FRESH DELIVERY",
+    "heroFreshLine1": "Fresh Groceries for Your",
+    "heroFreshLine2": "Everyday Needs",
+    "heroFreshDesc": "Shop farm-fresh fruits, organic vegetables, pantry essentials, dairy products, and household items with fast delivery and trusted quality for your family."
   },
   "checkout": {
     "stepper": {
@@ -1064,9 +1068,12 @@
       "free": "FREE",
       "vatIncluded": "VAT included (10%)",
       "total": "Total to pay",
-      "placeOrder": "Place Order",
+      "placeOrder": "Confirm Order",
+      "continueToPayment": "Continue to Payment",
+      "backToDelivery": "Back to Delivery Address",
+      "edit": "Edit",
       "processing": "Processing your order...",
-      "orderViaWhatsApp": "Prefer to order via WhatsApp?",
+      "orderViaWhatsApp": "Order via WhatsApp",
       "whatsAppSubtitle": "Send your grocery list directly to our support team in Spain",
       "guarantee": "SuperBarrio Guarantee: 100% farm-fresh or instant refund."
     }

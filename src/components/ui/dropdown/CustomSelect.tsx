@@ -21,6 +21,7 @@ interface CustomSelectProps {
   disabled?: boolean;
   size?: "sm" | "md";
   align?: "left" | "right";
+  minimal?: boolean;
 }
 
 export default function CustomSelect({
@@ -32,6 +33,7 @@ export default function CustomSelect({
   disabled = false,
   size = "md",
   align = "left",
+  minimal = false,
 }: CustomSelectProps) {
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -58,8 +60,14 @@ export default function CustomSelect({
           "flex w-full items-center justify-between border transition-all outline-none text-left",
           isSmall
             ? "h-8.5 rounded-lg px-2.5 text-[11px]"
+            : minimal
+            ? "h-11 rounded-lg px-3.5 text-sm"
             : "h-11 rounded-xl px-3.5 text-xs",
-          isOpen
+          minimal
+            ? isOpen
+              ? "border-[#009B59] bg-white dark:bg-gray-800 dark:border-emerald-500"
+              : "border-[#E5E9ED] bg-white hover:border-[#CBD5E1] dark:border-gray-700 dark:bg-gray-800"
+            : isOpen
             ? "border-brand-500 ring-2 ring-brand-500/20 bg-white dark:bg-gray-800"
             : "border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 hover:border-gray-300 dark:hover:border-gray-600",
           disabled && "opacity-60 cursor-not-allowed bg-gray-50 dark:bg-gray-800/50"
@@ -89,12 +97,15 @@ export default function CustomSelect({
       {isOpen && (
         <div
           className={cn(
-            "absolute top-[calc(100%+6px)] z-50 min-w-full rounded-2xl border border-gray-100 bg-white p-1.5 shadow-xl shadow-gray-200/50 dark:border-gray-700 dark:bg-gray-800 dark:shadow-black/40 animate-in fade-in zoom-in-95 duration-100",
+            "absolute top-[calc(100%+4px)] z-50 min-w-full border bg-white p-1 dark:border-gray-700 dark:bg-gray-800",
+            minimal
+              ? "rounded-lg border-[#E5E9ED]"
+              : "rounded-2xl border-gray-100 p-1.5 shadow-xl shadow-gray-200/50 dark:shadow-black/40 animate-in fade-in zoom-in-95 duration-100",
             align === "right" ? "right-0" : "left-0",
             isSmall ? "w-44" : "min-w-[220px]"
           )}
         >
-          <div className="max-h-60 overflow-y-auto space-y-1 custom-scrollbar pr-0.5">
+          <div className="max-h-60 overflow-y-auto space-y-0.5 custom-scrollbar pr-0.5">
             {options.map((option) => {
               const isSelected = option.value === value;
               return (
@@ -103,10 +114,15 @@ export default function CustomSelect({
                   type="button"
                   onClick={() => handleSelect(option.value)}
                   className={cn(
-                    "flex w-full items-center justify-between rounded-xl px-3 py-2 text-left transition-colors",
-                    isSmall ? "text-[11px] py-1.5" : "text-xs py-2",
+                    "flex w-full items-center justify-between px-3 py-2 text-left",
+                    minimal ? "rounded-md" : "rounded-xl transition-colors",
+                    isSmall ? "text-[11px] py-1.5" : minimal ? "text-sm py-2" : "text-xs py-2",
                     isSelected
-                      ? "bg-brand-50 text-brand-700 font-semibold dark:bg-brand-500/20 dark:text-brand-300"
+                      ? minimal
+                        ? "bg-[#EAF8F1] text-[#007D48] font-medium dark:bg-emerald-950/50 dark:text-emerald-300"
+                        : "bg-brand-50 text-brand-700 font-semibold dark:bg-brand-500/20 dark:text-brand-300"
+                      : minimal
+                      ? "text-[#172033] hover:bg-[#F8FAF9] dark:text-gray-200 dark:hover:bg-gray-700/60"
                       : "text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700/60"
                   )}
                 >
@@ -115,7 +131,12 @@ export default function CustomSelect({
                       {option.label}
                     </span>
                     {option.sublabel && (
-                      <span className="block font-mono text-[10px] text-gray-400 dark:text-gray-500 mt-0.5 truncate">
+                      <span
+                        className={cn(
+                          "block text-[10px] text-gray-400 dark:text-gray-500 mt-0.5 truncate",
+                          !minimal && "font-mono"
+                        )}
+                      >
                         {option.sublabel}
                       </span>
                     )}
@@ -124,7 +145,8 @@ export default function CustomSelect({
                   {isSelected && (
                     <CheckLineIcon
                       className={cn(
-                        "shrink-0 text-brand-600 dark:text-brand-400 ml-auto",
+                        "shrink-0 ml-auto",
+                        minimal ? "text-[#009B59]" : "text-brand-600 dark:text-brand-400",
                         isSmall ? "size-3.5" : "size-4"
                       )}
                     />

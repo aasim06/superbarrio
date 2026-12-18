@@ -994,7 +994,11 @@
     "trust3Title": "Reemplazo Inmediato",
     "trust3Desc": "Garantía de devolución total",
     "trust4Title": "4.9 Estrellas",
-    "trust4Desc": "Más de 12,000 hogares"
+    "trust4Desc": "Más de 12,000 hogares",
+    "heroFreshKicker": "ENTREGA FRESCA",
+    "heroFreshLine1": "Productos Frescos para",
+    "heroFreshLine2": "tu Día a Día",
+    "heroFreshDesc": "Compra frutas de huerta, verduras ecológicas, básicos de despensa, lácteos y artículos del hogar con envío rápido y calidad de confianza para tu familia."
   },
   "checkout": {
     "stepper": {
@@ -1072,8 +1076,11 @@
       "vatIncluded": "IVA incluido (10%)",
       "total": "Total a pagar",
       "placeOrder": "Confirmar Pedido",
+      "continueToPayment": "Continuar con el método de pago",
+      "backToDelivery": "Volver a Dirección de Entrega",
+      "edit": "Editar",
       "processing": "Procesando pedido...",
-      "orderViaWhatsApp": "¿Prefieres pedir por WhatsApp?",
+      "orderViaWhatsApp": "Pedir por WhatsApp",
       "whatsAppSubtitle": "Envía tu pedido directo a nuestro agente en España",
       "guarantee": "Garantía SuperBarrio: 100% fresco o te devolvemos el dinero."
     }

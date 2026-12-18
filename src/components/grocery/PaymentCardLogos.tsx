@@ -32,7 +32,7 @@ export const BizumLogo: React.FC<LogoProps> = ({ className = "h-4 w-auto" }) => 
       fontSize="13"
       fontWeight="900"
       letterSpacing="-0.5px"
-      fontFamily="Outfit, system-ui, sans-serif"
+      fontFamily="var(--font-hanken-grotesk), system-ui, sans-serif"
     >
       bizum
     </text>
@@ -115,7 +115,7 @@ export const PayPalLogo: React.FC<LogoProps> = ({ className = "h-4 w-auto" }) =>
       fontSize="13"
       fontWeight="900"
       fontStyle="italic"
-      fontFamily="Outfit, system-ui, sans-serif"
+      fontFamily="var(--font-hanken-grotesk), system-ui, sans-serif"
       className="dark:fill-[#63B3ED]"
     >
       PayPal
@@ -147,11 +147,11 @@ export const PaymentBadge: React.FC<{
 }> = ({ children, label, title }) => (
   <div
     title={title || label}
-    className="inline-flex h-7 items-center gap-1.5 rounded-lg border border-gray-200/90 bg-white px-2.5 py-1 shadow-2xs transition-transform hover:scale-105 dark:border-gray-700/80 dark:bg-gray-800"
+    className="inline-flex h-7 items-center gap-1.5 rounded-md border border-[#E5E9ED] bg-white px-2.5 py-1 dark:border-gray-700 dark:bg-gray-800"
   >
     {children}
     {label && (
-      <span className="text-[10px] font-bold text-gray-700 dark:text-gray-300">
+      <span className="text-[11px] font-medium text-[#172033] dark:text-gray-300">
         {label}
       </span>
     )}

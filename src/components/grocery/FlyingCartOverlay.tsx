@@ -15,7 +15,6 @@ export const FlyingCartOverlay: React.FC = () => {
     >
       <AnimatePresence>
         {flyingItems.map((item) => {
-          // Mid-point curve for natural parabolic throw
           const midX = (item.startX + item.endX) / 2;
           const midY = Math.min(item.startY, item.endY) - 100;
 
@@ -27,25 +26,20 @@ export const FlyingCartOverlay: React.FC = () => {
                 y: item.startY,
                 scale: 1,
                 opacity: 1,
-                rotate: 0,
               }}
               animate={{
                 x: [item.startX, midX, item.endX],
                 y: [item.startY, midY, item.endY],
                 scale: [1, 0.8, 0.2],
                 opacity: [1, 0.95, 0.2],
-                rotate: [0, 180, 360],
               }}
               transition={{
-                duration: 0.75,
+                duration: 0.65,
                 ease: [0.2, 0.8, 0.2, 1],
                 times: [0, 0.5, 1],
               }}
               onAnimationComplete={() => onFlyingItemComplete(item.id)}
-              className="absolute left-0 top-0 flex h-14 w-14 items-center justify-center overflow-hidden rounded-2xl border-2 border-emerald-400 bg-white shadow-2xl dark:bg-gray-800"
-              style={{
-                boxShadow: "0 10px 25px -5px rgba(22, 163, 74, 0.6)",
-              }}
+              className="absolute left-0 top-0 flex h-12 w-12 items-center justify-center overflow-hidden rounded-lg border border-[#009B59] bg-white dark:bg-gray-800"
             >
               {item.imageUrl ? (
                 <img
@@ -54,7 +48,7 @@ export const FlyingCartOverlay: React.FC = () => {
                   className="h-full w-full object-cover"
                 />
               ) : (
-                <LeafIcon className="h-7 w-7 text-emerald-500" />
+                <LeafIcon className="h-6 w-6 text-[#009B59]" />
               )}
             </motion.div>
           );
@@ -65,4 +59,3 @@ export const FlyingCartOverlay: React.FC = () => {
 };
 
 export default FlyingCartOverlay;
-
