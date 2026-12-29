@@ -8,6 +8,7 @@ import { StoreIcon, TagIcon } from "@/icons";
 import { useGroceryCart } from "@/context/GroceryCartContext";
 import {
   CATEGORY_ICONS,
+  CATEGORY_IMAGES,
   CATEGORY_LABELS,
   CATEGORY_TINTS,
   useVisibleCategories,
@@ -150,8 +151,12 @@ export const MobileCategoryDrawer: React.FC = () => {
                   : "border-[#E5E9ED] bg-[#F8FAF9] text-[#172033] dark:border-gray-800 dark:bg-gray-800/60 dark:text-gray-200"
               }`}
             >
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EAF8F1] text-[#009B59] dark:bg-emerald-950/70 dark:text-emerald-400">
-                <StoreIcon className="h-4 w-4 stroke-[1.9]" />
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#E5E9ED] bg-white dark:border-gray-700">
+                <img
+                  src={CATEGORY_IMAGES.all}
+                  alt={CATEGORY_LABELS.all[isEs ? "es" : "en"]}
+                  className="h-full w-full object-cover"
+                />
               </span>
               <span className="flex-1 text-xs font-semibold truncate">
                 {CATEGORY_LABELS.all[isEs ? "es" : "en"]}
@@ -204,6 +209,7 @@ export const MobileCategoryDrawer: React.FC = () => {
                   const tint =
                     CATEGORY_TINTS[cat.id] ||
                     "bg-[#EAF8F1] text-[#009B59] dark:bg-emerald-950/50";
+                  const thumbUrl = CATEGORY_IMAGES[cat.id];
                   const count = categoryCounts[cat.id] || 0;
                   const isSelected = !filterOnSaleOnly && activeCategory === cat.id;
 
@@ -213,16 +219,26 @@ export const MobileCategoryDrawer: React.FC = () => {
                       type="button"
                       tabIndex={tabIndex}
                       onClick={() => handleSelectCategory(cat.id)}
-                      className={`flex w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-start transition-colors ${
+                      className={`flex w-full items-center gap-3 rounded-xl border px-3 py-2 text-start transition-colors ${
                         isSelected
                           ? "border-[#009B59] bg-[#EAF8F1] text-[#007D48] dark:border-emerald-500 dark:bg-emerald-950/50 dark:text-emerald-300"
                           : "border-[#E5E9ED] bg-white hover:border-[#009B59]/40 text-[#172033] dark:border-gray-800 dark:bg-gray-900 dark:text-gray-200"
                       }`}
                     >
                       <span
-                        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${tint}`}
+                        className={`flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#E5E9ED] dark:border-gray-700 ${
+                          thumbUrl ? "bg-white" : tint
+                        }`}
                       >
-                        <Icon className="h-4 w-4 stroke-[1.8]" />
+                        {thumbUrl ? (
+                          <img
+                            src={thumbUrl}
+                            alt={label}
+                            className="h-full w-full object-cover"
+                          />
+                        ) : (
+                          <Icon className="h-4 w-4 stroke-[1.8]" />
+                        )}
                       </span>
                       <span className="flex-1 text-xs font-medium truncate">
                         {label}

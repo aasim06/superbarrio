@@ -9,6 +9,7 @@ import { StoreIcon, TagIcon } from "@/icons";
 import { toast } from "sonner";
 import {
   CATEGORY_ICONS,
+  CATEGORY_IMAGES,
   CATEGORY_LABELS,
   useVisibleCategories,
 } from "@/hooks/useVisibleCategories";
@@ -113,6 +114,7 @@ export const CategoryBar: React.FC = () => {
               CATEGORY_LABELS[cat.id]?.[isEs ? "es" : "en"] || cat.name;
 
             const CategoryIcon = CATEGORY_ICONS[cat.id] || StoreIcon;
+            const thumbUrl = CATEGORY_IMAGES[cat.id];
 
             return (
               <React.Fragment key={cat.id}>
@@ -124,13 +126,29 @@ export const CategoryBar: React.FC = () => {
                     setActiveCategory(cat.id);
                     setSearchQuery("");
                   }}
-                  className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium select-none ${
+                  className={`inline-flex h-9 sm:h-10 shrink-0 items-center gap-2 rounded-full border ps-1.5 pe-3 text-xs font-medium select-none transition-colors ${
                     isActive
                       ? "border-[#009B59] bg-[#009B59] text-white"
                       : "border-[#E5E9ED] bg-white text-[#172033] hover:border-[#009B59] hover:text-[#009B59] dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200 dark:hover:border-emerald-500"
                   }`}
                 >
-                  <CategoryIcon className="h-3.5 w-3.5 shrink-0 stroke-[1.8]" />
+                  <span
+                    className={`flex h-6 w-6 shrink-0 items-center justify-center overflow-hidden rounded-full border bg-white ${
+                      isActive
+                        ? "border-white/60"
+                        : "border-[#E5E9ED] dark:border-gray-700"
+                    }`}
+                  >
+                    {thumbUrl ? (
+                      <img
+                        src={thumbUrl}
+                        alt={translatedName}
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      <CategoryIcon className="h-3.5 w-3.5 text-[#009B59]" />
+                    )}
+                  </span>
                   <span>{translatedName}</span>
                 </button>
 
@@ -144,7 +162,7 @@ export const CategoryBar: React.FC = () => {
                       setFilterOnSaleOnly(!filterOnSaleOnly);
                       setSearchQuery("");
                     }}
-                    className={`md:hidden inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium select-none ${
+                    className={`md:hidden inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3 text-xs font-medium select-none ${
                       filterOnSaleOnly
                         ? "border-[#009B59] bg-[#009B59] text-white"
                         : "border-rose-200 bg-rose-50/80 text-[#DC2626] dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-400"

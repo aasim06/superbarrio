@@ -49,6 +49,17 @@ export const CATEGORY_TINTS: Record<string, string> = {
   snacks: "bg-purple-50 text-purple-600 dark:bg-purple-950/50 dark:text-purple-400",
 };
 
+export const CATEGORY_IMAGES: Record<string, string> = {
+  all: "/images/categories/all.jpg",
+  "fruits-vegetables": "/images/categories/fruits-vegetables.jpg",
+  "dairy-eggs": "/images/categories/dairy-eggs.jpg",
+  bakery: "/images/categories/bakery.jpg",
+  "meat-poultry": "/images/categories/meat-poultry.jpg",
+  "pantry-cooking": "/images/categories/pantry-cooking.jpg",
+  beverages: "/images/categories/beverages.jpg",
+  snacks: "/images/categories/snacks.jpg",
+};
+
 /**
  * Shared live category catalog state so CategoryBar and MobileCategoryDrawer stay
  * synchronized on custom inventory updates without duplicating listeners or maps.
