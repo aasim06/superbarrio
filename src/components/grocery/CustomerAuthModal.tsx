@@ -2,11 +2,14 @@
 
 import React, { useState } from "react";
 import { useCustomerAuth } from "@/context/CustomerAuthContext";
+import { useLocale } from "next-intl";
 import { X, ShoppingBag, ShieldCheck, ArrowRight, Mail, User as UserIcon } from "lucide-react";
 
 export const CustomerAuthModal: React.FC = () => {
   const { isAuthModalOpen, dismissModal, loginWithGoogle, loginWithEmail, isLoading } =
     useCustomerAuth();
+  const locale = useLocale();
+  const isEs = locale === "es";
 
   const [mode, setMode] = useState<"main" | "manual">("main");
   const [name, setName] = useState("");
@@ -32,8 +35,8 @@ export const CustomerAuthModal: React.FC = () => {
           <button
             type="button"
             onClick={dismissModal}
-            aria-label="Close"
-            className="absolute top-4 right-4 flex h-8 w-8 items-center justify-center rounded-lg border border-[#E5E9ED] bg-white text-[#6B7280] hover:text-[#172033] dark:border-gray-700 dark:bg-gray-800 cursor-pointer"
+            aria-label={isEs ? "Cerrar" : "Close"}
+            className="absolute top-4 end-4 flex h-8 w-8 items-center justify-center rounded-lg border border-[#E5E9ED] bg-white text-[#6B7280] hover:text-[#172033] dark:border-gray-700 dark:bg-gray-800 cursor-pointer"
           >
             <X className="h-4 w-4" />
           </button>
@@ -42,13 +45,21 @@ export const CustomerAuthModal: React.FC = () => {
             <ShoppingBag className="h-6 w-6" />
           </div>
 
-          <h3 className="text-xl font-bold tracking-tight">Welcome to SuperBarrio</h3>
+          <h3 className="text-xl font-bold tracking-tight">
+            {isEs ? "Bienvenido a SuperBarrio" : "Welcome to SuperBarrio"}
+          </h3>
           <p className="mt-1 text-xs text-[#6B7280] dark:text-gray-400">
-            Fresh farm groceries delivered to your door in 25 minutes
+            {isEs
+              ? "Frutas y compra fresca de barrio en tu puerta en 25 minutos"
+              : "Fresh neighborhood groceries delivered to your door in 25 minutes"}
           </p>
 
           <div className="mt-3 inline-flex items-center rounded-md border border-[#009B59]/20 bg-[#EAF8F1] px-3 py-1 text-xs font-medium text-[#007D48] dark:border-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-300">
-            <span>Get 20% OFF your first order upon sign in</span>
+            <span>
+              {isEs
+                ? "Usa FRESH20 y obtén 20% DTO en tu primer pedido"
+                : "Use FRESH20 for 20% OFF your first order"}
+            </span>
           </div>
         </div>
 
@@ -67,13 +78,13 @@ export const CustomerAuthModal: React.FC = () => {
                   <path fill="#FBBC05" d="M5.28 14.29c-.25-.72-.38-1.49-.38-2.29s.13-1.57.38-2.29V6.58H1.25C.45 8.18 0 10.03 0 12s.45 3.82 1.25 5.42l4.03-3.13z" />
                   <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.35 0 3.27 2.61 1.25 6.58l4.03 3.13c.95-2.83 3.6-4.96 6.72-4.96z" />
                 </svg>
-                <span>Continue with Google</span>
+                <span>{isEs ? "Continuar con Google" : "Continue with Google"}</span>
               </button>
 
               <div className="relative flex items-center justify-center py-1">
                 <div className="w-full border-t border-[#E5E9ED] dark:border-gray-800" />
                 <span className="absolute bg-white px-3 text-[11px] font-medium uppercase tracking-wider text-[#94A3B8] dark:bg-gray-900">
-                  or
+                  {isEs ? "o" : "or"}
                 </span>
               </div>
 
@@ -83,7 +94,7 @@ export const CustomerAuthModal: React.FC = () => {
                 className="flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-[#E5E9ED] bg-[#F8FAF9] text-xs font-medium text-[#172033] hover:border-[#009B59] dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 cursor-pointer"
               >
                 <Mail className="h-4 w-4 text-[#009B59]" />
-                <span>Enter email address manually</span>
+                <span>{isEs ? "Acceder con tu correo electrónico" : "Enter email address manually"}</span>
               </button>
             </div>
           )}
@@ -92,13 +103,13 @@ export const CustomerAuthModal: React.FC = () => {
             <form onSubmit={handleManualSubmit} className="space-y-3.5">
               <div>
                 <label className="mb-1.5 block text-xs font-medium text-[#172033] dark:text-gray-300">
-                  Your Name
+                  {isEs ? "Tu Nombre" : "Your Name"}
                 </label>
                 <div className="relative">
                   <UserIcon className="absolute start-3.5 top-3.5 h-4 w-4 text-[#94A3B8]" />
                   <input
                     type="text"
-                    placeholder="e.g. Asif Ameer"
+                    placeholder={isEs ? "Ej. María García" : "e.g. Maria Garcia"}
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     className="h-11 w-full rounded-lg border border-[#E5E9ED] bg-white ps-10 pe-3.5 text-sm text-[#172033] placeholder-[#94A3B8] focus:border-[#009B59] focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
@@ -108,14 +119,14 @@ export const CustomerAuthModal: React.FC = () => {
 
               <div>
                 <label className="mb-1.5 block text-xs font-medium text-[#172033] dark:text-gray-300">
-                  Email Address <span className="text-[#DC2626]">*</span>
+                  {isEs ? "Correo Electrónico" : "Email Address"} <span className="text-[#DC2626]">*</span>
                 </label>
                 <div className="relative">
                   <Mail className="absolute start-3.5 top-3.5 h-4 w-4 text-[#94A3B8]" />
                   <input
                     type="email"
                     required
-                    placeholder="e.g. asim@example.com"
+                    placeholder="maria.garcia@email.es"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     className="h-11 w-full rounded-lg border border-[#E5E9ED] bg-white ps-10 pe-3.5 text-sm text-[#172033] placeholder-[#94A3B8] focus:border-[#009B59] focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
@@ -129,13 +140,13 @@ export const CustomerAuthModal: React.FC = () => {
                   onClick={() => setMode("main")}
                   className="h-11 w-1/3 rounded-lg border border-[#E5E9ED] bg-white text-xs font-medium text-[#172033] hover:border-[#009B59] dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 cursor-pointer"
                 >
-                  Back
+                  {isEs ? "Atrás" : "Back"}
                 </button>
                 <button
                   type="submit"
                   className="h-11 w-2/3 rounded-lg bg-[#009B59] hover:bg-[#007D48] text-sm font-medium text-white flex items-center justify-center gap-1.5 cursor-pointer"
                 >
-                  <span>Sign In</span>
+                  <span>{isEs ? "Iniciar Sesión" : "Sign In"}</span>
                   <ArrowRight className="h-4 w-4" />
                 </button>
               </div>
@@ -145,14 +156,18 @@ export const CustomerAuthModal: React.FC = () => {
           <div className="mt-5 border-t border-[#E5E9ED] pt-3.5 text-center dark:border-gray-800">
             <div className="flex items-center justify-center gap-1.5 text-xs text-[#6B7280] dark:text-gray-400">
               <ShieldCheck className="h-3.5 w-3.5 text-[#009B59]" />
-              <span>Your details are 100% secure with SuperBarrio</span>
+              <span>
+                {isEs
+                  ? "Tus datos están 100% protegidos en SuperBarrio"
+                  : "Your details are 100% secure with SuperBarrio"}
+              </span>
             </div>
             <button
               type="button"
               onClick={dismissModal}
               className="mt-2.5 text-xs font-medium text-[#6B7280] underline underline-offset-4 hover:text-[#172033] dark:text-gray-400 dark:hover:text-white cursor-pointer"
             >
-              Skip for now & browse groceries
+              {isEs ? "Continuar sin cuenta" : "Skip for now & browse groceries"}
             </button>
           </div>
         </div>

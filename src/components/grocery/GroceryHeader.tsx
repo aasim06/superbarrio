@@ -9,7 +9,7 @@ import { ThemeToggleButton } from "@/components/common/ThemeToggleButton";
 import { CartIcon, LeafIcon, SearchIcon } from "@/icons";
 import { useLocale, useTranslations } from "next-intl";
 import { formatPrice } from "@/utils/currency";
-import { GROCERY_PRODUCTS, getProductLocalized } from "@/data/groceryData";
+import { GROCERY_PRODUCTS, getAllProducts, getProductLocalized } from "@/data/groceryData";
 import { GroceryProduct } from "@/types/grocery";
 import { triggerHaptic } from "@/utils/haptics";
 import { searchGroceryWithFuzzy } from "@/utils/fuzzySearch";
@@ -21,17 +21,35 @@ export const GroceryHeader: React.FC = () => {
   const t = useTranslations("grocery");
   const locale = useLocale();
   const {
-    total,
+    subtotal,
+    discountAmount,
     setIsCartOpen,
     searchQuery,
     setSearchQuery,
     setQuickViewProduct,
   } = useGroceryCart();
 
+  const basketAmount = Math.max(0, subtotal - discountAmount);
+  const [catalogProducts, setCatalogProducts] = useState<GroceryProduct[]>(
+    () => GROCERY_PRODUCTS,
+  );
   const [suggestions, setSuggestions] = useState<GroceryProduct[]>([]);
   const [autoCorrection, setAutoCorrection] = useState<string | undefined>(undefined);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const searchContainerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const loaded = getAllProducts();
+    if (loaded !== GROCERY_PRODUCTS) {
+      setCatalogProducts(loaded);
+    }
+    const handleUpdate = () => {
+      setCatalogProducts(getAllProducts());
+    };
+    window.addEventListener("grocery-products-updated", handleUpdate);
+    return () =>
+      window.removeEventListener("grocery-products-updated", handleUpdate);
+  }, []);
 
   useEffect(() => {
     if (!searchQuery.trim()) {
@@ -43,7 +61,7 @@ export const GroceryHeader: React.FC = () => {
 
     const timer = setTimeout(() => {
       const { results, didYouMean } = searchGroceryWithFuzzy(
-        GROCERY_PRODUCTS,
+        catalogProducts,
         searchQuery,
         locale
       );
@@ -54,7 +72,7 @@ export const GroceryHeader: React.FC = () => {
     }, 200);
 
     return () => clearTimeout(timer);
-  }, [searchQuery, locale]);
+  }, [searchQuery, locale, catalogProducts]);
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -108,19 +126,23 @@ export const GroceryHeader: React.FC = () => {
             <LeafIcon className="h-5 w-5" />
           </div>
           <div>
-            <span className="block text-lg font-bold tracking-tight text-[#172033] dark:text-white leading-tight">
+            <span className="block text-base sm:text-lg font-bold tracking-tight text-[#172033] dark:text-white leading-tight">
               Super<span className="text-[#009B59]">Barrio</span>
             </span>
+            <p className="mt-0.5 flex items-center gap-1 text-[10px] font-semibold text-[#009B59] sm:hidden leading-none">
+              <span className="inline-block h-1.5 w-1.5 rounded-full bg-[#009B59]" />
+              <span>{locale === "es" ? "Valencia · 25 min" : "Valencia · 25 min"}</span>
+            </p>
             <p className="hidden sm:block text-[11px] font-normal text-[#6B7280] dark:text-gray-400">
               {t("tagline")}
             </p>
           </div>
         </Link>
 
-        {/* Clean Centered Search Bar (Desktop) */}
+        {/* Clean Centered Search Bar (Tablet & Desktop) */}
         <div
           ref={searchContainerRef}
-          className="relative hidden max-w-lg flex-1 lg:block"
+          className="relative hidden max-w-sm lg:max-w-lg flex-1 md:block"
         >
           <div className="pointer-events-none absolute inset-y-0 start-0 flex items-center ps-3.5 text-[#94A3B8]">
             <SearchIcon className="h-4 w-4" />
@@ -207,11 +229,10 @@ export const GroceryHeader: React.FC = () => {
         </div>
 
         {/* Clean Right Header Controls */}
-        <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
-          <div className="hidden sm:block">
+        <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+          {/* Desktop & Tablet Only: Mobile moves Language & Dark Mode to right-edge Side Notch */}
+          <div className="hidden md:flex items-center gap-2.5">
             <GroceryLanguageSwitcher minimal />
-          </div>
-          <div className="hidden sm:block">
             <ThemeToggleButton minimal />
           </div>
 
@@ -222,31 +243,51 @@ export const GroceryHeader: React.FC = () => {
               triggerHaptic("medium");
               setIsCartOpen(true);
             }}
-            className="inline-flex h-9 items-center gap-2 rounded-full bg-[#009B59] hover:bg-[#007D48] px-3.5 sm:px-4 text-xs font-medium text-white"
+            className="inline-flex h-8 sm:h-9 items-center gap-1.5 sm:gap-2 rounded-full bg-[#009B59] hover:bg-[#007D48] px-2.5 sm:px-4 text-xs font-medium text-white"
           >
             <CartIcon className="h-4 w-4 shrink-0" />
             <span className="hidden sm:inline">{t("basket")}</span>
-            <span>{formatPrice(total, locale)}</span>
+            <span>{formatPrice(basketAmount, locale)}</span>
           </button>
 
           <GroceryUserDropdown minimal />
         </div>
       </div>
 
-      {/* Mobile Search Bar */}
-      <div className="border-t border-[#E5E9ED] px-4 py-2 lg:hidden dark:border-gray-800">
-        <div className="relative">
+      {/* Mobile Search Bar + AI Assistant Trigger */}
+      <div className="flex items-center gap-2 border-t border-[#E5E9ED] px-3 py-2 md:hidden dark:border-gray-800">
+        <div className="relative flex-1">
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={t("searchMobilePlaceholder")}
-            className="h-9 w-full rounded-full border border-[#E5E9ED] bg-[#F8FAF9] pe-4 ps-9 text-xs text-[#172033] placeholder-[#94A3B8] focus:border-[#009B59] focus:bg-white focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+            className="h-9 w-full rounded-full border border-[#E5E9ED] bg-[#F8FAF9] pe-8 ps-9 text-xs text-[#172033] placeholder-[#94A3B8] focus:border-[#009B59] focus:bg-white focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
           />
           <span className="pointer-events-none absolute inset-y-0 start-0 flex items-center ps-3 text-[#94A3B8]">
             <SearchIcon className="h-3.5 w-3.5" />
           </span>
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => setSearchQuery("")}
+              aria-label={locale === "es" ? "Limpiar búsqueda" : "Clear search"}
+              className="absolute inset-y-0 end-0 flex items-center pe-3 text-xs text-[#6B7280] hover:text-[#172033] dark:hover:text-white"
+            >
+              ✕
+            </button>
+          )}
         </div>
+        <button
+          type="button"
+          onClick={() => window.dispatchEvent(new Event("open-ai-assistant"))}
+          className="inline-flex h-9 shrink-0 items-center gap-1 rounded-full border border-[#E5E9ED] bg-[#F8FAF9] px-2.5 text-xs font-semibold text-[#009B59] hover:border-[#009B59] dark:border-gray-700 dark:bg-gray-800 dark:text-emerald-400"
+          aria-label={locale === "es" ? "Abrir Asistente IA" : "Open AI Assistant"}
+          title="SuperBarrio AI"
+        >
+          <LeafIcon className="h-3.5 w-3.5" />
+          <span>IA</span>
+        </button>
       </div>
     </header>
   );

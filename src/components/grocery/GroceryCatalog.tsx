@@ -163,23 +163,29 @@ export const GroceryCatalog: React.FC = () => {
     <>
       <GroceryHeroBanner />
 
-      <div className="mx-auto w-full max-w-[1920px] px-3 py-4 sm:px-6 md:py-6 lg:px-8 xl:px-10 pb-20 md:pb-10">
+      <div className="mx-auto w-full max-w-[1920px] px-3 py-3 sm:px-6 md:py-6 lg:px-8 xl:px-10 pb-28 md:pb-10">
         {/* Sticky Category Bar */}
         <CategoryBar />
 
-        {/* Calm Store Trust Highlights */}
-        <MarqueeStrip />
+        {/* Calm Store Trust Highlights (Desktop/Tablet) */}
+        <div className="hidden md:block">
+          <MarqueeStrip />
+        </div>
 
         {/* Products Catalog Grid */}
-        <div id="grocery-catalog" className="mt-5 sm:mt-6 scroll-mt-32">
+        <div id="grocery-catalog" className="mt-3 sm:mt-6 scroll-mt-[178px] md:scroll-mt-[130px]">
           {/* Section Heading */}
-          <div className="flex items-center justify-between pb-3">
+          <div className="flex items-center justify-between pb-2.5 sm:pb-3">
             <div>
-              <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-[#172033] dark:text-white">
+              <h3 className="text-lg sm:text-2xl font-bold tracking-tight text-[#172033] dark:text-white">
                 {searchQuery
                   ? isEs
                     ? `Búsqueda: "${searchQuery}"`
                     : `Search: "${searchQuery}"`
+                  : filterOnSaleOnly && activeCategory === "all"
+                  ? isEs
+                    ? "Ofertas Especiales"
+                    : "Special Offers"
                   : activeCategory === "all"
                   ? t("popularEssentials")
                   : t("categoryItems")}

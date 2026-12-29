@@ -13,7 +13,8 @@ import {
 } from "@/icons";
 import { useLocale, useTranslations } from "next-intl";
 import { formatPrice } from "@/utils/currency";
-import { getProductLocalized } from "@/data/groceryData";
+import { getProductLocalized, GROCERY_PRODUCTS } from "@/data/groceryData";
+import { triggerHaptic } from "@/utils/haptics";
 import { toast } from "sonner";
 
 export const CartDrawer: React.FC = () => {
@@ -24,6 +25,7 @@ export const CartDrawer: React.FC = () => {
     cart,
     isCartOpen,
     setIsCartOpen,
+    addToCart,
     updateQuantity,
     removeFromCart,
     clearCart,
@@ -43,6 +45,11 @@ export const CartDrawer: React.FC = () => {
   const [inputCoupon, setInputCoupon] = useState("");
 
   if (!isCartOpen) return null;
+
+  const cartIds = new Set(cart.map((item) => item.id));
+  const quickAddOns = GROCERY_PRODUCTS.filter(
+    (p) => p.inStock && p.price <= 3.0 && !cartIds.has(p.id),
+  ).slice(0, 5);
 
   const progressPercent = Math.min(
     100,
@@ -101,9 +108,10 @@ export const CartDrawer: React.FC = () => {
       />
 
       <div className="fixed inset-x-0 bottom-0 top-auto sm:top-0 sm:bottom-0 sm:inset-y-0 sm:end-0 sm:start-auto flex flex-col w-full h-[88dvh] max-h-[90dvh] sm:h-full sm:max-h-full sm:max-w-md z-50 pointer-events-auto">
-        <div className="flex h-full w-full flex-col bg-white border-t sm:border-t-0 sm:border-s border-[#E5E9ED] rounded-t-xl sm:rounded-none dark:bg-gray-900 dark:border-gray-800 overflow-hidden">
+        <div className="flex h-full w-full flex-col bg-white border-t sm:border-t-0 sm:border-s border-[#E5E9ED] rounded-t-2xl sm:rounded-none dark:bg-gray-900 dark:border-gray-800 overflow-hidden">
+          <div className="mx-auto mt-2.5 h-1 w-10 shrink-0 rounded-full bg-[#CBD5E1] sm:hidden dark:bg-gray-700" />
           {/* Header */}
-          <div className="flex shrink-0 items-center justify-between border-b border-[#E5E9ED] px-5 py-4 dark:border-gray-800">
+          <div className="flex shrink-0 items-center justify-between border-b border-[#E5E9ED] px-5 py-3.5 sm:py-4 dark:border-gray-800">
             <div className="flex items-center gap-3">
               <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#EAF8F1] text-[#009B59] dark:bg-emerald-950/60 dark:text-emerald-400">
                 <CartIcon className="h-4.5 w-4.5" />
@@ -228,23 +236,23 @@ export const CartDrawer: React.FC = () => {
                       </div>
 
                       <div className="flex shrink-0 items-center gap-1.5">
-                        <div className="flex h-7 items-center rounded-md border border-[#E5E9ED] bg-white dark:border-gray-700 dark:bg-gray-800">
+                        <div className="flex h-8 sm:h-7 items-center rounded-lg border border-[#E5E9ED] bg-white dark:border-gray-700 dark:bg-gray-800">
                           <button
                             type="button"
                             onClick={() => updateQuantity(item.id, item.quantity - 1)}
-                            className="flex h-full w-6 items-center justify-center text-xs font-medium text-[#6B7280] hover:text-[#009B59]"
-                            title="Decrease"
+                            className="flex h-full w-7 sm:w-6 items-center justify-center text-xs font-semibold text-[#6B7280] hover:text-[#009B59]"
+                            title={isEs ? "Reducir" : "Decrease"}
                           >
                             -
                           </button>
-                          <span className="w-5 text-center text-xs font-semibold text-[#172033] dark:text-white">
+                          <span className="w-6 sm:w-5 text-center text-xs font-semibold text-[#172033] dark:text-white">
                             {item.quantity}
                           </span>
                           <button
                             type="button"
                             onClick={() => updateQuantity(item.id, item.quantity + 1)}
-                            className="flex h-full w-6 items-center justify-center text-xs font-medium text-[#6B7280] hover:text-[#009B59]"
-                            title="Increase"
+                            className="flex h-full w-7 sm:w-6 items-center justify-center text-xs font-semibold text-[#6B7280] hover:text-[#009B59]"
+                            title={isEs ? "Aumentar" : "Increase"}
                           >
                             +
                           </button>
@@ -267,6 +275,59 @@ export const CartDrawer: React.FC = () => {
                     </div>
                   );
                 })}
+              </div>
+            )}
+
+            {/* Quick 1-Tap Add-ons */}
+            {cart.length > 0 && quickAddOns.length > 0 && (
+              <div className="mt-4 border-t border-[#E5E9ED] pt-3.5 dark:border-gray-800">
+                <p className="mb-2.5 text-xs font-bold text-[#172033] dark:text-white">
+                  {isEs ? "¿Añadir también?" : "Forgot anything?"}
+                </p>
+                <div className="no-scrollbar flex gap-2.5 overflow-x-auto pb-1">
+                  {quickAddOns.map((sug) => {
+                    const loc = getProductLocalized(sug, locale);
+                    return (
+                      <div
+                        key={sug.id}
+                        className="flex w-[156px] shrink-0 items-center gap-2 rounded-xl border border-[#E5E9ED] bg-[#F8FAF9] p-2 dark:border-gray-800 dark:bg-gray-800/50"
+                      >
+                        <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-lg border border-[#E5E9ED] bg-white dark:border-gray-700">
+                          {sug.imageUrl ? (
+                            <Image
+                              src={sug.imageUrl}
+                              alt={loc.name}
+                              fill
+                              sizes="40px"
+                              className="object-cover"
+                            />
+                          ) : (
+                            <LeafIcon className="m-2 h-5 w-5 text-[#009B59]" />
+                          )}
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-[11px] font-semibold text-[#172033] dark:text-white">
+                            {loc.name}
+                          </p>
+                          <p className="text-[11px] font-bold text-[#009B59]">
+                            {formatPrice(sug.price, locale)}
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            triggerHaptic("light");
+                            addToCart(sug, 1, null);
+                          }}
+                          aria-label={isEs ? `Añadir ${loc.name}` : `Add ${loc.name}`}
+                          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#009B59] text-sm font-bold text-white hover:bg-[#007D48]"
+                        >
+                          +
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
             )}
           </div>

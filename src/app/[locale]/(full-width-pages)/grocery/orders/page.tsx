@@ -1,13 +1,12 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Link, useRouter } from "@/i18n/navigation";
+import { Link } from "@/i18n/navigation";
 import { useCustomerAuth } from "@/context/CustomerAuthContext";
 import { useGroceryCart } from "@/context/GroceryCartContext";
 import { CustomerOrder, CartItem } from "@/types/grocery";
 import { formatPrice } from "@/utils/currency";
 import { useLocale } from "next-intl";
-import { motion, AnimatePresence } from "framer-motion";
 import {
   ShoppingBag,
   Package,
@@ -19,9 +18,7 @@ import {
   ArrowLeft,
   RotateCcw,
   Sparkles,
-  CreditCard,
   LogIn,
-  AlertCircle,
 } from "lucide-react";
 import { toast } from "sonner";
 import { OrdersSkeleton } from "@/components/grocery/GrocerySkeleton";
@@ -30,63 +27,56 @@ export default function CustomerOrdersPage() {
   const { user, setIsAuthModalOpen } = useCustomerAuth();
   const { addToCart, setIsCartOpen } = useGroceryCart();
   const locale = useLocale();
-  const router = useRouter();
+  const isEs = locale === "es";
 
   const [orders, setOrders] = useState<CustomerOrder[]>([]);
   const [selectedOrder, setSelectedOrder] = useState<CustomerOrder | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  // Load customer orders from localStorage and API
+  // Load customer orders from browser storage and, when signed in, matching server orders
   useEffect(() => {
     const loadOrders = async () => {
       setIsLoading(true);
       try {
-        let allOrders: CustomerOrder[] = [];
+        let localOrders: CustomerOrder[] = [];
 
-        // 1. LocalStorage orders
         const local = localStorage.getItem("tailgrocery_orders");
         if (local) {
           try {
-            allOrders = JSON.parse(local);
+            const parsed = JSON.parse(local);
+            if (Array.isArray(parsed)) {
+              localOrders = parsed;
+            }
           } catch {
-            allOrders = [];
+            localOrders = [];
           }
         }
 
-        // 2. Fetch server orders from API
-        try {
-          const res = await fetch("/api/orders");
-          const json = await res.json();
-          if (json.success && Array.isArray(json.data)) {
-            // Merge with local orders, avoiding duplicates by orderId
-            const ids = new Set(allOrders.map((o) => o.orderId));
-            json.data.forEach((serverOrder: CustomerOrder) => {
-              if (!ids.has(serverOrder.orderId)) {
-                allOrders.push(serverOrder);
-              }
-            });
-          }
-        } catch {
-          // ignore network issue, use local
-        }
+        let visibleOrders: CustomerOrder[] = [...localOrders];
 
-        // 3. Filter orders belonging to this user (by email or customerName, or all if guest created them in this browser)
         if (user && user.email) {
-          const userOrders = allOrders.filter(
-            (o) =>
-              (o.email && o.email.toLowerCase() === user.email.toLowerCase()) ||
-              (o.customerName && user.displayName && o.customerName.toLowerCase() === user.displayName.toLowerCase())
-          );
-
-          // If no email-specific orders found yet, display all local session orders so they see what they just ordered!
-          setOrders(userOrders.length > 0 ? userOrders : allOrders);
-        } else {
-          setOrders(allOrders);
+          try {
+            const res = await fetch("/api/orders");
+            const json = await res.json();
+            if (json.success && Array.isArray(json.data)) {
+              const userEmail = user.email.toLowerCase();
+              const ids = new Set(visibleOrders.map((o) => o.orderId));
+              json.data.forEach((serverOrder: CustomerOrder) => {
+                const matchesEmail =
+                  serverOrder.email &&
+                  serverOrder.email.toLowerCase() === userEmail;
+                if (matchesEmail && !ids.has(serverOrder.orderId)) {
+                  visibleOrders.push(serverOrder);
+                }
+              });
+            }
+          } catch {
+            // Keep local session orders when offline
+          }
         }
 
-        if (allOrders.length > 0) {
-          setSelectedOrder(allOrders[0]);
-        }
+        setOrders(visibleOrders);
+        setSelectedOrder(visibleOrders.length > 0 ? visibleOrders[0] : null);
       } catch (err) {
         console.error("Error loading customer orders:", err);
       } finally {
@@ -101,95 +91,131 @@ export default function CustomerOrdersPage() {
     items.forEach((item) => {
       addToCart(item, item.quantity);
     });
-    toast.success("Items added back to your cart!");
+    toast.success(
+      isEs
+        ? "Productos añadidos de nuevo a tu cesta"
+        : "Items added back to your basket!",
+    );
     setIsCartOpen(true);
+  };
+
+  const getStatusStepIndex = (status?: string) => {
+    const st = (status || "placed").toLowerCase();
+    if (st === "delivered" || st === "completed" || st === "entregado") return 3;
+    if (st === "dispatching" || st === "out_for_delivery" || st === "en_camino") return 2;
+    if (st === "packing" || st === "processing" || st === "preparing") return 1;
+    return 0;
   };
 
   const getStatusBadge = (status?: string) => {
     const st = (status || "placed").toLowerCase();
-    if (st === "delivered") {
+    if (st === "delivered" || st === "completed" || st === "entregado") {
       return (
-        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
-          <CheckCircle2 className="h-3.5 w-3.5" />
-          Delivered
+        <span className="inline-flex items-center gap-1 rounded-md border border-[#009B59]/20 bg-[#EAF8F1] px-2.5 py-0.5 text-[11px] font-semibold text-[#007D48] dark:border-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-300">
+          <CheckCircle2 className="h-3 w-3" />
+          {isEs ? "Entregado" : "Delivered"}
         </span>
       );
     }
     if (st === "dispatching" || st === "out_for_delivery" || st === "en_camino") {
       return (
-        <span className="inline-flex items-center gap-1 rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-bold text-blue-800 dark:bg-blue-950/60 dark:text-blue-300">
-          <Truck className="h-3.5 w-3.5 animate-pulse" />
-          Out for Delivery
+        <span className="inline-flex items-center gap-1 rounded-md border border-blue-200 bg-blue-50 px-2.5 py-0.5 text-[11px] font-semibold text-blue-700 dark:border-blue-900 dark:bg-blue-950/60 dark:text-blue-300">
+          <Truck className="h-3 w-3" />
+          {isEs ? "En camino" : "Out for Delivery"}
         </span>
       );
     }
     return (
-      <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-bold text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
-        <Clock className="h-3.5 w-3.5" />
-        Preparing Order
+      <span className="inline-flex items-center gap-1 rounded-md border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800 dark:border-amber-900/60 dark:bg-amber-950/50 dark:text-amber-300">
+        <Clock className="h-3 w-3" />
+        {isEs ? "En preparación" : "Preparing Order"}
       </span>
     );
   };
 
+  const getPaymentLabel = (method?: string) => {
+    const m = (method || "card").toLowerCase();
+    if (m === "cod" || m === "cash") return isEs ? "Efectivo al recibir" : "Cash on delivery";
+    if (m === "bizum") return "Bizum";
+    if (m === "paypal") return "PayPal";
+    return isEs ? "Tarjeta bancaria" : "Bank Card";
+  };
+
   return (
-    <div className="min-h-screen bg-[#f8faf9] dark:bg-[#04130b] text-gray-900 dark:text-white pb-20 pt-6">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        {/* Navigation Breadcrumb / Header */}
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-gray-200/60 pb-4 dark:border-emerald-950/60">
+    <div className="min-h-screen bg-[#F8FAF9] text-[#172033] dark:bg-[#0B1220] dark:text-white pb-24 pt-6 md:pb-16">
+      <div className="mx-auto max-w-6xl px-3 sm:px-6">
+        {/* Header Bar */}
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-[#E5E9ED] pb-4 dark:border-gray-800">
           <div className="flex items-center gap-3">
             <Link
               href="/"
-              className="flex h-10 w-10 items-center justify-center rounded-xl border border-gray-200 bg-white text-gray-600 shadow-sm transition-colors hover:bg-gray-50 dark:border-emerald-950 dark:bg-[#071910] dark:text-gray-300"
+              aria-label={isEs ? "Volver a la tienda" : "Back to store"}
+              className="flex h-10 w-10 items-center justify-center rounded-lg border border-[#E5E9ED] bg-white text-[#172033] hover:border-[#009B59] hover:text-[#009B59] dark:border-gray-800 dark:bg-gray-900 dark:text-gray-200"
             >
-              <ArrowLeft className="h-5 w-5" />
+              <ArrowLeft className="h-4.5 w-4.5" />
             </Link>
             <div>
-              <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight">
-                My Orders & Deliveries
+              <h1 className="text-xl sm:text-2xl font-bold tracking-tight">
+                {isEs ? "Mis Pedidos y Entregas" : "My Orders & Deliveries"}
               </h1>
-              <p className="text-xs text-gray-500 dark:text-emerald-300/70">
-                {user ? `Tracking account: ${user.email}` : "Order history in this browser"}
+              <p className="text-xs text-[#6B7280] dark:text-gray-400">
+                {user
+                  ? isEs
+                    ? `Cuenta: ${user.email}`
+                    : `Account: ${user.email}`
+                  : isEs
+                  ? "Historial de pedidos guardados en este navegador"
+                  : "Order history saved in this browser"}
               </p>
             </div>
           </div>
 
           {user && (
-            <div className="flex items-center gap-2 rounded-2xl bg-white p-2 px-3 shadow-xs border border-gray-200 dark:border-emerald-950 dark:bg-[#071910]">
-              <div className="relative h-8 w-8 overflow-hidden rounded-full ring-2 ring-emerald-500 shrink-0">
+            <div className="flex items-center gap-2.5 rounded-xl border border-[#E5E9ED] bg-white p-2 px-3 dark:border-gray-800 dark:bg-gray-900">
+              <div className="relative h-8 w-8 shrink-0 overflow-hidden rounded-full border border-[#009B59]">
                 <img
                   src={user.photoURL || "/images/user/user-01.jpg"}
                   alt={user.displayName}
                   className="h-full w-full object-cover"
                 />
               </div>
-              <div className="text-left">
-                <p className="text-xs font-bold leading-tight">{user.displayName}</p>
-                <p className="text-[10px] text-emerald-600 font-semibold dark:text-emerald-400">
-                  {user.points || 250} Reward Points
+              <div className="text-start">
+                <p className="text-xs font-semibold leading-tight">{user.displayName}</p>
+                <p className="text-[10px] font-medium text-[#009B59] dark:text-emerald-400">
+                  {user.points || 250} {isEs ? "Puntos SuperBarrio" : "Reward Points"}
                 </p>
               </div>
             </div>
           )}
         </div>
 
-        {/* Not logged in prompt banner */}
+        {/* Sign in banner */}
         {!user && (
-          <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-gradient-to-r from-emerald-600 to-green-600 p-4 text-white shadow-md">
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#009B59]/25 bg-[#EAF8F1] p-4 dark:border-emerald-900/60 dark:bg-emerald-950/40">
             <div className="flex items-center gap-3">
-              <Sparkles className="h-6 w-6 text-amber-300 shrink-0" />
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#009B59] text-white">
+                <Sparkles className="h-5 w-5" />
+              </div>
               <div>
-                <h4 className="text-sm font-bold">Sign in with your Google Account</h4>
-                <p className="text-xs text-emerald-100">
-                  Save all past grocery invoices, sync repeat orders, and earn VIP cashback points.
+                <h4 className="text-sm font-bold text-[#172033] dark:text-white">
+                  {isEs
+                    ? "Inicia sesión para guardar tus facturas"
+                    : "Sign in to sync your order history"}
+                </h4>
+                <p className="text-xs text-[#475569] dark:text-gray-300">
+                  {isEs
+                    ? "Consulta todos tus pedidos desde cualquier dispositivo y repite tu compra en 1 clic."
+                    : "Access invoices across devices, repeat orders fast, and earn SuperBarrio points."}
                 </p>
               </div>
             </div>
             <button
+              type="button"
               onClick={() => setIsAuthModalOpen(true)}
-              className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2 text-xs font-bold text-emerald-800 shadow-sm transition-transform hover:scale-105 active:scale-95 cursor-pointer"
+              className="inline-flex h-9 items-center gap-2 rounded-lg bg-[#009B59] hover:bg-[#007D48] px-4 text-xs font-semibold text-white cursor-pointer"
             >
-              <LogIn className="h-4 w-4" />
-              <span>Sign In Now</span>
+              <LogIn className="h-3.5 w-3.5" />
+              <span>{isEs ? "Iniciar Sesión" : "Sign In Now"}</span>
             </button>
           </div>
         )}
@@ -198,172 +224,205 @@ export default function CustomerOrdersPage() {
         {isLoading ? (
           <OrdersSkeleton />
         ) : orders.length === 0 ? (
-          /* Empty State */
-          <div className="rounded-3xl border border-gray-200/80 bg-white p-12 text-center shadow-xs dark:border-emerald-950/60 dark:bg-[#071910]">
-            <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-3xl bg-emerald-50 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400">
-              <ShoppingBag className="h-10 w-10" />
+          <div className="rounded-xl border border-[#E5E9ED] bg-white p-10 sm:p-12 text-center dark:border-gray-800 dark:bg-gray-900">
+            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-xl bg-[#EAF8F1] text-[#009B59] dark:bg-emerald-950/60 dark:text-emerald-400">
+              <ShoppingBag className="h-8 w-8" />
             </div>
-            <h3 className="text-lg font-bold">No orders found yet</h3>
-            <p className="mx-auto mt-1 max-w-sm text-xs text-gray-500 dark:text-emerald-300/70">
-              You haven't placed any grocery orders yet. Choose from our fresh farm produce and get delivery in 20 minutes!
+            <h3 className="text-lg font-bold text-[#172033] dark:text-white">
+              {isEs ? "Aún no tienes pedidos realizados" : "No orders found yet"}
+            </h3>
+            <p className="mx-auto mt-1 max-w-sm text-xs text-[#6B7280] dark:text-gray-400">
+              {isEs
+                ? "Todavía no has completado ningún pedido en SuperBarrio. Descubre nuestra fruta y compra fresca con entrega en 25 min."
+                : "You haven't placed any grocery orders yet. Explore fresh produce and get delivery in 25 minutes!"}
             </p>
             <Link
               href="/"
-              className="mt-6 inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-600 to-green-600 px-6 py-3 text-xs font-bold text-white shadow-md transition-all hover:from-emerald-700 hover:to-green-700 hover:shadow-lg"
+              className="mt-6 inline-flex h-10 items-center gap-2 rounded-lg bg-[#009B59] hover:bg-[#007D48] px-5 text-xs font-semibold text-white"
             >
               <ShoppingBag className="h-4 w-4" />
-              <span>Start Shopping Now</span>
+              <span>{isEs ? "Explorar Catálogo" : "Start Shopping"}</span>
             </Link>
           </div>
         ) : (
-          /* Orders Grid */
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-            {/* Orders List (Left Column) */}
-            <div className="space-y-4 lg:col-span-5">
-              <h3 className="text-sm font-bold uppercase tracking-wider text-gray-500 dark:text-emerald-400">
-                Order History ({orders.length})
+            {/* Orders List */}
+            <div className="space-y-3 lg:col-span-5">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-[#6B7280] dark:text-gray-400">
+                {isEs ? `Historial (${orders.length})` : `Order History (${orders.length})`}
               </h3>
-              <div className="space-y-3">
+              <div className="space-y-2.5">
                 {orders.map((item) => {
                   const isSelected = selectedOrder?.orderId === item.orderId;
                   const dateStr = item.createdAt
-                    ? new Date(item.createdAt).toLocaleDateString(locale, {
-                        month: "short",
-                        day: "numeric",
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      })
+                    ? new Date(item.createdAt).toLocaleDateString(
+                        isEs ? "es-ES" : "en-US",
+                        {
+                          month: "short",
+                          day: "numeric",
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        },
+                      )
+                    : isEs
+                    ? "Pedido reciente"
                     : "Recent Order";
 
+                  const count = item.items?.length || 0;
+
                   return (
-                    <motion.div
+                    <button
+                      type="button"
                       key={item.orderId}
-                      whileHover={{ scale: 1.01 }}
                       onClick={() => setSelectedOrder(item)}
-                      className={`cursor-pointer rounded-2xl border p-4 transition-all ${
+                      className={`w-full text-start cursor-pointer rounded-xl border p-4 transition-colors ${
                         isSelected
-                          ? "border-emerald-500 bg-white shadow-md dark:border-emerald-500 dark:bg-[#071910]"
-                          : "border-gray-200/70 bg-white/70 hover:border-gray-300 dark:border-emerald-950/60 dark:bg-[#071910]/70"
+                          ? "border-[#009B59] bg-white dark:border-emerald-500 dark:bg-gray-900"
+                          : "border-[#E5E9ED] bg-white hover:border-[#009B59]/50 dark:border-gray-800 dark:bg-gray-900"
                       }`}
                     >
-                      <div className="flex items-center justify-between">
-                        <span className="font-mono text-xs font-extrabold text-emerald-700 dark:text-emerald-400">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-mono text-xs font-bold text-[#009B59] dark:text-emerald-400">
                           #{item.orderId}
                         </span>
                         {getStatusBadge(item.status)}
                       </div>
 
                       <div className="mt-2.5 flex items-center justify-between text-xs">
-                        <span className="text-gray-500 dark:text-gray-400">{dateStr}</span>
-                        <span className="font-extrabold text-gray-900 dark:text-white">
+                        <span className="text-[#6B7280] dark:text-gray-400">{dateStr}</span>
+                        <span className="font-bold text-[#172033] dark:text-white">
                           {formatPrice(item.total, locale)}
                         </span>
                       </div>
 
-                      <div className="mt-2 text-[11px] text-gray-500 dark:text-emerald-300/60 flex items-center gap-1">
+                      <div className="mt-2 flex items-center gap-1.5 text-[11px] text-[#6B7280] dark:text-gray-400">
                         <Package className="h-3.5 w-3.5" />
-                        <span>{item.items?.length || 0} items ordered</span>
-                        <ChevronRight className="ml-auto h-4 w-4 text-gray-400" />
+                        <span>
+                          {count}{" "}
+                          {count === 1
+                            ? isEs
+                              ? "producto"
+                              : "item"
+                            : isEs
+                            ? "productos"
+                            : "items"}
+                        </span>
+                        <ChevronRight className="ms-auto h-4 w-4 text-[#94A3B8]" />
                       </div>
-                    </motion.div>
+                    </button>
                   );
                 })}
               </div>
             </div>
 
-            {/* Selected Order Details (Right Column) */}
+            {/* Selected Order Details */}
             <div className="lg:col-span-7">
               {selectedOrder ? (
-                <div className="rounded-3xl border border-gray-200/80 bg-white p-6 shadow-sm dark:border-emerald-950/60 dark:bg-[#071910]">
-                  {/* Order Top Bar */}
-                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 pb-4 dark:border-emerald-950/60">
+                <div className="rounded-xl border border-[#E5E9ED] bg-white p-5 sm:p-6 dark:border-gray-800 dark:bg-gray-900">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E9ED] pb-4 dark:border-gray-800">
                     <div>
-                      <span className="text-xs font-semibold text-gray-400 uppercase">
-                        Order Details
+                      <span className="text-[11px] font-semibold uppercase tracking-wider text-[#6B7280] dark:text-gray-400">
+                        {isEs ? "Detalles del Pedido" : "Order Details"}
                       </span>
-                      <h2 className="text-lg font-extrabold text-gray-900 dark:text-white">
-                        Order #{selectedOrder.orderId}
+                      <h2 className="text-lg font-bold text-[#172033] dark:text-white">
+                        {isEs ? "Pedido" : "Order"} #{selectedOrder.orderId}
                       </h2>
                     </div>
-                    <div className="flex items-center gap-2">
-                      <button
-                        onClick={() => handleReorder(selectedOrder.items || [])}
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-600 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-700 hover:bg-emerald-100 transition-colors dark:bg-emerald-950/40 dark:text-emerald-300 cursor-pointer"
-                      >
-                        <RotateCcw className="h-3.5 w-3.5" />
-                        <span>Re-order Items</span>
-                      </button>
-                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleReorder(selectedOrder.items || [])}
+                      className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#009B59] bg-[#EAF8F1] px-3.5 text-xs font-semibold text-[#007D48] hover:bg-[#009B59] hover:text-white dark:bg-emerald-950/50 dark:text-emerald-300 cursor-pointer"
+                    >
+                      <RotateCcw className="h-3.5 w-3.5" />
+                      <span>{isEs ? "Volver a pedir" : "Re-order Items"}</span>
+                    </button>
                   </div>
 
                   {/* Delivery Status Timeline */}
-                  <div className="my-5 rounded-2xl bg-emerald-50/50 p-4 dark:bg-emerald-950/30 border border-emerald-100 dark:border-emerald-900/40">
-                    <p className="text-xs font-bold text-emerald-900 dark:text-emerald-200 mb-3 flex items-center gap-1.5">
-                      <Truck className="h-4 w-4 text-emerald-600" />
-                      Live Order Tracker:
-                    </p>
-                    <div className="grid grid-cols-4 gap-2 text-center">
-                      <div className="flex flex-col items-center">
-                        <div className="flex h-7 w-7 items-center justify-center rounded-full bg-emerald-600 text-white shadow-xs">
-                          <CheckCircle2 className="h-4 w-4" />
-                        </div>
-                        <span className="mt-1 text-[10px] font-bold text-emerald-800 dark:text-emerald-300">
-                          Placed
-                        </span>
-                      </div>
-                      <div className="flex flex-col items-center">
-                        <div className="flex h-7 w-7 items-center justify-center rounded-full bg-emerald-600 text-white shadow-xs">
-                          <Package className="h-4 w-4" />
-                        </div>
-                        <span className="mt-1 text-[10px] font-bold text-emerald-800 dark:text-emerald-300">
-                          Packing
-                        </span>
-                      </div>
-                      <div className="flex flex-col items-center">
-                        <div className="flex h-7 w-7 items-center justify-center rounded-full bg-emerald-600 text-white shadow-xs animate-pulse">
-                          <Truck className="h-4 w-4" />
-                        </div>
-                        <span className="mt-1 text-[10px] font-bold text-emerald-800 dark:text-emerald-300">
-                          On Route
-                        </span>
-                      </div>
-                      <div className="flex flex-col items-center">
-                        <div className="flex h-7 w-7 items-center justify-center rounded-full bg-gray-200 text-gray-500 dark:bg-gray-800">
-                          <CheckCircle2 className="h-4 w-4" />
-                        </div>
-                        <span className="mt-1 text-[10px] font-medium text-gray-400">
-                          Delivered
-                        </span>
-                      </div>
-                    </div>
-                  </div>
+                  {(() => {
+                    const activeStep = getStatusStepIndex(selectedOrder.status);
+                    const steps = [
+                      {
+                        label: isEs ? "Confirmado" : "Placed",
+                        Icon: CheckCircle2,
+                      },
+                      {
+                        label: isEs ? "Preparando" : "Packing",
+                        Icon: Package,
+                      },
+                      {
+                        label: isEs ? "En camino" : "On Route",
+                        Icon: Truck,
+                      },
+                      {
+                        label: isEs ? "Entregado" : "Delivered",
+                        Icon: CheckCircle2,
+                      },
+                    ];
 
-                  {/* Items Ordered List */}
-                  <div className="space-y-3 border-b border-gray-100 pb-4 dark:border-emerald-950/60">
-                    <h4 className="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
-                      Items in this delivery
+                    return (
+                      <div className="my-5 rounded-xl border border-[#E5E9ED] bg-[#F8FAF9] p-4 dark:border-gray-800 dark:bg-gray-800/50">
+                        <p className="mb-3 flex items-center gap-1.5 text-xs font-semibold text-[#172033] dark:text-white">
+                          <Truck className="h-4 w-4 text-[#009B59]" />
+                          <span>{isEs ? "Estado del envío" : "Delivery progress"}</span>
+                        </p>
+                        <div className="grid grid-cols-4 gap-2 text-center">
+                          {steps.map(({ label, Icon }, idx) => {
+                            const done = idx <= activeStep;
+                            return (
+                              <div key={label} className="flex flex-col items-center">
+                                <div
+                                  className={`flex h-7 w-7 items-center justify-center rounded-full ${
+                                    done
+                                      ? "bg-[#009B59] text-white"
+                                      : "border border-[#E5E9ED] bg-white text-[#94A3B8] dark:border-gray-700 dark:bg-gray-900"
+                                  }`}
+                                >
+                                  <Icon className="h-3.5 w-3.5" />
+                                </div>
+                                <span
+                                  className={`mt-1.5 text-[10px] font-semibold ${
+                                    done
+                                      ? "text-[#007D48] dark:text-emerald-400"
+                                      : "text-[#94A3B8]"
+                                  }`}
+                                >
+                                  {label}
+                                </span>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    );
+                  })()}
+
+                  {/* Items Ordered */}
+                  <div className="space-y-3 border-b border-[#E5E9ED] pb-4 dark:border-gray-800">
+                    <h4 className="text-[11px] font-bold uppercase tracking-wider text-[#6B7280] dark:text-gray-400">
+                      {isEs ? "Productos del pedido" : "Items in this delivery"}
                     </h4>
-                    <div className="divide-y divide-gray-100 dark:divide-emerald-950/40">
+                    <div className="divide-y divide-[#E5E9ED] dark:divide-gray-800">
                       {(selectedOrder.items || []).map((prod) => (
-                        <div key={prod.id} className="flex items-center justify-between py-2.5">
-                          <div className="flex items-center gap-3">
-                            <div className="h-11 w-11 overflow-hidden rounded-xl bg-gray-100 dark:bg-emerald-950 shrink-0">
+                        <div key={prod.id} className="flex items-center justify-between gap-3 py-2.5">
+                          <div className="flex items-center gap-3 min-w-0">
+                            <div className="h-11 w-11 shrink-0 overflow-hidden rounded-lg border border-[#E5E9ED] bg-[#F8FAF9] dark:border-gray-800 dark:bg-gray-800">
                               <img
                                 src={prod.imageUrl || "/images/user/owner.png"}
-                                alt={prod.name}
+                                alt={isEs ? prod.name : prod.nameEn || prod.name}
                                 className="h-full w-full object-cover"
                               />
                             </div>
-                            <div>
-                              <p className="text-xs font-bold text-gray-900 dark:text-white">
-                                {prod.nameEn || prod.name}
+                            <div className="min-w-0">
+                              <p className="truncate text-xs font-semibold text-[#172033] dark:text-white">
+                                {isEs ? prod.name : prod.nameEn || prod.name}
                               </p>
-                              <p className="text-[11px] text-gray-500 dark:text-emerald-300/60">
+                              <p className="text-[11px] text-[#6B7280] dark:text-gray-400">
                                 {prod.quantity} × {formatPrice(prod.price, locale)} / {prod.unit}
                               </p>
                             </div>
                           </div>
-                          <span className="text-xs font-extrabold text-gray-900 dark:text-white">
+                          <span className="shrink-0 text-xs font-bold text-[#172033] dark:text-white">
                             {formatPrice(prod.price * prod.quantity, locale)}
                           </span>
                         </div>
@@ -372,54 +431,68 @@ export default function CustomerOrdersPage() {
                   </div>
 
                   {/* Delivery & Customer Info */}
-                  <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 border-b border-gray-100 pb-4 dark:border-emerald-950/60 text-xs">
+                  <div className="mt-4 grid grid-cols-1 gap-4 border-b border-[#E5E9ED] pb-4 text-xs sm:grid-cols-2 dark:border-gray-800">
                     <div>
-                      <p className="font-bold text-gray-500 dark:text-gray-400 uppercase text-[10px]">
-                        Delivery Address
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-[#6B7280] dark:text-gray-400">
+                        {isEs ? "Dirección de entrega" : "Delivery Address"}
                       </p>
-                      <p className="mt-1 font-semibold text-gray-800 dark:text-white flex items-start gap-1">
-                        <MapPin className="h-3.5 w-3.5 text-emerald-600 mt-0.5 shrink-0" />
-                        <span>{selectedOrder.address || "Spain Delivery Address"}</span>
+                      <p className="mt-1 flex items-start gap-1.5 font-medium text-[#172033] dark:text-white">
+                        <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#009B59]" />
+                        <span>
+                          {selectedOrder.address ||
+                            (isEs ? "Dirección en España" : "Spain Delivery Address")}
+                        </span>
                       </p>
                       {selectedOrder.deliverySlot && (
-                        <p className="mt-1 text-[11px] text-emerald-600 dark:text-emerald-400">
-                          Slot: {selectedOrder.deliverySlot}
+                        <p className="mt-1 text-[11px] text-[#009B59] dark:text-emerald-400">
+                          {isEs ? "Franja" : "Slot"}: {selectedOrder.deliverySlot}
                         </p>
                       )}
                     </div>
                     <div>
-                      <p className="font-bold text-gray-500 dark:text-gray-400 uppercase text-[10px]">
-                        Payment & Customer
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-[#6B7280] dark:text-gray-400">
+                        {isEs ? "Pago y cliente" : "Payment & Customer"}
                       </p>
-                      <p className="mt-1 font-semibold text-gray-800 dark:text-white">
+                      <p className="mt-1 font-medium text-[#172033] dark:text-white">
                         {selectedOrder.customerName}
                       </p>
-                      <p className="text-[11px] text-gray-500">{selectedOrder.phone}</p>
-                      <p className="mt-1 font-medium capitalize text-emerald-700 dark:text-emerald-400">
-                        Method: {selectedOrder.paymentMethod || "Card"}
+                      <p className="text-[11px] text-[#6B7280] dark:text-gray-400">
+                        {selectedOrder.phone}
+                      </p>
+                      <p className="mt-1 font-medium text-[#009B59] dark:text-emerald-400">
+                        {isEs ? "Método" : "Method"}: {getPaymentLabel(selectedOrder.paymentMethod)}
                       </p>
                     </div>
                   </div>
 
                   {/* Price Summary */}
                   <div className="mt-4 space-y-1.5 text-xs">
-                    <div className="flex justify-between text-gray-500">
-                      <span>Subtotal</span>
+                    <div className="flex justify-between text-[#6B7280] dark:text-gray-400">
+                      <span>{isEs ? "Subtotal" : "Subtotal"}</span>
                       <span>{formatPrice(selectedOrder.subtotal, locale)}</span>
                     </div>
                     {selectedOrder.discount ? (
-                      <div className="flex justify-between text-emerald-600 dark:text-emerald-400 font-semibold">
-                        <span>Discount {selectedOrder.promoCode ? `(${selectedOrder.promoCode})` : ""}</span>
+                      <div className="flex justify-between font-medium text-[#009B59] dark:text-emerald-400">
+                        <span>
+                          {isEs ? "Descuento" : "Discount"}{" "}
+                          {selectedOrder.promoCode ? `(${selectedOrder.promoCode})` : ""}
+                        </span>
                         <span>-{formatPrice(selectedOrder.discount, locale)}</span>
                       </div>
                     ) : null}
-                    <div className="flex justify-between text-gray-500">
-                      <span>Delivery Fee</span>
-                      <span>{selectedOrder.deliveryFee ? formatPrice(selectedOrder.deliveryFee, locale) : "Free"}</span>
+                    <div className="flex justify-between text-[#6B7280] dark:text-gray-400">
+                      <span>{isEs ? "Envío" : "Delivery Fee"}</span>
+                      <span>
+                        {selectedOrder.deliveryFee
+                          ? formatPrice(selectedOrder.deliveryFee, locale)
+                          : isEs
+                          ? "Gratis"
+                          : "Free"}
+                      </span>
                     </div>
-                    <div className="flex justify-between border-t border-gray-100 pt-2 text-sm font-extrabold text-gray-900 dark:text-white dark:border-emerald-950/60">
-                      <span>Total Paid</span>
-                      <span className="text-emerald-600 dark:text-emerald-400">
+                    <div className="flex justify-between border-t border-[#E5E9ED] pt-2.5 text-sm font-bold text-[#172033] dark:border-gray-800 dark:text-white">
+                      <span>{isEs ? "Total pagado" : "Total Paid"}</span>
+                      <span className="text-[#009B59] dark:text-emerald-400">
                         {formatPrice(selectedOrder.total, locale)}
                       </span>
                     </div>

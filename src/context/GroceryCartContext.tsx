@@ -44,6 +44,8 @@ interface GroceryCartContextType {
   amountNeededForFreeDelivery: number;
   isCartOpen: boolean;
   setIsCartOpen: (open: boolean) => void;
+  isCategoryDrawerOpen: boolean;
+  setIsCategoryDrawerOpen: (open: boolean) => void;
   activeCategory: string;
   setActiveCategory: (cat: string) => void;
   searchQuery: string;
@@ -89,6 +91,7 @@ export const GroceryCartProvider: React.FC<{ children: React.ReactNode }> = ({
   const [cart, setCart] = useState<CartItem[]>([]);
   const [isLoaded, setIsLoaded] = useState(false);
   const [isCartOpen, setIsCartOpen] = useState(false);
+  const [isCategoryDrawerOpen, setIsCategoryDrawerOpen] = useState(false);
   const [activeCategory, setActiveCategory] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
 
@@ -338,6 +341,8 @@ export const GroceryCartProvider: React.FC<{ children: React.ReactNode }> = ({
         amountNeededForFreeDelivery,
         isCartOpen,
         setIsCartOpen,
+        isCategoryDrawerOpen,
+        setIsCategoryDrawerOpen,
         activeCategory,
         setActiveCategory,
         searchQuery,
@@ -386,6 +391,8 @@ const fallbackContext: GroceryCartContextType = {
   amountNeededForFreeDelivery: 25,
   isCartOpen: false,
   setIsCartOpen: () => {},
+  isCategoryDrawerOpen: false,
+  setIsCategoryDrawerOpen: () => {},
   activeCategory: "all",
   setActiveCategory: () => {},
   searchQuery: "",

@@ -153,7 +153,7 @@ export const TestimonialsSection: React.FC = () => {
                   <p className="truncate text-xs text-[#6B7280] dark:text-gray-400">
                     {item.role}
                   </p>
-                  <p className="mt-0.5 truncate text-[11px] font-medium text-[#009B59]">
+                  <p className="mt-0.5 text-[11px] font-medium text-[#009B59] leading-snug">
                     {isEs ? "Favorito:" : "Favorite:"} {item.favoriteItem}
                   </p>
                 </div>

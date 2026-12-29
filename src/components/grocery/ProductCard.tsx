@@ -145,7 +145,7 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(function Produ
             type="button"
             onClick={handleWishlistClick}
             className="absolute end-2 top-2 z-20 flex h-7 w-7 items-center justify-center rounded-full border border-[#E5E9ED] bg-white dark:border-gray-700 dark:bg-gray-900"
-            title="Add to Wishlist"
+            title={isEs ? "Añadir a favoritos" : "Add to Wishlist"}
             aria-label={isEs ? "Añadir a favoritos" : "Add to wishlist"}
           >
             <HeartIcon
@@ -165,12 +165,12 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(function Produ
         </div>
 
         {/* Product Info */}
-        <div className="mt-3 flex-1 flex flex-col justify-between">
+        <div className="mt-2.5 sm:mt-3 flex-1 flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between gap-1 text-[11px] text-[#6B7280] dark:text-gray-400">
-              <span className="truncate">{localized.unit}</span>
+            <div className="flex items-center justify-between gap-1.5 text-[11px] text-[#6B7280] dark:text-gray-400">
+              <span className="shrink-0 font-medium">{localized.unit}</span>
               {localized.origin && (
-                <span className="truncate rounded border border-[#E5E9ED] bg-[#F8FAF9] px-1.5 py-0.5 text-[10px] text-[#6B7280] dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300">
+                <span className="max-w-[60%] truncate rounded border border-[#E5E9ED] bg-[#F8FAF9] px-1.5 py-0.5 text-[10px] text-[#6B7280] dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300">
                   {localized.origin}
                 </span>
               )}
@@ -183,51 +183,51 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(function Produ
         </div>
       </div>
 
-      {/* Price & Add Control */}
-      <div className="mt-3 flex items-center justify-between gap-2 border-t border-[#E5E9ED] pt-3 dark:border-gray-800">
-        <div className="flex flex-col min-w-0">
+      {/* Price & Thumb-Friendly Add Control */}
+      <div className="mt-2.5 sm:mt-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-t border-[#E5E9ED] pt-2.5 sm:pt-3 dark:border-gray-800">
+        <div className="flex items-baseline gap-1.5 sm:flex-col sm:gap-0 min-w-0">
           <span className="text-sm sm:text-base font-bold text-[#172033] dark:text-white truncate">
             {formatPrice(product.price, locale)}
           </span>
           {product.originalPrice && (
-            <span className="text-xs text-[#94A3B8] line-through truncate">
+            <span className="text-[11px] sm:text-xs text-[#94A3B8] line-through truncate">
               {formatPrice(product.originalPrice, locale)}
             </span>
           )}
         </div>
 
-        <div className="shrink-0" onClick={(e) => e.stopPropagation()}>
+        <div className="w-full sm:w-auto sm:shrink-0" onClick={(e) => e.stopPropagation()}>
           {quantity === 0 ? (
             <button
               type="button"
               onClick={handleAdd}
-              className="inline-flex h-8 shrink-0 items-center gap-1 rounded-lg border border-[#009B59] bg-white px-2.5 sm:px-3 text-xs font-medium text-[#009B59] hover:bg-[#009B59] hover:text-white dark:border-emerald-500 dark:bg-gray-900 dark:text-emerald-400 dark:hover:bg-emerald-600 dark:hover:text-white whitespace-nowrap"
+              className="inline-flex h-9 sm:h-8 w-full sm:w-auto shrink-0 items-center justify-center gap-1 rounded-lg border border-[#009B59] bg-white px-3 text-xs font-semibold text-[#009B59] hover:bg-[#009B59] hover:text-white active:scale-[0.98] dark:border-emerald-500 dark:bg-gray-900 dark:text-emerald-400 dark:hover:bg-emerald-600 dark:hover:text-white whitespace-nowrap"
             >
               <span>+</span>
               <span>{t("addToCart")}</span>
             </button>
           ) : (
-            <div className="inline-flex h-8 items-center rounded-lg bg-[#009B59] text-white overflow-hidden">
+            <div className="flex sm:inline-flex h-9 sm:h-8 w-full sm:w-auto items-center justify-between rounded-lg bg-[#009B59] text-white overflow-hidden">
               <button
                 type="button"
                 onClick={handleDecrement}
-                className="flex h-full w-6 sm:w-7 items-center justify-center text-xs font-medium hover:bg-[#007D48]"
-                title="Decrease"
-                aria-label="Decrease quantity"
+                className="flex h-full w-10 sm:w-7 items-center justify-center text-sm sm:text-xs font-semibold hover:bg-[#007D48]"
+                title={isEs ? "Reducir" : "Decrease"}
+                aria-label={isEs ? "Reducir cantidad" : "Decrease quantity"}
               >
                 -
               </button>
 
-              <span className="min-w-5 px-1 text-center text-xs font-semibold select-none">
+              <span className="min-w-6 px-1 text-center text-xs font-bold select-none">
                 {quantity}
               </span>
 
               <button
                 type="button"
                 onClick={handleIncrement}
-                className="flex h-full w-6 sm:w-7 items-center justify-center text-xs font-medium hover:bg-[#007D48]"
-                title="Increase"
-                aria-label="Increase quantity"
+                className="flex h-full w-10 sm:w-7 items-center justify-center text-sm sm:text-xs font-semibold hover:bg-[#007D48]"
+                title={isEs ? "Aumentar" : "Increase"}
+                aria-label={isEs ? "Aumentar cantidad" : "Increase quantity"}
               >
                 +
               </button>

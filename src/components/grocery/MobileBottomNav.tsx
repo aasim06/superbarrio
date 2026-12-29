@@ -4,7 +4,7 @@ import React, { useState, useEffect } from "react";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { useGroceryCart } from "@/context/GroceryCartContext";
 import { useCustomerAuth } from "@/context/CustomerAuthContext";
-import { HomeIcon, SearchIcon, StoreIcon, CartIcon } from "@/icons";
+import { HomeIcon, StoreIcon, CartIcon } from "@/icons";
 import { Package, User } from "lucide-react";
 import { useLocale } from "next-intl";
 import { formatPrice } from "@/utils/currency";
@@ -15,10 +15,18 @@ export const MobileBottomNav: React.FC = () => {
   const router = useRouter();
   const locale = useLocale();
   const isEs = locale === "es";
-  const { totalItems, total, setIsCartOpen } = useGroceryCart();
+  const {
+    totalItems,
+    subtotal,
+    discountAmount,
+    setIsCartOpen,
+    isCategoryDrawerOpen,
+    setIsCategoryDrawerOpen,
+  } = useGroceryCart();
+  const basketAmount = Math.max(0, subtotal - discountAmount);
   const { user, setIsAuthModalOpen } = useCustomerAuth();
 
-  type TabType = "home" | "categories" | "search" | "orders" | "account";
+  type TabType = "home" | "categories" | "orders" | "account";
   const [activeTab, setActiveTab] = useState<TabType>("home");
 
   useEffect(() => {
@@ -58,6 +66,7 @@ export const MobileBottomNav: React.FC = () => {
 
   const handleHome = () => {
     triggerHaptic("selection");
+    setIsCategoryDrawerOpen(false);
     setActiveTab("home");
     if (pathname === "/" || pathname === "") {
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -68,44 +77,19 @@ export const MobileBottomNav: React.FC = () => {
 
   const handleCategories = () => {
     triggerHaptic("selection");
-    setActiveTab("categories");
-    if (pathname !== "/" && pathname !== "") {
-      router.push("/");
-      setTimeout(() => {
-        const el = document.getElementById("category-bar-section");
-        el?.scrollIntoView({ behavior: "smooth", block: "start" });
-      }, 350);
-    } else {
-      const el = document.getElementById("category-bar-section");
-      el?.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-  };
-
-  const handleSearch = () => {
-    triggerHaptic("selection");
-    setActiveTab("search");
-    if (pathname !== "/" && pathname !== "") {
-      router.push("/");
-    }
-    window.scrollTo({ top: 0, behavior: "smooth" });
-    setTimeout(() => {
-      const searchInputs = document.querySelectorAll<HTMLInputElement>(
-        'header input[type="text"]',
-      );
-      if (searchInputs.length > 0) {
-        searchInputs[searchInputs.length - 1]?.focus();
-      }
-    }, 250);
+    setIsCategoryDrawerOpen(true);
   };
 
   const handleOrders = () => {
     triggerHaptic("selection");
+    setIsCategoryDrawerOpen(false);
     setActiveTab("orders");
     router.push("/grocery/orders");
   };
 
   const handleAccount = () => {
     triggerHaptic("selection");
+    setIsCategoryDrawerOpen(false);
     setActiveTab("account");
     if (user) {
       router.push("/grocery/profile");
@@ -132,10 +116,10 @@ export const MobileBottomNav: React.FC = () => {
               </div>
               <div className="text-start">
                 <p className="text-xs font-semibold leading-tight">
-                  {totalItems} {totalItems === 1 ? (isEs ? "artículo" : "item") : (isEs ? "artículos" : "items")} · {formatPrice(total, locale)}
+                  {totalItems} {totalItems === 1 ? (isEs ? "artículo" : "item") : (isEs ? "artículos" : "items")} · {formatPrice(basketAmount, locale)}
                 </p>
                 <p className="text-[10px] text-white/85">
-                  {isEs ? "Reparto Exprés 25 Min" : "25-Min Express Delivery"}
+                  {isEs ? "Subtotal cesta · Reparto 25 Min" : "Basket subtotal · 25-Min Delivery"}
                 </p>
               </div>
             </div>
@@ -156,7 +140,7 @@ export const MobileBottomNav: React.FC = () => {
             type="button"
             onClick={handleHome}
             className={`flex min-h-[44px] flex-1 flex-col items-center justify-center gap-0.5 rounded-lg px-1 py-1 text-[10px] select-none ${
-              activeTab === "home"
+              !isCategoryDrawerOpen && activeTab === "home"
                 ? "bg-[#EAF8F1] text-[#009B59] font-semibold dark:bg-emerald-950/60 dark:text-emerald-400"
                 : "text-[#6B7280] font-medium dark:text-gray-400"
             }`}
@@ -169,33 +153,20 @@ export const MobileBottomNav: React.FC = () => {
             type="button"
             onClick={handleCategories}
             className={`flex min-h-[44px] flex-1 flex-col items-center justify-center gap-0.5 rounded-lg px-1 py-1 text-[10px] select-none ${
-              activeTab === "categories"
+              isCategoryDrawerOpen || activeTab === "categories"
                 ? "bg-[#EAF8F1] text-[#009B59] font-semibold dark:bg-emerald-950/60 dark:text-emerald-400"
                 : "text-[#6B7280] font-medium dark:text-gray-400"
             }`}
           >
             <StoreIcon className="h-4.5 w-4.5 stroke-[2]" />
-            <span>{isEs ? "Catálogo" : "Catalog"}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={handleSearch}
-            className={`flex min-h-[44px] flex-1 flex-col items-center justify-center gap-0.5 rounded-lg px-1 py-1 text-[10px] select-none ${
-              activeTab === "search"
-                ? "bg-[#EAF8F1] text-[#009B59] font-semibold dark:bg-emerald-950/60 dark:text-emerald-400"
-                : "text-[#6B7280] font-medium dark:text-gray-400"
-            }`}
-          >
-            <SearchIcon className="h-4.5 w-4.5 stroke-[2]" />
-            <span>{isEs ? "Buscar" : "Search"}</span>
+            <span>{isEs ? "Categorías" : "Categories"}</span>
           </button>
 
           <button
             type="button"
             onClick={handleOrders}
             className={`flex min-h-[44px] flex-1 flex-col items-center justify-center gap-0.5 rounded-lg px-1 py-1 text-[10px] select-none ${
-              activeTab === "orders"
+              !isCategoryDrawerOpen && activeTab === "orders"
                 ? "bg-[#EAF8F1] text-[#009B59] font-semibold dark:bg-emerald-950/60 dark:text-emerald-400"
                 : "text-[#6B7280] font-medium dark:text-gray-400"
             }`}
@@ -208,7 +179,7 @@ export const MobileBottomNav: React.FC = () => {
             type="button"
             onClick={handleAccount}
             className={`flex min-h-[44px] flex-1 flex-col items-center justify-center gap-0.5 rounded-lg px-1 py-1 text-[10px] select-none ${
-              activeTab === "account"
+              !isCategoryDrawerOpen && activeTab === "account"
                 ? "bg-[#EAF8F1] text-[#009B59] font-semibold dark:bg-emerald-950/60 dark:text-emerald-400"
                 : "text-[#6B7280] font-medium dark:text-gray-400"
             }`}

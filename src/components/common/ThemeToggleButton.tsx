@@ -13,7 +13,7 @@ export const ThemeToggleButton: React.FC<{ minimal?: boolean }> = ({
       <button
         type="button"
         onClick={toggleTheme}
-        className="flex h-9 w-9 items-center justify-center rounded-full border border-[#E5E9ED] bg-white text-[#172033] hover:border-[#009B59] hover:text-[#009B59] dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:border-emerald-500"
+        className="flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-full border border-[#E5E9ED] bg-white text-[#172033] hover:border-[#009B59] hover:text-[#009B59] dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:border-emerald-500"
         aria-label="Cambiar tema de color"
         title={isDark ? "Cambiar a modo claro" : "Cambiar a modo oscuro"}
       >

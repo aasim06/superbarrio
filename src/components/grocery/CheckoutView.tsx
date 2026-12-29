@@ -69,7 +69,7 @@ const spainCheckoutSchema = z.object({
     .string()
     .refine(
       (val) => /^[0-9]{5}$/.test(val.trim()),
-      "El código postal debe contener exactamente 5 dígitos numéricos (p. ej. 28013).",
+      "El código postal debe contener exactamente 5 dígitos numéricos (p. ej. 46004).",
     ),
   city: z
     .string()
@@ -166,7 +166,7 @@ export const CheckoutView: React.FC = () => {
   // 3-Step Checkout Wizard State: 1 = Delivery Address, 2 = Payment Method (Step 3 = Confirmation route)
   const [checkoutStep, setCheckoutStep] = useState<1 | 2>(1);
 
-  // Delivery Form State (Spanish Address)
+  // Delivery Form State (Spanish Address — default Valencia launch market)
   const [formData, setFormData] = useState({
     fullName: "",
     email: "",
@@ -174,18 +174,20 @@ export const CheckoutView: React.FC = () => {
     street: "",
     apartment: "",
     postalCode: "",
-    city: "Madrid",
-    province: "Madrid",
+    city: "Valencia",
+    province: "Valencia",
     notes: "",
     saveData: true,
     createAccount: false,
   });
 
+  const [selectedDeliverySlot, setSelectedDeliverySlot] = useState<string>("express");
+
   // Per-field Zod validation errors
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
 
   // Payment Method
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("card");
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("bizum");
 
   // B2B Khata Customers (Hotels & Clubs) State
   const [availableKhataClients, setAvailableKhataClients] = useState<KhataCustomer[]>([]);
@@ -244,25 +246,30 @@ export const CheckoutView: React.FC = () => {
   const [isMobileSummaryOpen, setIsMobileSummaryOpen] = useState(false);
   const { user } = useCustomerAuth();
 
-  // Load saved address and auto-populate logged-in customer details
+  // Load saved address and auto-populate logged-in customer details; jump straight to express step 2 when complete
   useEffect(() => {
+    let loadedAddr: Record<string, unknown> | null = null;
     try {
       const saved = localStorage.getItem("tailgrocery_saved_address");
       if (saved) {
-        const parsed = JSON.parse(saved);
-        setFormData((prev) => ({ ...prev, ...parsed }));
+        loadedAddr = JSON.parse(saved);
       }
     } catch {
       // Ignore
     }
 
-    if (user) {
-      setFormData((prev) => ({
+    setFormData((prev) => {
+      const merged = {
         ...prev,
-        fullName: prev.fullName || user.displayName || "",
-        email: prev.email || user.email || "",
-      }));
-    }
+        ...(loadedAddr || {}),
+        fullName: (loadedAddr?.fullName as string) || prev.fullName || user?.displayName || "",
+        email: (loadedAddr?.email as string) || prev.email || user?.email || "",
+      };
+      if (loadedAddr && spainCheckoutSchema.safeParse(merged).success) {
+        setCheckoutStep(2);
+      }
+      return merged;
+    });
   }, [user]);
 
   const handleFieldChange = (field: string, value: string | boolean) => {
@@ -365,9 +372,21 @@ export const CheckoutView: React.FC = () => {
     setIsSubmitting(true);
     persistSavedAddressIfOpted();
 
-    const chosenSlotLabel = isEs
-      ? "Entrega Express (25-35 min)"
-      : "Express Delivery (25-35 mins)";
+    const slotLabelMap: Record<string, string> = isEs
+      ? {
+          express: "Ahora (25 min · Express)",
+          afternoon: "Hoy (17:00 - 19:00)",
+          evening: "Hoy (20:00 - 22:00)",
+          tomorrow: "Mañana (10:00 - 13:00)",
+        }
+      : {
+          express: "Now (25 min · Express)",
+          afternoon: "Today (17:00 - 19:00)",
+          evening: "Today (20:00 - 22:00)",
+          tomorrow: "Tomorrow (10:00 - 13:00)",
+        };
+
+    const chosenSlotLabel = slotLabelMap[selectedDeliverySlot] || slotLabelMap.express;
 
     const fullStreetAddress = `${formData.street}${
       formData.apartment ? `, ${formData.apartment}` : ""
@@ -538,14 +557,28 @@ export const CheckoutView: React.FC = () => {
   };
 
   const getWhatsAppOrderUrl = () => {
+    const slotLabelMap: Record<string, string> = isEs
+      ? {
+          express: "Ahora (25 min · Express)",
+          afternoon: "Hoy (17:00 - 19:00)",
+          evening: "Hoy (20:00 - 22:00)",
+          tomorrow: "Mañana (10:00 - 13:00)",
+        }
+      : {
+          express: "Now (25 min · Express)",
+          afternoon: "Today (17:00 - 19:00)",
+          evening: "Today (20:00 - 22:00)",
+          tomorrow: "Tomorrow (10:00 - 13:00)",
+        };
+
     const dummyOrder: CustomerOrder = {
       orderId: `ES-${Math.floor(100000 + Math.random() * 900000)}`,
       customerName: formData.fullName || user?.displayName || "Cliente",
       phone: formData.phone ? `+34 ${formData.phone}` : "+34 632 250 561",
       address: `${formData.street || ""}${formData.apartment ? `, ${formData.apartment}` : ""}, ${formData.postalCode || ""} ${formData.city || ""} (${formData.province || ""})`.trim() || "España",
-      city: formData.city || "Madrid",
+      city: formData.city || "Valencia",
       notes: formData.notes,
-      deliverySlot: isEs ? "Entrega Express (25-35 min)" : "Express Delivery (25-35 mins)",
+      deliverySlot: slotLabelMap[selectedDeliverySlot] || slotLabelMap.express,
       paymentMethod,
       items: cart,
       subtotal,
@@ -1117,6 +1150,30 @@ export const CheckoutView: React.FC = () => {
                         {formErrors.postalCode}
                       </p>
                     )}
+                    {/* Quick 1-Tap Valencia CP Chips for Mobile */}
+                    <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                      <span className="text-[11px] font-medium text-[#6B7280] dark:text-gray-400">
+                        Valencia CP:
+                      </span>
+                      {["46001", "46004", "46005", "46010", "46022"].map((cp) => (
+                        <button
+                          key={cp}
+                          type="button"
+                          onClick={() => {
+                            handleFieldChange("postalCode", cp);
+                            handleFieldChange("city", "Valencia");
+                            handleFieldChange("province", "Valencia");
+                          }}
+                          className={`rounded-md border px-2 py-0.5 text-[11px] font-medium ${
+                            formData.postalCode === cp
+                              ? "border-[#009B59] bg-[#EAF8F1] text-[#007D48] dark:border-emerald-500 dark:bg-emerald-950/60 dark:text-emerald-300"
+                              : "border-[#E5E9ED] bg-[#F8FAF9] text-[#475569] hover:border-[#009B59] dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300"
+                          }`}
+                        >
+                          {cp}
+                        </button>
+                      ))}
+                    </div>
                   </div>
 
                   {/* City */}
@@ -1258,8 +1315,45 @@ export const CheckoutView: React.FC = () => {
                     onClick={() => setCheckoutStep(1)}
                     className="shrink-0 text-xs font-medium text-[#009B59] hover:underline"
                   >
-                    {t("summary.edit")}
+                    {isEs ? "Cambiar" : t("summary.edit")}
                   </button>
+                </div>
+
+                {/* Delivery Slot Quick Chips */}
+                <div className="rounded-xl border border-[#E5E9ED] bg-white p-4 sm:p-5 dark:border-gray-800 dark:bg-gray-900">
+                  <div className="flex items-center justify-between gap-2 mb-3">
+                    <h2 className="text-sm font-bold text-[#172033] dark:text-white">
+                      {t("slotSection.title")}
+                    </h2>
+                    <span className="text-[11px] font-medium text-[#009B59]">
+                      Valencia · {isEs ? "Envío refrigerado" : "Cold delivery"}
+                    </span>
+                  </div>
+                  <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-0.5">
+                    {[
+                      { id: "express", label: isEs ? "Ahora 25 min" : "Now 25 min" },
+                      { id: "afternoon", label: isEs ? "17:00 - 19:00" : "17:00 - 19:00" },
+                      { id: "evening", label: isEs ? "20:00 - 22:00" : "20:00 - 22:00" },
+                      { id: "tomorrow", label: isEs ? "Mañana 10-13h" : "Tomorrow 10-13h" },
+                    ].map((slot) => {
+                      const active = selectedDeliverySlot === slot.id;
+                      return (
+                        <button
+                          key={slot.id}
+                          type="button"
+                          onClick={() => setSelectedDeliverySlot(slot.id)}
+                          className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-xs font-medium ${
+                            active
+                              ? "border-[#009B59] bg-[#009B59] text-white"
+                              : "border-[#E5E9ED] bg-[#F8FAF9] text-[#172033] hover:border-[#009B59] dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+                          }`}
+                        >
+                          {active && <span>✓</span>}
+                          <span>{slot.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
 
                 {/* Payment Method Selection Card */}
@@ -1702,7 +1796,9 @@ export const CheckoutView: React.FC = () => {
               ) : isSuccess ? (
                 <span>{isEs ? "¡Éxito!" : "Confirmed!"}</span>
               ) : (
-                <span>{t("summary.placeOrder")}</span>
+                <span>
+                  {t("summary.placeOrder")} · {formatPrice(total, locale)}
+                </span>
               )}
             </button>
           )}

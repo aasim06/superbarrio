@@ -2,9 +2,10 @@
 
 import React, { useState, useEffect } from "react";
 import dynamic from "next/dynamic";
-import WhatsAppFloatingButton from "@/components/grocery/WhatsAppFloatingButton";
 import BackToTopButton from "@/components/grocery/BackToTopButton";
 import MobileBottomNav from "@/components/grocery/MobileBottomNav";
+import MobileCategoryDrawer from "@/components/grocery/MobileCategoryDrawer";
+import MobileSideNotch from "@/components/grocery/MobileSideNotch";
 import FlyingCartOverlay from "@/components/grocery/FlyingCartOverlay";
 
 // Code-split heavy modals & overlays to keep initial bundle size tiny and fast
@@ -47,10 +48,11 @@ export default function GroceryOverlays() {
     <>
       <CartDrawer />
       <QuickViewModal />
-      <WhatsAppFloatingButton />
       <GroceryAIVoiceBot />
       <BackToTopButton />
       <MobileBottomNav />
+      <MobileCategoryDrawer />
+      <MobileSideNotch />
       <FlyingCartOverlay />
       <CustomerAuthModal />
       <CookieConsentBanner />

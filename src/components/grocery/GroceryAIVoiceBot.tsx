@@ -465,6 +465,19 @@ export default function GroceryAIVoiceBot() {
     }
   };
 
+  // Allow triggering AI assistant from Header / mobile menu on small screens
+  useEffect(() => {
+    const handleOpenAI = () => {
+      unlockAudioContext();
+      setIsOpen(true);
+      if (voiceEnabled) {
+        playWelcomeSpeech();
+      }
+    };
+    window.addEventListener("open-ai-assistant", handleOpenAI);
+    return () => window.removeEventListener("open-ai-assistant", handleOpenAI);
+  }, [voiceEnabled, unlockAudioContext, playWelcomeSpeech]);
+
   // Hide on checkout / order success to avoid distraction
   if (pathname.includes("/checkout") || pathname.includes("/order-success")) {
     return null;
@@ -473,13 +486,7 @@ export default function GroceryAIVoiceBot() {
   return (
     <>
       {!isOpen && hasCookieConsent && (
-        <div
-          className={`fixed z-40 ${
-            totalItems > 0
-              ? "bottom-[calc(62px+env(safe-area-inset-bottom,0px)+54px)]"
-              : "bottom-[calc(3.75rem+env(safe-area-inset-bottom)+12px)]"
-          } end-auto start-3 sm:start-4 md:bottom-6 md:start-6`}
-        >
+        <div className="fixed bottom-5 end-5 z-40 hidden md:block">
           <button
             type="button"
             onClick={() => {
@@ -499,7 +506,7 @@ export default function GroceryAIVoiceBot() {
       )}
 
       {isOpen && (
-        <div className="fixed inset-x-0 bottom-0 sm:inset-x-auto sm:bottom-6 sm:start-6 z-50 flex w-full sm:w-[400px] max-h-[90vh] h-[560px] flex-col rounded-t-xl sm:rounded-xl border border-[#E5E9ED] bg-white text-[#172033] dark:border-gray-800 dark:bg-gray-900 dark:text-white overflow-hidden">
+        <div className="fixed inset-x-0 bottom-0 sm:inset-x-auto sm:bottom-6 sm:end-6 z-50 flex w-full sm:w-[400px] max-h-[90vh] h-[560px] flex-col rounded-t-xl sm:rounded-xl border border-[#E5E9ED] bg-white text-[#172033] dark:border-gray-800 dark:bg-gray-900 dark:text-white overflow-hidden">
           {/* Header */}
           <div className="flex items-center justify-between border-b border-[#E5E9ED] bg-[#F8FAF9] px-4 py-3 dark:border-gray-800 dark:bg-gray-800/60">
             <div className="flex items-center gap-2.5">

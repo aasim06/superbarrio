@@ -8,9 +8,9 @@ export interface SpainDeliverySlot {
 }
 
 export const SPAIN_PROVINCES = [
+  "Valencia",
   "Madrid",
   "Barcelona",
-  "Valencia",
   "Sevilla",
   "Málaga",
   "Alicante",
@@ -60,9 +60,9 @@ export const SPAIN_PROVINCES = [
 ];
 
 export const TOP_SPAIN_CITIES = [
+  "Valencia",
   "Madrid",
   "Barcelona",
-  "Valencia",
   "Sevilla",
   "Zaragoza",
   "Málaga",

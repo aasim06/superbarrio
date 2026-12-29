@@ -64,7 +64,8 @@ export const QuickViewModal: React.FC = () => {
         onClick={() => setQuickViewProduct(null)}
       />
 
-      <div className="relative z-10 w-full max-w-2xl overflow-hidden rounded-t-xl sm:rounded-xl border border-[#E5E9ED] bg-white p-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] dark:border-gray-800 dark:bg-gray-900 sm:p-7 max-h-[90vh] overflow-y-auto">
+      <div className="relative z-10 w-full max-w-2xl overflow-hidden rounded-t-2xl sm:rounded-xl border border-[#E5E9ED] bg-white px-4 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] dark:border-gray-800 dark:bg-gray-900 sm:p-7 max-h-[88vh] overflow-y-auto">
+        <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-[#CBD5E1] sm:hidden dark:bg-gray-700" />
         <button
           type="button"
           onClick={() => setQuickViewProduct(null)}
@@ -74,9 +75,9 @@ export const QuickViewModal: React.FC = () => {
           ✕
         </button>
 
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:gap-6 sm:grid-cols-2">
           {/* Product Image */}
-          <div className="relative flex h-64 sm:h-80 w-full items-center justify-center overflow-hidden rounded-lg border border-[#E5E9ED] bg-[#F8FAF9] dark:border-gray-800 dark:bg-gray-800">
+          <div className="relative flex h-52 sm:h-80 w-full items-center justify-center overflow-hidden rounded-lg border border-[#E5E9ED] bg-[#F8FAF9] dark:border-gray-800 dark:bg-gray-800">
             {imageError ? (
               <div className="flex h-full w-full items-center justify-center bg-[#F8FAF9] dark:bg-gray-800">
                 <svg className="h-14 w-14 text-[#94A3B8]" fill="none" viewBox="0 0 48 48" stroke="currentColor" strokeWidth={1.2}>

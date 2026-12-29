@@ -22,7 +22,7 @@ export const GroceryHeroBanner: React.FC = () => {
   return (
     <section
       aria-label={t("heroFreshLine1")}
-      className="relative w-full overflow-hidden bg-[#F5F6F6] border-b border-[#E5E9ED] dark:bg-[#071d12] dark:border-emerald-950/60"
+      className="hidden md:block relative w-full overflow-hidden bg-[#F5F6F6] border-b border-[#E5E9ED] dark:bg-[#071d12] dark:border-emerald-950/60"
     >
       {/* Subtle Botanical Line-Art Pattern Overlay */}
       <div className="pointer-events-none absolute inset-0 select-none">
@@ -49,7 +49,7 @@ export const GroceryHeroBanner: React.FC = () => {
       </div>
 
       {/* Main Hero Container */}
-      <div className="relative z-20 mx-auto w-full max-w-[1920px] px-3 pt-8 pb-10 sm:px-6 sm:pt-12 sm:pb-14 md:ps-36 md:pe-6 md:py-12 lg:ps-52 lg:pe-8 lg:py-14 xl:ps-64 xl:pe-10 xl:py-16 2xl:ps-72">
+      <div className="relative z-20 mx-auto w-full max-w-[1920px] px-3 pt-8 pb-10 sm:px-6 sm:pt-10 sm:pb-12 md:ps-28 md:pe-6 md:py-12 lg:ps-36 lg:pe-8 lg:py-14 xl:ps-44 xl:pe-10 xl:py-14 2xl:ps-52">
         <div className="flex flex-col gap-6 md:grid md:grid-cols-12 md:items-center md:gap-8">
           {/* Left Copy & CTA Column */}
           <motion.div
@@ -58,11 +58,11 @@ export const GroceryHeroBanner: React.FC = () => {
             transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
             className="md:col-span-6 lg:col-span-6 max-w-[640px]"
           >
-            <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.14em] text-[#284738] dark:text-emerald-300">
+            <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.14em] text-[#007D48] dark:text-emerald-300">
               {t("heroFreshKicker")}
             </p>
 
-            <h1 className="mt-2.5 sm:mt-3.5 text-[30px] sm:text-[40px] lg:text-[46px] xl:text-[52px] 2xl:text-[58px] font-bold tracking-[-0.025em] leading-[1.08] text-[#172033] dark:text-white">
+            <h1 className="mt-2.5 sm:mt-3 text-[30px] sm:text-[40px] lg:text-[46px] xl:text-[52px] 2xl:text-[56px] font-bold tracking-[-0.025em] leading-[1.08] text-[#172033] dark:text-white">
               <span className="block">{t("heroFreshLine1")}</span>
               <span className="block">{t("heroFreshLine2")}</span>
             </h1>
@@ -75,10 +75,10 @@ export const GroceryHeroBanner: React.FC = () => {
               <button
                 type="button"
                 onClick={handleShopNow}
-                className="group inline-flex items-center gap-3.5 rounded-full bg-[#12402D] ps-5 pe-1.5 py-1.5 text-[13px] sm:text-sm font-semibold text-white transition-all duration-200 hover:bg-[#0D3122] active:scale-[0.98] dark:bg-emerald-600 dark:hover:bg-emerald-500"
+                className="group inline-flex items-center gap-3.5 rounded-full bg-[#009B59] ps-5 pe-1.5 py-1.5 text-[13px] sm:text-sm font-semibold text-white transition-all duration-200 hover:bg-[#007D48] active:scale-[0.98]"
               >
                 <span>{t("shopNowBtn")}</span>
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-[#12402D] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 dark:text-emerald-950">
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-[#009B59] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
                   <ArrowUpRight className="h-4 w-4 stroke-[2.2]" />
                 </span>
               </button>

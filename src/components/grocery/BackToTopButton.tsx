@@ -45,11 +45,7 @@ export const BackToTopButton: React.FC = () => {
     <button
       type="button"
       onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-      className={`fixed z-30 flex h-10 w-10 items-center justify-center rounded-full border border-[#E5E9ED] bg-white text-[#172033] hover:border-[#009B59] hover:text-[#009B59] dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200 ${
-        totalItems > 0
-          ? "bottom-[calc(62px+env(safe-area-inset-bottom,0px)+110px)]"
-          : "bottom-[calc(3.75rem+env(safe-area-inset-bottom)+64px)]"
-      } end-3 sm:end-4 md:bottom-20 md:end-6`}
+      className="fixed bottom-20 end-5 z-30 hidden h-10 w-10 items-center justify-center rounded-full border border-[#E5E9ED] bg-white text-[#172033] hover:border-[#009B59] hover:text-[#009B59] md:flex dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200"
       aria-label="Volver arriba / Scroll back to top"
       title="Volver arriba"
     >

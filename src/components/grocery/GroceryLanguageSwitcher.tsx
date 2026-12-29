@@ -1,49 +1,22 @@
 "use client";
 
-import React, { useRef, useState, useTransition } from "react";
-import { useLocale } from "next-intl";
-import { useRouter, usePathname } from "@/i18n/navigation";
-import { languages, getLanguage } from "@/i18n/languages";
+import React, { useRef, useState } from "react";
+import { languages } from "@/i18n/languages";
 import type { Locale } from "@/i18n/routing";
 import { useClickOutside } from "@/hooks/useClickOutside";
+import { useLocaleSwitch } from "@/hooks/useLocaleSwitch";
 
 export const GroceryLanguageSwitcher: React.FC<{ minimal?: boolean }> = () => {
-  const locale = useLocale() as Locale;
-  const router = useRouter();
-  const pathname = usePathname();
+  const { locale, currentLang, switchLocale } = useLocaleSwitch();
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   useClickOutside(dropdownRef, () => setIsOpen(false));
 
-  const currentLang = getLanguage(locale);
   const CurrentFlag = currentLang.FlagIcon;
 
-  const [, startTransition] = useTransition();
-
   const handleSelect = (newLocale: Locale) => {
-    if (newLocale === locale) {
-      setIsOpen(false);
-      return;
-    }
-    const currentScrollY = typeof window !== "undefined" ? window.scrollY : 0;
-
-    document.cookie = `NEXT_LOCALE=${newLocale};path=/;max-age=31536000;SameSite=Lax`;
-    setIsOpen(false);
-
-    startTransition(() => {
-      router.replace(pathname, { locale: newLocale, scroll: false });
-      router.refresh();
-    });
-
-    if (currentScrollY > 0) {
-      requestAnimationFrame(() => {
-        window.scrollTo({ top: currentScrollY, behavior: "instant" });
-      });
-      setTimeout(() => {
-        window.scrollTo({ top: currentScrollY, behavior: "instant" });
-      }, 50);
-    }
+    switchLocale(newLocale, () => setIsOpen(false));
   };
 
   return (
@@ -51,7 +24,7 @@ export const GroceryLanguageSwitcher: React.FC<{ minimal?: boolean }> = () => {
       <button
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
-        className="inline-flex h-9 items-center gap-2 rounded-lg border border-[#E5E9ED] bg-white px-2.5 text-xs font-medium text-[#172033] hover:border-[#009B59] dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+        className="inline-flex h-8 sm:h-9 items-center gap-1 sm:gap-1.5 rounded-lg border border-[#E5E9ED] bg-white px-2 sm:px-2.5 text-xs font-medium text-[#172033] hover:border-[#009B59] dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
         title="Cambiar idioma / Change language"
         aria-label="Change language"
         aria-expanded={isOpen}
@@ -60,7 +33,7 @@ export const GroceryLanguageSwitcher: React.FC<{ minimal?: boolean }> = () => {
           <CurrentFlag className="h-full w-full object-cover" />
         </span>
         <span className="font-semibold uppercase">{currentLang.id}</span>
-        <span className="text-[10px] text-[#6B7280]">▾</span>
+        <span className="hidden sm:inline text-[10px] text-[#6B7280]">▾</span>
       </button>
 
       {isOpen && (

@@ -1,8 +1,10 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Link, usePathname } from "@/i18n/navigation";
 import { useLocale, useTranslations } from "next-intl";
+import { GROCERY_PRODUCTS, getAllProducts } from "@/data/groceryData";
+import { GroceryProduct } from "@/types/grocery";
 import {
   BoltIcon,
   LeafIcon,
@@ -32,6 +34,25 @@ export const GroceryFooter: React.FC = () => {
   const locale = useLocale();
   const isEs = locale === "es";
   const t = useTranslations("grocery");
+  const [products, setProducts] = useState<GroceryProduct[]>(() => GROCERY_PRODUCTS);
+
+  useEffect(() => {
+    const loaded = getAllProducts();
+    if (loaded !== GROCERY_PRODUCTS) {
+      setProducts(loaded);
+    }
+    const handleUpdate = () => {
+      setProducts(getAllProducts());
+    };
+    window.addEventListener("grocery-products-updated", handleUpdate);
+    return () =>
+      window.removeEventListener("grocery-products-updated", handleUpdate);
+  }, []);
+
+  const availableCategoryIds = useMemo(
+    () => new Set(products.map((p) => p.category)),
+    [products],
+  );
 
   // Compact trust footer for checkout and confirmation screens
   if (pathname.includes("/checkout") || pathname.includes("/order-success")) {
@@ -86,22 +107,21 @@ export const GroceryFooter: React.FC = () => {
   ];
 
   const categories = [
-    { name: isEs ? "Frutas y Verduras" : "Fruits & Vegetables", href: "/?category=fruits-vegetables" },
-    { name: isEs ? "Lácteos y Huevos" : "Dairy & Eggs", href: "/?category=dairy-eggs" },
-    { name: isEs ? "Panadería Artesana" : "Artisan Bakery", href: "/?category=bakery" },
-    { name: isEs ? "Carnes y Charcutería" : "Meat & Deli", href: "/?category=meat-poultry" },
-    { name: isEs ? "Despensa y Aceites" : "Pantry & Oils", href: "/?category=pantry-cooking" },
-    { name: isEs ? "Bebidas y Cafés" : "Beverages & Coffee", href: "/?category=beverages" },
-    { name: isEs ? "Ofertas Especiales" : "Special Deals", href: "/?category=all" },
-  ];
+    { id: "fruits-vegetables", name: isEs ? "Frutas y Verduras" : "Fruits & Vegetables", href: "/?category=fruits-vegetables" },
+    { id: "dairy-eggs", name: isEs ? "Lácteos y Huevos" : "Dairy & Eggs", href: "/?category=dairy-eggs" },
+    { id: "bakery", name: isEs ? "Panadería y Panes" : "Bakery & Breads", href: "/?category=bakery" },
+    { id: "meat-poultry", name: isEs ? "Carnes y Aves" : "Meat & Poultry", href: "/?category=meat-poultry" },
+    { id: "pantry-cooking", name: isEs ? "Despensa y Especias" : "Pantry & Spices", href: "/?category=pantry-cooking" },
+    { id: "beverages", name: isEs ? "Bebidas y Jugos" : "Drinks & Juices", href: "/?category=beverages" },
+    { id: "snacks", name: isEs ? "Aperitivos y Snacks" : "Snacks & Munchies", href: "/?category=snacks" },
+  ].filter((cat) => availableCategoryIds.has(cat.id));
 
   const supportLinks = [
-    { name: isEs ? "¿Cómo funciona el reparto?" : "How delivery works", href: "/" },
-    { name: isEs ? "Horarios y Zonas de Envío" : "Delivery times & zones", href: "/" },
-    { name: isEs ? "Preguntas Frecuentes (FAQ)" : "Frequently Asked Questions", href: "/" },
-    { name: isEs ? "Garantía de Devolución" : "Refund & Freshness Policy", href: "/" },
-    { name: isEs ? "Seguimiento de Pedido" : "Order Tracking", href: "/grocery/orders" },
-    { name: isEs ? "Contacto por WhatsApp" : "WhatsApp Support", href: "https://wa.me/34632250561" },
+    { name: isEs ? "¿Cómo funciona el reparto?" : "How delivery works", href: "/#grocery-catalog", external: false },
+    { name: isEs ? "Horarios y Zonas de Envío" : "Delivery times & zones", href: "/grocery/terminos", external: false },
+    { name: isEs ? "Garantía de Devolución" : "Refund & Freshness Policy", href: "/grocery/terminos", external: false },
+    { name: isEs ? "Seguimiento de Pedido" : "Order Tracking", href: "/grocery/orders", external: false },
+    { name: isEs ? "Contacto por WhatsApp" : "WhatsApp Support", href: "https://wa.me/34612345678", external: true },
   ];
 
   const legalLinks = [
@@ -109,27 +129,26 @@ export const GroceryFooter: React.FC = () => {
     { name: isEs ? "Política de Privacidad (RGPD)" : "Privacy Policy (GDPR)", href: "/grocery/privacidad" },
     { name: isEs ? "Política de Cookies" : "Cookie Policy", href: "/grocery/politica-cookies" },
     { name: isEs ? "Términos y Condiciones" : "Terms & Conditions", href: "/grocery/terminos" },
-    { name: isEs ? "Panel de Administración" : "Admin Dashboard", href: "/dashboard" },
   ];
 
   return (
-    <footer className="mt-12 border-t border-[#E5E9ED] bg-white pb-24 pt-2 dark:border-gray-800 dark:bg-gray-900 sm:pb-8 print:hidden">
+    <footer className="mt-12 border-t border-[#E5E9ED] bg-white pb-32 pt-2 dark:border-gray-800 dark:bg-gray-900 md:pb-10 print:hidden">
       {/* 1. Store Perks Strip */}
       <div className="mx-auto w-full max-w-[1920px] border-b border-[#E5E9ED] px-3 py-8 sm:px-6 lg:px-8 xl:px-10 dark:border-gray-800">
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 sm:gap-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 sm:gap-4">
           {perks.map((p, idx) => (
             <div
               key={idx}
-              className="flex flex-col sm:flex-row sm:items-start gap-3 rounded-xl border border-[#E5E9ED] bg-[#F8FAF9] p-4 dark:border-gray-800 dark:bg-gray-800/40"
+              className="flex flex-row items-start gap-3 rounded-xl border border-[#E5E9ED] bg-[#F8FAF9] p-4 dark:border-gray-800 dark:bg-gray-800/40"
             >
               <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#EAF8F1] dark:bg-emerald-950/60">
                 {p.icon}
               </div>
               <div className="min-w-0">
-                <h4 className="text-xs sm:text-sm font-semibold text-[#172033] dark:text-white truncate">
+                <h4 className="text-xs sm:text-sm font-semibold text-[#172033] dark:text-white leading-snug">
                   {p.title}
                 </h4>
-                <p className="mt-1 text-xs text-[#6B7280] dark:text-gray-400 leading-relaxed line-clamp-2">
+                <p className="mt-1 text-xs text-[#6B7280] dark:text-gray-400 leading-relaxed">
                   {p.desc}
                 </p>
               </div>
@@ -142,7 +161,7 @@ export const GroceryFooter: React.FC = () => {
       <div className="mx-auto w-full max-w-[1920px] border-b border-[#E5E9ED] px-3 py-10 sm:px-6 lg:px-8 xl:px-10 dark:border-gray-800">
         <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-12">
           {/* Brand Column */}
-          <div className="sm:col-span-2 lg:col-span-4 space-y-4">
+          <div className="sm:col-span-2 lg:col-span-3 space-y-4">
             <Link href="/" className="inline-flex items-center gap-2.5">
               <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#009B59] text-white">
                 <LeafIcon className="h-5 w-5" />
@@ -209,12 +228,23 @@ export const GroceryFooter: React.FC = () => {
             <ul className="space-y-2 text-xs">
               {supportLinks.map((s, i) => (
                 <li key={i}>
-                  <Link
-                    href={s.href}
-                    className="text-[#6B7280] hover:text-[#009B59] dark:text-gray-400 dark:hover:text-emerald-400"
-                  >
-                    {s.name}
-                  </Link>
+                  {s.external ? (
+                    <a
+                      href={s.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[#6B7280] hover:text-[#009B59] dark:text-gray-400 dark:hover:text-emerald-400"
+                    >
+                      {s.name}
+                    </a>
+                  ) : (
+                    <Link
+                      href={s.href}
+                      className="text-[#6B7280] hover:text-[#009B59] dark:text-gray-400 dark:hover:text-emerald-400"
+                    >
+                      {s.name}
+                    </Link>
+                  )}
                 </li>
               ))}
             </ul>
@@ -249,7 +279,7 @@ export const GroceryFooter: React.FC = () => {
           </div>
 
           {/* Quick Orders */}
-          <div className="sm:col-span-2 lg:col-span-2 space-y-3">
+          <div className="sm:col-span-2 lg:col-span-3 space-y-3">
             <h4 className="text-xs font-semibold uppercase tracking-wider text-[#172033] dark:text-white">
               {isEs ? "Pedidos Rápidos" : "Quick Orders"}
             </h4>
@@ -267,9 +297,9 @@ export const GroceryFooter: React.FC = () => {
                 href="https://wa.me/34612345678?text=Hola%20SuperBarrio,%20quiero%20hacer%20un%20pedido%20fresco."
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-3 inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-[#009B59] hover:bg-[#007D48] px-3 text-xs font-medium text-white"
+                className="mt-3 inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-[#009B59] hover:bg-[#007D48] px-3 text-xs font-medium text-white whitespace-nowrap"
               >
-                <WhatsAppIcon className="h-3.5 w-3.5 fill-current" />
+                <WhatsAppIcon className="h-3.5 w-3.5 shrink-0 fill-current" />
                 <span>{isEs ? "Pedir por WhatsApp" : "Order via WhatsApp"}</span>
               </a>
             </div>
@@ -278,7 +308,7 @@ export const GroceryFooter: React.FC = () => {
       </div>
 
       {/* 3. Copyright & Payment Methods */}
-      <div className="mx-auto flex w-full max-w-[1920px] flex-col items-center justify-between gap-4 px-3 pt-6 text-xs sm:flex-row sm:px-6 lg:px-8 xl:px-10 text-[#6B7280] dark:text-gray-400">
+      <div className="mx-auto flex w-full max-w-[1920px] flex-col items-center justify-between gap-4 px-3 pt-6 text-xs sm:flex-row sm:px-6 lg:px-8 xl:px-10 md:pe-20 xl:pe-20 text-[#6B7280] dark:text-gray-400">
         <div className="text-center sm:text-start">
           <p>
             © {new Date().getFullYear()} SuperBarrio España S.L. · {isEs ? "Todos los derechos reservados." : "All rights reserved."}

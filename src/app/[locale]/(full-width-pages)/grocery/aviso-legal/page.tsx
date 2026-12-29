@@ -10,27 +10,27 @@ export default function AvisoLegalPage() {
   const isEs = locale === "es";
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-4xl px-3 py-8 sm:px-6 lg:px-8">
       {/* Back button */}
       <Link
-        href="/grocery"
-        className="inline-flex items-center gap-2 text-xs font-bold text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 mb-6 transition-colors"
+        href="/"
+        className="mb-6 inline-flex items-center gap-2 text-xs font-semibold text-[#009B59] hover:text-[#007D48] dark:text-emerald-400"
       >
         <ArrowLeft className="h-4 w-4" />
         <span>{isEs ? "Volver a la tienda" : "Back to grocery store"}</span>
       </Link>
 
       {/* Header */}
-      <div className="rounded-3xl border border-emerald-500/20 bg-gradient-to-br from-emerald-50/60 to-white p-6 dark:border-emerald-950/80 dark:from-emerald-950/30 dark:to-[#071910] sm:p-8">
-        <div className="flex items-center gap-3 text-emerald-700 dark:text-emerald-400">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">
-            <Scale className="h-6 w-6" />
+      <div className="rounded-xl border border-[#E5E9ED] bg-white p-6 dark:border-gray-800 dark:bg-gray-900 sm:p-8">
+        <div className="flex items-center gap-3.5 text-[#009B59] dark:text-emerald-400">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EAF8F1] text-[#009B59] dark:bg-emerald-950/60 dark:text-emerald-300">
+            <Scale className="h-5 w-5" />
           </div>
           <div>
-            <h1 className="font-outfit text-2xl font-black text-gray-900 dark:text-white sm:text-3xl">
+            <h1 className="text-xl font-bold tracking-tight text-[#172033] dark:text-white sm:text-2xl">
               {isEs ? "Aviso Legal y Datos Identificativos" : "Legal Notice"}
             </h1>
-            <p className="text-xs text-gray-500 dark:text-gray-400">
+            <p className="mt-0.5 text-xs text-[#6B7280] dark:text-gray-400">
               {isEs
                 ? "Conforme al artículo 10 de la Ley 34/2002 de Servicios de la Sociedad de la Información (LSSI-CE)"
                 : "In compliance with Article 10 of Spanish Law 34/2002 (LSSI-CE)"}
@@ -40,31 +40,31 @@ export default function AvisoLegalPage() {
       </div>
 
       {/* Main Content */}
-      <div className="mt-10 space-y-8 text-xs leading-relaxed text-gray-700 dark:text-gray-300">
+      <div className="mt-6 space-y-5 text-xs leading-relaxed text-[#475569] dark:text-gray-300">
         {/* Section 1: Datos Identificativos */}
-        <section className="space-y-3 rounded-2xl border border-gray-100 bg-white p-6 shadow-xs dark:border-emerald-950/60 dark:bg-[#071910]">
-          <h2 className="font-outfit text-base font-bold text-gray-900 dark:text-white flex items-center gap-2">
-            <Building2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+        <section className="space-y-3 rounded-xl border border-[#E5E9ED] bg-white p-6 dark:border-gray-800 dark:bg-gray-900">
+          <h2 className="flex items-center gap-2 text-base font-bold text-[#172033] dark:text-white">
+            <Building2 className="h-4 w-4 text-[#009B59] dark:text-emerald-400" />
             <span>1. Datos del Titular de la Web</span>
           </h2>
           <p>
             En cumplimiento del deber de información contemplado en el artículo 10 de la Ley 34/2002, de 11 de julio, de Servicios de la Sociedad de la Información y de Comercio Electrónico (LSSI-CE), se facilitan a continuación los datos del titular:
           </p>
-          <div className="rounded-xl border border-gray-100 bg-gray-50/70 p-4 dark:border-emerald-950 dark:bg-[#05130b] space-y-1.5 text-[11px]">
+          <div className="space-y-1.5 rounded-lg border border-[#E5E9ED] bg-[#F8FAF9] p-4 text-[11px] dark:border-gray-800 dark:bg-gray-800/50">
             <p><strong>Titular:</strong> SuperBarrio España S.L.</p>
             <p><strong>Número de Identificación Fiscal (NIF / CIF):</strong> B-87654321</p>
             <p><strong>Domicilio Social:</strong> Calle Gran Vía, 28, 28013 Madrid, España</p>
             <p><strong>Datos Registrales:</strong> Registro Mercantil de Madrid, Tomo 34.567, Folio 89, Sección 8, Hoja M-621840</p>
             <p><strong>Actividad Mercantil:</strong> Comercio al por menor y distribución online de productos de alimentación, bebidas y droguería a domicilio (CNAE 4711 / 4791)</p>
-            <p><strong>Email de contacto:</strong> <a href="mailto:hola@superbarrio.es" className="text-emerald-600 underline">hola@superbarrio.es</a></p>
+            <p><strong>Email de contacto:</strong> <a href="mailto:hola@superbarrio.es" className="text-[#009B59] underline">hola@superbarrio.es</a></p>
             <p><strong>Teléfono / WhatsApp de atención:</strong> +34 612 345 678</p>
           </div>
         </section>
 
         {/* Section 2: Objeto y Ámbito */}
-        <section className="space-y-3 rounded-2xl border border-gray-100 bg-white p-6 shadow-xs dark:border-emerald-950/60 dark:bg-[#071910]">
-          <h2 className="font-outfit text-base font-bold text-gray-900 dark:text-white flex items-center gap-2">
-            <FileCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+        <section className="space-y-3 rounded-xl border border-[#E5E9ED] bg-white p-6 dark:border-gray-800 dark:bg-gray-900">
+          <h2 className="flex items-center gap-2 text-base font-bold text-[#172033] dark:text-white">
+            <FileCheck className="h-4 w-4 text-[#009B59] dark:text-emerald-400" />
             <span>2. Condiciones de Acceso y Uso del Servicio</span>
           </h2>
           <p>
@@ -76,9 +76,9 @@ export default function AvisoLegalPage() {
         </section>
 
         {/* Section 3: Propiedad Intelectual */}
-        <section className="space-y-3 rounded-2xl border border-gray-100 bg-white p-6 shadow-xs dark:border-emerald-950/60 dark:bg-[#071910]">
-          <h2 className="font-outfit text-base font-bold text-gray-900 dark:text-white flex items-center gap-2">
-            <Shield className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+        <section className="space-y-3 rounded-xl border border-[#E5E9ED] bg-white p-6 dark:border-gray-800 dark:bg-gray-900">
+          <h2 className="flex items-center gap-2 text-base font-bold text-[#172033] dark:text-white">
+            <Shield className="h-4 w-4 text-[#009B59] dark:text-emerald-400" />
             <span>3. Propiedad Intelectual e Industrial</span>
           </h2>
           <p>
@@ -87,19 +87,19 @@ export default function AvisoLegalPage() {
         </section>
 
         {/* Section 4: Precios e IVA */}
-        <section className="space-y-3 rounded-2xl border border-emerald-500/20 bg-emerald-50/30 p-5 dark:border-emerald-950 dark:bg-[#05130b]">
-          <h2 className="font-outfit text-base font-bold text-gray-900 dark:text-white flex items-center gap-2">
-            <CheckCircle className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+        <section className="space-y-3 rounded-xl border border-[#009B59]/25 bg-[#EAF8F1]/60 p-5 dark:border-emerald-900/60 dark:bg-emerald-950/30">
+          <h2 className="flex items-center gap-2 text-base font-bold text-[#172033] dark:text-white">
+            <CheckCircle className="h-4 w-4 text-[#009B59] dark:text-emerald-400" />
             <span>4. Precios, Impuestos (IVA) y Moneda</span>
           </h2>
-          <p className="text-[11px] text-gray-600 dark:text-gray-400">
+          <p className="text-[11px] text-[#475569] dark:text-gray-300">
             De conformidad con la normativa de consumo española y la Ley General Tributaria, todos los precios mostrados en el catálogo de SuperBarrio se expresan en <strong>Euros (€)</strong> e <strong>incluyen el Impuesto sobre el Valor Añadido (IVA)</strong> correspondiente según la naturaleza de cada alimento: 4% (superreducido: pan, huevos, leche, harina), 10% (reducido: alimentación general, aceites, carnes, frutas) y 21% (general: refrescos, bebidas alcohólicas y droguería).
           </p>
         </section>
 
         {/* Section 5: Legislación y Jurisdicción */}
-        <section className="space-y-3 rounded-2xl border border-gray-100 bg-white p-6 shadow-xs dark:border-emerald-950/60 dark:bg-[#071910]">
-          <h2 className="font-outfit text-base font-bold text-gray-900 dark:text-white">
+        <section className="space-y-3 rounded-xl border border-[#E5E9ED] bg-white p-6 dark:border-gray-800 dark:bg-gray-900">
+          <h2 className="text-base font-bold text-[#172033] dark:text-white">
             5. Legislación Aplicable y Fuero Judicial
           </h2>
           <p>

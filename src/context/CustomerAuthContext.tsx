@@ -116,21 +116,7 @@ export const CustomerAuthProvider: React.FC<{ children: React.ReactNode }> = ({ 
       }
     }
 
-    // 3. Auto-open modal on first arrival if user is not logged in
-    const checkFirstVisit = setTimeout(() => {
-      try {
-        const storedUser = localStorage.getItem(CUSTOMER_STORAGE_KEY);
-        const dismissed = sessionStorage.getItem(MODAL_DISMISSED_KEY);
-        if (!storedUser && !dismissed) {
-          setIsAuthModalOpen(true);
-        }
-      } catch (e) {
-        console.warn("Check first visit error:", e);
-      }
-    }, 700);
-
     return () => {
-      clearTimeout(checkFirstVisit);
       unsubscribe();
     };
   }, []);
@@ -161,7 +147,15 @@ export const CustomerAuthProvider: React.FC<{ children: React.ReactNode }> = ({ 
       localStorage.setItem(CUSTOMER_STORAGE_KEY, JSON.stringify(customer));
       syncCustomerToAdmin(customer);
       setIsAuthModalOpen(false);
-      toast.success(`Welcome, ${customer.displayName}! Logged in with Google.`);
+      const isEs =
+        typeof window === "undefined" ||
+        (!window.location.pathname.startsWith("/en") &&
+          !document.documentElement.lang?.startsWith("en"));
+      toast.success(
+        isEs
+          ? `¡Bienvenido/a, ${customer.displayName}! Has iniciado sesión con Google.`
+          : `Welcome, ${customer.displayName}! Signed in with Google.`,
+      );
     } catch (error: any) {
       console.warn("Firebase Google login error:", error);
       const rawErr = String(error?.message || error?.code || "").toLowerCase();
@@ -172,12 +166,25 @@ export const CustomerAuthProvider: React.FC<{ children: React.ReactNode }> = ({ 
         return;
       }
 
+      const isEs =
+        typeof window === "undefined" ||
+        (!window.location.pathname.startsWith("/en") &&
+          !document.documentElement.lang?.startsWith("en"));
+
       if (rawErr.includes("operation-not-allowed")) {
-        toast.error("Firebase Console mein Google provider ko Enable karein!");
+        toast.error(
+          isEs
+            ? "El inicio de sesión con Google no está habilitado en este momento."
+            : "Google Sign-In is not enabled at this time.",
+        );
         return;
       }
 
-      toast.error(error?.message || "Google sign-in could not be completed.");
+      toast.error(
+        isEs
+          ? "No se pudo completar el inicio de sesión con Google."
+          : error?.message || "Google sign-in could not be completed.",
+      );
     } finally {
       setIsLoading(false);
     }
@@ -189,9 +196,14 @@ export const CustomerAuthProvider: React.FC<{ children: React.ReactNode }> = ({ 
       name || email
     )}&background=10b981&color=fff&bold=true&size=128`;
 
+    const isEs =
+      typeof window === "undefined" ||
+      (!window.location.pathname.startsWith("/en") &&
+        !document.documentElement.lang?.startsWith("en"));
+
     const customer: CustomerUser = {
       uid: `customer-${Date.now()}`,
-      displayName: name.trim() || email.split("@")[0] || "Customer",
+      displayName: name.trim() || email.split("@")[0] || (isEs ? "Cliente" : "Customer"),
       email: email.trim(),
       photoURL: photo,
       provider: "email",
@@ -202,7 +214,11 @@ export const CustomerAuthProvider: React.FC<{ children: React.ReactNode }> = ({ 
     localStorage.setItem(CUSTOMER_STORAGE_KEY, JSON.stringify(customer));
     syncCustomerToAdmin(customer);
     setIsAuthModalOpen(false);
-    toast.success(`Welcome, ${customer.displayName}!`);
+    toast.success(
+      isEs
+        ? `¡Bienvenido/a, ${customer.displayName}!`
+        : `Welcome, ${customer.displayName}!`,
+    );
   }, []);
 
   // Dismiss modal for session
@@ -231,7 +247,11 @@ export const CustomerAuthProvider: React.FC<{ children: React.ReactNode }> = ({ 
     } catch {
       // ignore
     }
-    toast.info("Signed out successfully.");
+    const isEs =
+      typeof window === "undefined" ||
+      (!window.location.pathname.startsWith("/en") &&
+        !document.documentElement.lang?.startsWith("en"));
+    toast.info(isEs ? "Has cerrado sesión correctamente." : "Signed out successfully.");
   }, []);
 
   return (

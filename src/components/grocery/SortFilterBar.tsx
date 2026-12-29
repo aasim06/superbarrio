@@ -24,13 +24,13 @@ export const SortFilterBar: React.FC<SortFilterBarProps> = ({ totalCount }) => {
   } = useGroceryCart();
 
   return (
-    <div className="relative z-20 mb-5 flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-[#E5E9ED] bg-white px-4 py-2.5 dark:border-gray-800 dark:bg-gray-900">
+    <div className="relative z-20 mb-4 sm:mb-5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E5E9ED] bg-white px-3 py-2 sm:px-4 sm:py-2.5 dark:border-gray-800 dark:bg-gray-900">
       {/* Left: Quick Filters */}
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex items-center gap-1.5 sm:gap-2">
         <button
           type="button"
           onClick={() => setFilterInStockOnly(!filterInStockOnly)}
-          className={`inline-flex h-8 items-center gap-1.5 rounded-lg border px-3 text-xs font-medium ${
+          className={`inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 sm:px-3 text-xs font-medium ${
             filterInStockOnly
               ? "border-[#009B59] bg-[#009B59] text-white"
               : "border-[#E5E9ED] bg-white text-[#172033] hover:border-[#009B59] dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200"
@@ -47,14 +47,14 @@ export const SortFilterBar: React.FC<SortFilterBarProps> = ({ totalCount }) => {
         <button
           type="button"
           onClick={() => setFilterOnSaleOnly(!filterOnSaleOnly)}
-          className={`inline-flex h-8 items-center gap-1.5 rounded-lg border px-3 text-xs font-medium ${
+          className={`inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 sm:px-3 text-xs font-medium ${
             filterOnSaleOnly
               ? "border-[#009B59] bg-[#009B59] text-white"
               : "border-[#E5E9ED] bg-white text-[#172033] hover:border-[#009B59] dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200"
           }`}
         >
           <TagIcon className="h-3.5 w-3.5" />
-          <span>{isEs ? "En Oferta" : "On Sale"}</span>
+          <span>{isEs ? "Ofertas" : "On Sale"}</span>
         </button>
 
         <span className="hidden sm:inline text-xs text-[#6B7280] dark:text-gray-400">
@@ -66,11 +66,11 @@ export const SortFilterBar: React.FC<SortFilterBarProps> = ({ totalCount }) => {
       <div className="relative flex items-center gap-2">
         <label
           htmlFor="sort-select"
-          className="hidden xsm:inline text-xs font-medium text-[#6B7280] dark:text-gray-400"
+          className="hidden sm:inline text-xs font-medium text-[#6B7280] dark:text-gray-400"
         >
           {isEs ? "Ordenar:" : "Sort:"}
         </label>
-        <div className="w-44 sm:w-48">
+        <div className="w-36 sm:w-48">
           <CustomSelect
             minimal
             size="sm"
