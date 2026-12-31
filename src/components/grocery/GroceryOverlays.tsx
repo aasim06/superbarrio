@@ -4,8 +4,7 @@ import React, { useState, useEffect } from "react";
 import dynamic from "next/dynamic";
 import BackToTopButton from "@/components/grocery/BackToTopButton";
 import MobileBottomNav from "@/components/grocery/MobileBottomNav";
-import MobileCategoryDrawer from "@/components/grocery/MobileCategoryDrawer";
-import MobileSideNotch from "@/components/grocery/MobileSideNotch";
+import MobileMenuDrawer from "@/components/grocery/MobileMenuDrawer";
 import FlyingCartOverlay from "@/components/grocery/FlyingCartOverlay";
 
 // Code-split heavy modals & overlays to keep initial bundle size tiny and fast
@@ -51,8 +50,7 @@ export default function GroceryOverlays() {
       <GroceryAIVoiceBot />
       <BackToTopButton />
       <MobileBottomNav />
-      <MobileCategoryDrawer />
-      <MobileSideNotch />
+      <MobileMenuDrawer />
       <FlyingCartOverlay />
       <CustomerAuthModal />
       <CookieConsentBanner />

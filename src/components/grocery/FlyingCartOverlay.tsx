@@ -39,7 +39,7 @@ export const FlyingCartOverlay: React.FC = () => {
                 times: [0, 0.5, 1],
               }}
               onAnimationComplete={() => onFlyingItemComplete(item.id)}
-              className="absolute left-0 top-0 flex h-12 w-12 items-center justify-center overflow-hidden rounded-lg border border-[#009B59] bg-white dark:bg-gray-800"
+              className="absolute left-0 top-0 flex h-12 w-12 items-center justify-center overflow-hidden rounded-lg border border-[#2C6E40] bg-white dark:bg-gray-800"
             >
               {item.imageUrl ? (
                 <img
@@ -48,7 +48,7 @@ export const FlyingCartOverlay: React.FC = () => {
                   className="h-full w-full object-cover"
                 />
               ) : (
-                <LeafIcon className="h-6 w-6 text-[#009B59]" />
+                <LeafIcon className="h-6 w-6 text-[#2C6E40]" />
               )}
             </motion.div>
           );

@@ -27,21 +27,21 @@ export const CustomerAuthModal: React.FC = () => {
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
       <div
         onClick={dismissModal}
-        className="fixed inset-0 bg-[#172033]/50"
+        className="fixed inset-0 bg-[#1B281E]/50"
       />
 
-      <div className="relative z-10 w-full max-w-md overflow-hidden rounded-t-xl sm:rounded-xl border border-[#E5E9ED] bg-white text-[#172033] dark:border-gray-800 dark:bg-gray-900 dark:text-white max-h-[92vh] overflow-y-auto">
+      <div className="relative z-10 w-full max-w-md overflow-hidden rounded-t-xl sm:rounded-xl border border-[#E5E9ED] bg-white text-[#1B281E] dark:border-gray-800 dark:bg-gray-900 dark:text-white max-h-[92vh] overflow-y-auto">
         <div className="relative border-b border-[#E5E9ED] px-6 py-6 text-center dark:border-gray-800">
           <button
             type="button"
             onClick={dismissModal}
             aria-label={isEs ? "Cerrar" : "Close"}
-            className="absolute top-4 end-4 flex h-8 w-8 items-center justify-center rounded-lg border border-[#E5E9ED] bg-white text-[#6B7280] hover:text-[#172033] dark:border-gray-700 dark:bg-gray-800 cursor-pointer"
+            className="absolute top-4 end-4 flex h-8 w-8 items-center justify-center rounded-lg border border-[#E5E9ED] bg-white text-[#6B7280] hover:text-[#1B281E] dark:border-gray-700 dark:bg-gray-800 cursor-pointer"
           >
             <X className="h-4 w-4" />
           </button>
 
-          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-[#EAF8F1] text-[#009B59] dark:bg-emerald-950/60">
+          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-[#DCE6DC] text-[#2C6E40] dark:bg-emerald-950/60">
             <ShoppingBag className="h-6 w-6" />
           </div>
 
@@ -54,7 +54,7 @@ export const CustomerAuthModal: React.FC = () => {
               : "Fresh neighborhood groceries delivered to your door in 25 minutes"}
           </p>
 
-          <div className="mt-3 inline-flex items-center rounded-md border border-[#009B59]/20 bg-[#EAF8F1] px-3 py-1 text-xs font-medium text-[#007D48] dark:border-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-300">
+          <div className="mt-3 inline-flex items-center rounded-md border border-[#2C6E40]/20 bg-[#DCE6DC] px-3 py-1 text-xs font-medium text-[#215431] dark:border-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-300">
             <span>
               {isEs
                 ? "Usa FRESH20 y obtén 20% DTO en tu primer pedido"
@@ -70,7 +70,7 @@ export const CustomerAuthModal: React.FC = () => {
                 type="button"
                 onClick={() => loginWithGoogle()}
                 disabled={isLoading}
-                className="flex h-11 w-full items-center justify-center gap-3 rounded-lg border border-[#E5E9ED] bg-white px-4 text-sm font-medium text-[#172033] hover:border-[#009B59] dark:border-gray-700 dark:bg-gray-800 dark:text-white cursor-pointer"
+                className="flex h-11 w-full items-center justify-center gap-3 rounded-lg border border-[#E5E9ED] bg-white px-4 text-sm font-medium text-[#1B281E] hover:border-[#2C6E40] dark:border-gray-700 dark:bg-gray-800 dark:text-white cursor-pointer"
               >
                 <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24">
                   <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.8-2.4 3.65v3.03h3.88c2.27-2.09 3.66-5.17 3.66-9.12z" />
@@ -91,9 +91,9 @@ export const CustomerAuthModal: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setMode("manual")}
-                className="flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-[#E5E9ED] bg-[#F8FAF9] text-xs font-medium text-[#172033] hover:border-[#009B59] dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 cursor-pointer"
+                className="flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-[#E5E9ED] bg-[#F8FAF9] text-xs font-medium text-[#1B281E] hover:border-[#2C6E40] dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 cursor-pointer"
               >
-                <Mail className="h-4 w-4 text-[#009B59]" />
+                <Mail className="h-4 w-4 text-[#2C6E40]" />
                 <span>{isEs ? "Acceder con tu correo electrónico" : "Enter email address manually"}</span>
               </button>
             </div>
@@ -102,7 +102,7 @@ export const CustomerAuthModal: React.FC = () => {
           {mode === "manual" && (
             <form onSubmit={handleManualSubmit} className="space-y-3.5">
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-[#172033] dark:text-gray-300">
+                <label className="mb-1.5 block text-xs font-medium text-[#1B281E] dark:text-gray-300">
                   {isEs ? "Tu Nombre" : "Your Name"}
                 </label>
                 <div className="relative">
@@ -112,13 +112,13 @@ export const CustomerAuthModal: React.FC = () => {
                     placeholder={isEs ? "Ej. María García" : "e.g. Maria Garcia"}
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    className="h-11 w-full rounded-lg border border-[#E5E9ED] bg-white ps-10 pe-3.5 text-sm text-[#172033] placeholder-[#94A3B8] focus:border-[#009B59] focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                    className="h-11 w-full rounded-lg border border-[#E5E9ED] bg-white ps-10 pe-3.5 text-sm text-[#1B281E] placeholder-[#94A3B8] focus:border-[#2C6E40] focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-[#172033] dark:text-gray-300">
+                <label className="mb-1.5 block text-xs font-medium text-[#1B281E] dark:text-gray-300">
                   {isEs ? "Correo Electrónico" : "Email Address"} <span className="text-[#DC2626]">*</span>
                 </label>
                 <div className="relative">
@@ -129,7 +129,7 @@ export const CustomerAuthModal: React.FC = () => {
                     placeholder="maria.garcia@email.es"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="h-11 w-full rounded-lg border border-[#E5E9ED] bg-white ps-10 pe-3.5 text-sm text-[#172033] placeholder-[#94A3B8] focus:border-[#009B59] focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                    className="h-11 w-full rounded-lg border border-[#E5E9ED] bg-white ps-10 pe-3.5 text-sm text-[#1B281E] placeholder-[#94A3B8] focus:border-[#2C6E40] focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
                   />
                 </div>
               </div>
@@ -138,13 +138,13 @@ export const CustomerAuthModal: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setMode("main")}
-                  className="h-11 w-1/3 rounded-lg border border-[#E5E9ED] bg-white text-xs font-medium text-[#172033] hover:border-[#009B59] dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 cursor-pointer"
+                  className="h-11 w-1/3 rounded-lg border border-[#E5E9ED] bg-white text-xs font-medium text-[#1B281E] hover:border-[#2C6E40] dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 cursor-pointer"
                 >
                   {isEs ? "Atrás" : "Back"}
                 </button>
                 <button
                   type="submit"
-                  className="h-11 w-2/3 rounded-lg bg-[#009B59] hover:bg-[#007D48] text-sm font-medium text-white flex items-center justify-center gap-1.5 cursor-pointer"
+                  className="h-11 w-2/3 rounded-lg bg-[#2C6E40] hover:bg-[#215431] text-sm font-medium text-white flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <span>{isEs ? "Iniciar Sesión" : "Sign In"}</span>
                   <ArrowRight className="h-4 w-4" />
@@ -155,7 +155,7 @@ export const CustomerAuthModal: React.FC = () => {
 
           <div className="mt-5 border-t border-[#E5E9ED] pt-3.5 text-center dark:border-gray-800">
             <div className="flex items-center justify-center gap-1.5 text-xs text-[#6B7280] dark:text-gray-400">
-              <ShieldCheck className="h-3.5 w-3.5 text-[#009B59]" />
+              <ShieldCheck className="h-3.5 w-3.5 text-[#2C6E40]" />
               <span>
                 {isEs
                   ? "Tus datos están 100% protegidos en SuperBarrio"
@@ -165,7 +165,7 @@ export const CustomerAuthModal: React.FC = () => {
             <button
               type="button"
               onClick={dismissModal}
-              className="mt-2.5 text-xs font-medium text-[#6B7280] underline underline-offset-4 hover:text-[#172033] dark:text-gray-400 dark:hover:text-white cursor-pointer"
+              className="mt-2.5 text-xs font-medium text-[#6B7280] underline underline-offset-4 hover:text-[#1B281E] dark:text-gray-400 dark:hover:text-white cursor-pointer"
             >
               {isEs ? "Continuar sin cuenta" : "Skip for now & browse groceries"}
             </button>

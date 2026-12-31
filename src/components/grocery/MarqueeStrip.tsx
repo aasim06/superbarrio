@@ -38,10 +38,10 @@ export const MarqueeStrip: React.FC = () => {
         const Icon = item.icon;
         return (
           <div key={idx} className="flex items-center gap-2.5 min-w-0">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EAF8F1] text-[#009B59] dark:bg-emerald-950/60 dark:text-emerald-400">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#DCE6DC] text-[#2C6E40] dark:bg-emerald-950/60 dark:text-emerald-400">
               <Icon className="h-4 w-4" />
             </div>
-            <span className="truncate text-xs font-medium text-[#172033] dark:text-gray-200">
+            <span className="truncate text-xs font-medium text-[#1B281E] dark:text-gray-200">
               {item.title}
             </span>
           </div>

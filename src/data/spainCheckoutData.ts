@@ -7,6 +7,14 @@ export interface SpainDeliverySlot {
   disabled: boolean;
 }
 
+export const VALENCIA_DELIVERY_ZONES = [
+  "Valencia · Centro (46001)",
+  "Eixample · Ruzafa (46004)",
+  "Campanar · Benimaclet (46009)",
+  "Camins al Grau (46022)",
+  "Patraix · Jesús (46017)",
+];
+
 export const SPAIN_PROVINCES = [
   "Valencia",
   "Madrid",
@@ -161,6 +169,32 @@ export function getSpainDeliverySlots(locale: string = "es"): SpainDeliverySlot[
       timeRange: "20:00 - 22:00",
       periodLabel: isEs ? "Noche" : "Evening",
       disabled: false,
+    },
+  ];
+}
+
+export interface SpainLegalLink {
+  name: string;
+  href: string;
+}
+
+/**
+ * Mandatory Spain LSSI-CE / GDPR legal links shared between desktop footer and mobile drawer.
+ */
+export function getSpainLegalLinks(isEs: boolean): SpainLegalLink[] {
+  return [
+    { name: isEs ? "Aviso Legal" : "Legal Notice", href: "/grocery/aviso-legal" },
+    {
+      name: isEs ? "Política de Privacidad (RGPD)" : "Privacy Policy (GDPR)",
+      href: "/grocery/privacidad",
+    },
+    {
+      name: isEs ? "Política de Cookies" : "Cookie Policy",
+      href: "/grocery/politica-cookies",
+    },
+    {
+      name: isEs ? "Términos y Condiciones" : "Terms & Conditions",
+      href: "/grocery/terminos",
     },
   ];
 }

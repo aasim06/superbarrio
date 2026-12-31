@@ -496,7 +496,7 @@ export default function GroceryAIVoiceBot() {
                 playWelcomeSpeech();
               }
             }}
-            className="flex h-11 w-11 items-center justify-center rounded-full border border-[#E5E9ED] bg-white text-[#009B59] hover:border-[#009B59] dark:border-gray-700 dark:bg-gray-900 dark:text-emerald-400 select-none"
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-[#E5E9ED] bg-white text-[#2C6E40] hover:border-[#2C6E40] dark:border-gray-700 dark:bg-gray-900 dark:text-emerald-400 select-none"
             aria-label="Abrir Asistente por Voz de SuperBarrio"
             title="SuperBarrio AI"
           >
@@ -506,19 +506,19 @@ export default function GroceryAIVoiceBot() {
       )}
 
       {isOpen && (
-        <div className="fixed inset-x-0 bottom-0 sm:inset-x-auto sm:bottom-6 sm:end-6 z-50 flex w-full sm:w-[400px] max-h-[90vh] h-[560px] flex-col rounded-t-xl sm:rounded-xl border border-[#E5E9ED] bg-white text-[#172033] dark:border-gray-800 dark:bg-gray-900 dark:text-white overflow-hidden">
+        <div className="fixed inset-x-0 bottom-0 sm:inset-x-auto sm:bottom-6 sm:end-6 z-50 flex w-full sm:w-[400px] max-h-[90vh] h-[560px] flex-col rounded-t-xl sm:rounded-xl border border-[#E5E9ED] bg-white text-[#1B281E] dark:border-gray-800 dark:bg-gray-900 dark:text-white overflow-hidden">
           {/* Header */}
           <div className="flex items-center justify-between border-b border-[#E5E9ED] bg-[#F8FAF9] px-4 py-3 dark:border-gray-800 dark:bg-gray-800/60">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#009B59] text-white">
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#2C6E40] text-white">
                 <LeafIcon className="h-4.5 w-4.5" />
               </div>
               <div>
                 <div className="flex items-center gap-2">
-                  <h3 className="text-xs font-bold text-[#172033] dark:text-white uppercase">
+                  <h3 className="text-xs font-bold text-[#1B281E] dark:text-white uppercase">
                     SuperBarrio AI
                   </h3>
-                  <span className="rounded bg-[#EAF8F1] px-1.5 py-0.5 text-[10px] font-medium text-[#007D48] dark:bg-emerald-950 dark:text-emerald-300">
+                  <span className="rounded bg-[#DCE6DC] px-1.5 py-0.5 text-[10px] font-medium text-[#215431] dark:bg-emerald-950 dark:text-emerald-300">
                     {isSpeaking
                       ? "Hablando"
                       : isListening
@@ -539,7 +539,7 @@ export default function GroceryAIVoiceBot() {
                 title={voiceEnabled ? "Silenciar voz" : "Activar voz"}
                 className={`flex h-8 w-8 items-center justify-center rounded-lg border ${
                   voiceEnabled
-                    ? "border-[#009B59] bg-[#EAF8F1] text-[#009B59]"
+                    ? "border-[#2C6E40] bg-[#DCE6DC] text-[#2C6E40]"
                     : "border-[#E5E9ED] bg-white text-[#6B7280] dark:border-gray-700 dark:bg-gray-800"
                 }`}
               >
@@ -563,7 +563,7 @@ export default function GroceryAIVoiceBot() {
                   }
                   setIsOpen(false);
                 }}
-                className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#E5E9ED] bg-white text-xs text-[#6B7280] hover:text-[#172033] dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300"
+                className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#E5E9ED] bg-white text-xs text-[#6B7280] hover:text-[#1B281E] dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300"
                 title="Cerrar asistente"
               >
                 ✕
@@ -581,7 +581,7 @@ export default function GroceryAIVoiceBot() {
                 }`}
               >
                 {msg.sender === "bot" && (
-                  <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#EAF8F1] text-[#009B59]">
+                  <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#DCE6DC] text-[#2C6E40]">
                     <LeafIcon className="h-3.5 w-3.5" />
                   </div>
                 )}
@@ -589,8 +589,8 @@ export default function GroceryAIVoiceBot() {
                 <div
                   className={`max-w-[85%] rounded-lg px-3.5 py-2.5 text-start ${
                     msg.sender === "user"
-                      ? "bg-[#009B59] text-white"
-                      : "border border-[#E5E9ED] bg-[#F8FAF9] text-[#172033] dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
+                      ? "bg-[#2C6E40] text-white"
+                      : "border border-[#E5E9ED] bg-[#F8FAF9] text-[#1B281E] dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
                   }`}
                 >
                   <p className="whitespace-pre-wrap text-xs sm:text-[13px] leading-relaxed">
@@ -614,7 +614,7 @@ export default function GroceryAIVoiceBot() {
                       key={idx}
                       type="button"
                       onClick={() => handleSendMessage(suggestion)}
-                      className="rounded-lg border border-[#E5E9ED] bg-white px-2.5 py-1.5 text-[11px] text-[#172033] hover:border-[#009B59] hover:text-[#009B59] dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 text-start"
+                      className="rounded-lg border border-[#E5E9ED] bg-white px-2.5 py-1.5 text-[11px] text-[#1B281E] hover:border-[#2C6E40] hover:text-[#2C6E40] dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 text-start"
                     >
                       {suggestion}
                     </button>
@@ -648,7 +648,7 @@ export default function GroceryAIVoiceBot() {
                 className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border ${
                   isListening
                     ? "border-[#DC2626] bg-[#DC2626] text-white"
-                    : "border-[#E5E9ED] bg-white text-[#6B7280] hover:border-[#009B59] hover:text-[#009B59] dark:border-gray-700 dark:bg-gray-800"
+                    : "border-[#E5E9ED] bg-white text-[#6B7280] hover:border-[#2C6E40] hover:text-[#2C6E40] dark:border-gray-700 dark:bg-gray-800"
                 }`}
               >
                 <svg className="h-4 w-4" fill="currentColor" viewBox="0 0 24 24">
@@ -672,13 +672,13 @@ export default function GroceryAIVoiceBot() {
                     ? "Escuchando..."
                     : "Pregunta por frutas, verduras, ofertas..."
                 }
-                className="h-9 flex-1 rounded-lg border border-[#E5E9ED] bg-[#F8FAF9] px-3 text-xs text-[#172033] placeholder-[#94A3B8] focus:border-[#009B59] focus:bg-white focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                className="h-9 flex-1 rounded-lg border border-[#E5E9ED] bg-[#F8FAF9] px-3 text-xs text-[#1B281E] placeholder-[#94A3B8] focus:border-[#2C6E40] focus:bg-white focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
               />
 
               <button
                 type="submit"
                 disabled={!inputValue.trim() || isLoading}
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#009B59] hover:bg-[#007D48] text-white disabled:opacity-40"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#2C6E40] hover:bg-[#215431] text-white disabled:opacity-40"
                 title="Enviar"
               >
                 <svg className="h-4 w-4 rotate-45 -mt-0.5 -ms-0.5" fill="currentColor" viewBox="0 0 24 24">

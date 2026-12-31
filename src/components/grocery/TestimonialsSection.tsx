@@ -94,10 +94,10 @@ export const TestimonialsSection: React.FC = () => {
   return (
     <section className="mt-12 w-full">
       <div className="mx-auto max-w-xl pb-6 text-center">
-        <span className="inline-block rounded-md border border-[#009B59]/20 bg-[#EAF8F1] px-3 py-1 text-xs font-medium text-[#007D48] dark:border-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-300">
+        <span className="inline-block rounded-md border border-[#2C6E40]/20 bg-[#DCE6DC] px-3 py-1 text-xs font-medium text-[#215431] dark:border-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-300">
           {isEs ? "Opiniones de Clientes" : "Customer Reviews"}
         </span>
-        <h3 className="mt-3 text-xl sm:text-2xl font-bold tracking-tight text-[#172033] dark:text-white">
+        <h3 className="mt-3 text-xl sm:text-2xl font-bold tracking-tight text-[#1B281E] dark:text-white">
           {isEs ? "Más de 12.000 hogares felices en España" : "Loved by 12,000+ Happy Kitchens"}
         </h3>
         <p className="mt-1 text-xs sm:text-sm text-[#6B7280] dark:text-gray-400">
@@ -120,13 +120,13 @@ export const TestimonialsSection: React.FC = () => {
                     <StarIcon key={i} className="h-3.5 w-3.5 fill-amber-500 text-amber-500" />
                   ))}
                 </div>
-                <span className="inline-flex items-center gap-1 text-xs font-medium text-[#009B59]">
+                <span className="inline-flex items-center gap-1 text-xs font-medium text-[#2C6E40]">
                   <ShieldCheckIcon className="h-3.5 w-3.5" />
                   <span>{isEs ? "Verificado" : "Verified"}</span>
                 </span>
               </div>
 
-              <p className="text-xs sm:text-sm text-[#172033] dark:text-gray-300 leading-relaxed">
+              <p className="text-xs sm:text-sm text-[#1B281E] dark:text-gray-300 leading-relaxed">
                 &ldquo;{item.quote}&rdquo;
               </p>
             </div>
@@ -147,13 +147,13 @@ export const TestimonialsSection: React.FC = () => {
                   />
                 </div>
                 <div className="min-w-0">
-                  <h4 className="truncate text-sm font-semibold text-[#172033] dark:text-white">
+                  <h4 className="truncate text-sm font-semibold text-[#1B281E] dark:text-white">
                     {item.name}
                   </h4>
                   <p className="truncate text-xs text-[#6B7280] dark:text-gray-400">
                     {item.role}
                   </p>
-                  <p className="mt-0.5 text-[11px] font-medium text-[#009B59] leading-snug">
+                  <p className="mt-0.5 text-[11px] font-medium text-[#2C6E40] leading-snug">
                     {isEs ? "Favorito:" : "Favorite:"} {item.favoriteItem}
                   </p>
                 </div>

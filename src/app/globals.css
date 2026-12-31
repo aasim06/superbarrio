@@ -1373,10 +1373,47 @@ header {
 }
 
 .sb-flat,
-.sb-flat *,
-.sb-flat *::before,
-.sb-flat *::after {
-  box-shadow: none !important;
+.sb-botanical {
+  --sb-primary: #2C6E40;
+  --sb-primary-hover: #215431;
+  --sb-secondary: #B47A1C;
+  --sb-tint: #7E9A80;
+}
+
+.sb-flat h1,
+.sb-flat h2,
+.sb-flat h3,
+.sb-flat h4,
+.sb-botanical h1,
+.sb-botanical h2,
+.sb-botanical h3,
+.sb-botanical h4 {
+  font-family: var(--font-onest), var(--font-hanken-grotesk), system-ui, sans-serif;
+}
+
+.sb-flat .sb-surface,
+.sb-botanical .sb-surface {
+  background-color: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.84);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 6px 24px -6px rgba(44, 110, 64, 0.08);
+}
+
+.dark .sb-flat .sb-surface,
+.dark .sb-botanical .sb-surface {
+  background-color: rgba(17, 24, 39, 0.88);
+  border: 1px solid rgba(55, 65, 81, 0.7);
+  box-shadow: 0 8px 24px -6px rgba(0, 0, 0, 0.35);
+}
+
+.sb-flat .sb-glow-dock,
+.sb-botanical .sb-glow-dock {
+  box-shadow: 0 10px 30px -4px rgba(27, 40, 30, 0.12), 0 0 0 1px rgba(255, 255, 255, 0.85);
+}
+
+.dark .sb-flat .sb-glow-dock,
+.dark .sb-botanical .sb-glow-dock {
+  box-shadow: 0 10px 30px -4px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(55, 65, 81, 0.75);
 }
 
 @media print {

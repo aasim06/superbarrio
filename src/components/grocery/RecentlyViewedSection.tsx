@@ -26,8 +26,8 @@ export const RecentlyViewedSection: React.FC = () => {
           <div className="flex items-center justify-between pb-4">
             <div>
               <div className="flex items-center gap-2">
-                <TimeIcon className="h-4 w-4 text-[#009B59]" />
-                <h3 className="text-lg sm:text-xl font-bold text-[#172033] dark:text-white">
+                <TimeIcon className="h-4 w-4 text-[#2C6E40]" />
+                <h3 className="text-lg sm:text-xl font-bold text-[#1B281E] dark:text-white">
                   {isEs ? "Vistos Recientemente" : "Recently Viewed"}
                 </h3>
               </div>
@@ -55,8 +55,8 @@ export const RecentlyViewedSection: React.FC = () => {
         <div className="flex items-center justify-between pb-4">
           <div>
             <div className="flex items-center gap-2">
-              <ShootingStarIcon className="h-4 w-4 text-[#009B59]" />
-              <h3 className="text-lg sm:text-xl font-bold text-[#172033] dark:text-white">
+              <ShootingStarIcon className="h-4 w-4 text-[#2C6E40]" />
+              <h3 className="text-lg sm:text-xl font-bold text-[#1B281E] dark:text-white">
                 {isEs ? "También te puede interesar" : "You May Also Like"}
               </h3>
             </div>

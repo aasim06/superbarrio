@@ -22,7 +22,7 @@ export default function PrivacidadPage() {
       {/* Back button */}
       <Link
         href="/"
-        className="mb-6 inline-flex items-center gap-2 text-xs font-semibold text-[#009B59] hover:text-[#007D48] dark:text-emerald-400"
+        className="mb-6 inline-flex items-center gap-2 text-xs font-semibold text-[#2C6E40] hover:text-[#215431] dark:text-emerald-400"
       >
         <ArrowLeft className="h-4 w-4" />
         <span>{isEs ? "Volver a la tienda" : "Back to grocery store"}</span>
@@ -30,12 +30,12 @@ export default function PrivacidadPage() {
 
       {/* Header */}
       <div className="rounded-xl border border-[#E5E9ED] bg-white p-6 dark:border-gray-800 dark:bg-gray-900 sm:p-8">
-        <div className="flex items-center gap-3.5 text-[#009B59] dark:text-emerald-400">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EAF8F1] text-[#009B59] dark:bg-emerald-950/60 dark:text-emerald-300">
+        <div className="flex items-center gap-3.5 text-[#2C6E40] dark:text-emerald-400">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#DCE6DC] text-[#2C6E40] dark:bg-emerald-950/60 dark:text-emerald-300">
             <ShieldCheck className="h-5 w-5" />
           </div>
           <div>
-            <h1 className="text-xl font-bold tracking-tight text-[#172033] dark:text-white sm:text-2xl">
+            <h1 className="text-xl font-bold tracking-tight text-[#1B281E] dark:text-white sm:text-2xl">
               {isEs
                 ? "Política de Privacidad y Protección de Datos (RGPD)"
                 : "Privacy Policy & GDPR"}
@@ -53,8 +53,8 @@ export default function PrivacidadPage() {
       <div className="mt-6 space-y-5 text-xs leading-relaxed text-[#475569] dark:text-gray-300">
         {/* Section 1: Responsable */}
         <section className="space-y-3 rounded-xl border border-[#E5E9ED] bg-white p-6 dark:border-gray-800 dark:bg-gray-900">
-          <h2 className="flex items-center gap-2 text-base font-bold text-[#172033] dark:text-white">
-            <UserCheck className="h-4 w-4 text-[#009B59] dark:text-emerald-400" />
+          <h2 className="flex items-center gap-2 text-base font-bold text-[#1B281E] dark:text-white">
+            <UserCheck className="h-4 w-4 text-[#2C6E40] dark:text-emerald-400" />
             <span>1. Responsable del Tratamiento de sus Datos</span>
           </h2>
           <div className="space-y-1.5 rounded-lg border border-[#E5E9ED] bg-[#F8FAF9] p-4 text-[11px] dark:border-gray-800 dark:bg-gray-800/50">
@@ -72,7 +72,7 @@ export default function PrivacidadPage() {
             </p>
             <p>
               <strong>Correo electrónico de contacto RGPD:</strong>{" "}
-              <a href="mailto:privacidad@superbarrio.es" className="text-[#009B59] underline">
+              <a href="mailto:privacidad@superbarrio.es" className="text-[#2C6E40] underline">
                 privacidad@superbarrio.es
               </a>
             </p>
@@ -84,8 +84,8 @@ export default function PrivacidadPage() {
 
         {/* Section 2: Finalidad */}
         <section className="space-y-3 rounded-xl border border-[#E5E9ED] bg-white p-6 dark:border-gray-800 dark:bg-gray-900">
-          <h2 className="flex items-center gap-2 text-base font-bold text-[#172033] dark:text-white">
-            <FileText className="h-4 w-4 text-[#009B59] dark:text-emerald-400" />
+          <h2 className="flex items-center gap-2 text-base font-bold text-[#1B281E] dark:text-white">
+            <FileText className="h-4 w-4 text-[#2C6E40] dark:text-emerald-400" />
             <span>2. ¿Con qué Finalidad Tratamos sus Datos Personales?</span>
           </h2>
           <p>
@@ -112,8 +112,8 @@ export default function PrivacidadPage() {
 
         {/* Section 3: Base Jurídica */}
         <section className="space-y-3 rounded-xl border border-[#E5E9ED] bg-white p-6 dark:border-gray-800 dark:bg-gray-900">
-          <h2 className="flex items-center gap-2 text-base font-bold text-[#172033] dark:text-white">
-            <Lock className="h-4 w-4 text-[#009B59] dark:text-emerald-400" />
+          <h2 className="flex items-center gap-2 text-base font-bold text-[#1B281E] dark:text-white">
+            <Lock className="h-4 w-4 text-[#2C6E40] dark:text-emerald-400" />
             <span>3. Base Jurídica que Legitima el Tratamiento</span>
           </h2>
           <p>
@@ -121,7 +121,7 @@ export default function PrivacidadPage() {
           </p>
           <div className="grid grid-cols-1 gap-3 pt-1 text-[11px] sm:grid-cols-2">
             <div className="rounded-lg border border-[#E5E9ED] bg-[#F8FAF9] p-3.5 dark:border-gray-800 dark:bg-gray-800/50">
-              <span className="font-bold text-[#007D48] dark:text-emerald-400">
+              <span className="font-bold text-[#215431] dark:text-emerald-400">
                 Ejecución del Contrato (Art. 6.1.b)
               </span>
               <p className="mt-1 text-[#6B7280] dark:text-gray-400">
@@ -129,7 +129,7 @@ export default function PrivacidadPage() {
               </p>
             </div>
             <div className="rounded-lg border border-[#E5E9ED] bg-[#F8FAF9] p-3.5 dark:border-gray-800 dark:bg-gray-800/50">
-              <span className="font-bold text-[#007D48] dark:text-emerald-400">
+              <span className="font-bold text-[#215431] dark:text-emerald-400">
                 Obligación Legal (Art. 6.1.c)
               </span>
               <p className="mt-1 text-[#6B7280] dark:text-gray-400">
@@ -141,7 +141,7 @@ export default function PrivacidadPage() {
 
         {/* Section 4: Conservación */}
         <section className="space-y-3 rounded-xl border border-[#E5E9ED] bg-white p-6 dark:border-gray-800 dark:bg-gray-900">
-          <h2 className="text-base font-bold text-[#172033] dark:text-white">
+          <h2 className="text-base font-bold text-[#1B281E] dark:text-white">
             4. Plazo de Conservación de los Datos
           </h2>
           <p>
@@ -151,7 +151,7 @@ export default function PrivacidadPage() {
 
         {/* Section 5: Destinatarios */}
         <section className="space-y-3 rounded-xl border border-[#E5E9ED] bg-white p-6 dark:border-gray-800 dark:bg-gray-900">
-          <h2 className="text-base font-bold text-[#172033] dark:text-white">
+          <h2 className="text-base font-bold text-[#1B281E] dark:text-white">
             5. Destinatarios y Cesión a Terceros
           </h2>
           <p>
@@ -171,9 +171,9 @@ export default function PrivacidadPage() {
         </section>
 
         {/* Section 6: Derechos ARCO */}
-        <section className="space-y-4 rounded-xl border border-[#009B59]/25 bg-[#EAF8F1]/60 p-6 dark:border-emerald-900/60 dark:bg-emerald-950/30">
-          <h2 className="flex items-center gap-2 text-base font-bold text-[#172033] dark:text-white">
-            <CheckCircle2 className="h-5 w-5 text-[#009B59] dark:text-emerald-400" />
+        <section className="space-y-4 rounded-xl border border-[#2C6E40]/25 bg-[#DCE6DC]/60 p-6 dark:border-emerald-900/60 dark:bg-emerald-950/30">
+          <h2 className="flex items-center gap-2 text-base font-bold text-[#1B281E] dark:text-white">
+            <CheckCircle2 className="h-5 w-5 text-[#2C6E40] dark:text-emerald-400" />
             <span>6. Sus Derechos de Protección de Datos (Derechos ARCO+)</span>
           </h2>
           <p>
@@ -181,37 +181,37 @@ export default function PrivacidadPage() {
           </p>
           <div className="grid grid-cols-1 gap-3 text-[11px] sm:grid-cols-2">
             <div className="rounded-lg border border-[#E5E9ED] bg-white p-3 dark:border-gray-800 dark:bg-gray-900">
-              <strong className="text-[#007D48] dark:text-emerald-400">
+              <strong className="text-[#215431] dark:text-emerald-400">
                 Derecho de Acceso:
               </strong>{" "}
               Saber qué datos personales suyos estamos tratando.
             </div>
             <div className="rounded-lg border border-[#E5E9ED] bg-white p-3 dark:border-gray-800 dark:bg-gray-900">
-              <strong className="text-[#007D48] dark:text-emerald-400">
+              <strong className="text-[#215431] dark:text-emerald-400">
                 Derecho de Rectificación:
               </strong>{" "}
               Solicitar la corrección de datos inexactos o incompletos.
             </div>
             <div className="rounded-lg border border-[#E5E9ED] bg-white p-3 dark:border-gray-800 dark:bg-gray-900">
-              <strong className="text-[#007D48] dark:text-emerald-400">
+              <strong className="text-[#215431] dark:text-emerald-400">
                 Derecho de Supresión (&quot;al Olvido&quot;):
               </strong>{" "}
               Solicitar la eliminación de sus datos cuando ya no sean necesarios.
             </div>
             <div className="rounded-lg border border-[#E5E9ED] bg-white p-3 dark:border-gray-800 dark:bg-gray-900">
-              <strong className="text-[#007D48] dark:text-emerald-400">
+              <strong className="text-[#215431] dark:text-emerald-400">
                 Derecho de Oposición:
               </strong>{" "}
               Oponerse al tratamiento de sus datos con fines comerciales o de perfilado.
             </div>
             <div className="rounded-lg border border-[#E5E9ED] bg-white p-3 dark:border-gray-800 dark:bg-gray-900">
-              <strong className="text-[#007D48] dark:text-emerald-400">
+              <strong className="text-[#215431] dark:text-emerald-400">
                 Derecho de Portabilidad:
               </strong>{" "}
               Recibir sus datos en formato estructurado de uso común.
             </div>
             <div className="rounded-lg border border-[#E5E9ED] bg-white p-3 dark:border-gray-800 dark:bg-gray-900">
-              <strong className="text-[#007D48] dark:text-emerald-400">
+              <strong className="text-[#215431] dark:text-emerald-400">
                 Derecho a la Limitación:
               </strong>{" "}
               Solicitar la limitación del tratamiento en casos específicos previstos por la ley.
@@ -222,7 +222,7 @@ export default function PrivacidadPage() {
             <p>
               Para ejercer cualquiera de estos derechos, basta con enviar una comunicación por escrito acreditando su identidad a:
             </p>
-            <p className="mt-1 font-semibold text-[#007D48] dark:text-emerald-400">
+            <p className="mt-1 font-semibold text-[#215431] dark:text-emerald-400">
               Correo:{" "}
               <a href="mailto:privacidad@superbarrio.es" className="underline">
                 privacidad@superbarrio.es
@@ -239,7 +239,7 @@ export default function PrivacidadPage() {
         <section className="flex items-start gap-3 rounded-xl border border-[#E5E9ED] bg-white p-5 dark:border-gray-800 dark:bg-gray-900">
           <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-500" />
           <div className="space-y-1">
-            <h4 className="font-bold text-[#172033] dark:text-white">
+            <h4 className="font-bold text-[#1B281E] dark:text-white">
               Derecho a Reclamar ante la Autoridad de Control (AEPD)
             </h4>
             <p className="text-[11px] text-[#6B7280] dark:text-gray-400">
@@ -249,7 +249,7 @@ export default function PrivacidadPage() {
                 href="https://www.aepd.es"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-semibold text-[#009B59] underline"
+                className="font-semibold text-[#2C6E40] underline"
               >
                 www.aepd.es
               </a>{" "}

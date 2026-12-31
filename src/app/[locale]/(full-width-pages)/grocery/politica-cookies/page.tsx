@@ -15,7 +15,7 @@ export default function PoliticaCookiesPage() {
       {/* Back button */}
       <Link
         href="/"
-        className="mb-6 inline-flex items-center gap-2 text-xs font-semibold text-[#009B59] hover:text-[#007D48] dark:text-emerald-400"
+        className="mb-6 inline-flex items-center gap-2 text-xs font-semibold text-[#2C6E40] hover:text-[#215431] dark:text-emerald-400"
       >
         <ArrowLeft className="h-4 w-4" />
         <span>{isEs ? "Volver a la tienda" : "Back to grocery store"}</span>
@@ -23,12 +23,12 @@ export default function PoliticaCookiesPage() {
 
       {/* Header */}
       <div className="rounded-xl border border-[#E5E9ED] bg-white p-6 dark:border-gray-800 dark:bg-gray-900 sm:p-8">
-        <div className="flex items-center gap-3.5 text-[#009B59] dark:text-emerald-400">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EAF8F1] text-[#009B59] dark:bg-emerald-950/60 dark:text-emerald-300">
+        <div className="flex items-center gap-3.5 text-[#2C6E40] dark:text-emerald-400">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#DCE6DC] text-[#2C6E40] dark:bg-emerald-950/60 dark:text-emerald-300">
             <Cookie className="h-5 w-5" />
           </div>
           <div>
-            <h1 className="text-xl font-bold tracking-tight text-[#172033] dark:text-white sm:text-2xl">
+            <h1 className="text-xl font-bold tracking-tight text-[#1B281E] dark:text-white sm:text-2xl">
               {isEs ? "Política de Cookies" : "Cookie Policy"}
             </h1>
             <p className="mt-0.5 text-xs text-[#6B7280] dark:text-gray-400">
@@ -42,13 +42,13 @@ export default function PoliticaCookiesPage() {
         {/* Quick action bar */}
         <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#E5E9ED] bg-[#F8FAF9] p-4 dark:border-gray-800 dark:bg-gray-800/50">
           <div className="flex items-center gap-2 text-xs text-[#475569] dark:text-gray-300">
-            <ShieldCheck className="h-4 w-4 text-[#009B59] dark:text-emerald-400" />
+            <ShieldCheck className="h-4 w-4 text-[#2C6E40] dark:text-emerald-400" />
             <span>{isEs ? "Puedes modificar tus consentimientos en cualquier momento:" : "You can change your consent at any time:"}</span>
           </div>
           <button
             type="button"
             onClick={openCookieSettings}
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#009B59] hover:bg-[#007D48] px-4 text-xs font-medium text-white cursor-pointer"
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#2C6E40] hover:bg-[#215431] px-4 text-xs font-medium text-white cursor-pointer"
           >
             <Settings className="h-3.5 w-3.5" />
             <span>{isEs ? "Abrir Panel de Cookies" : "Open Cookie Settings"}</span>
@@ -60,7 +60,7 @@ export default function PoliticaCookiesPage() {
       <div className="mt-6 space-y-5 text-xs leading-relaxed text-[#475569] dark:text-gray-300">
         {/* Section 1 */}
         <section className="space-y-3 rounded-xl border border-[#E5E9ED] bg-white p-6 dark:border-gray-800 dark:bg-gray-900">
-          <h2 className="flex items-center gap-2 text-base font-bold text-[#172033] dark:text-white">
+          <h2 className="flex items-center gap-2 text-base font-bold text-[#1B281E] dark:text-white">
             <span>1. ¿Qué son las Cookies?</span>
           </h2>
           <p>
@@ -70,7 +70,7 @@ export default function PoliticaCookiesPage() {
 
         {/* Section 2 */}
         <section className="space-y-4 rounded-xl border border-[#E5E9ED] bg-white p-6 dark:border-gray-800 dark:bg-gray-900">
-          <h2 className="text-base font-bold text-[#172033] dark:text-white">
+          <h2 className="text-base font-bold text-[#1B281E] dark:text-white">
             2. Tipos de Cookies que Utiliza SuperBarrio
           </h2>
           <p>
@@ -79,10 +79,10 @@ export default function PoliticaCookiesPage() {
 
           <div className="space-y-3 pt-1">
             {/* Category A */}
-            <div className="rounded-lg border border-[#009B59]/25 bg-[#EAF8F1]/60 p-4 dark:border-emerald-900/60 dark:bg-emerald-950/30">
+            <div className="rounded-lg border border-[#2C6E40]/25 bg-[#DCE6DC]/60 p-4 dark:border-emerald-900/60 dark:bg-emerald-950/30">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-bold text-[#007D48] dark:text-emerald-300">A. Cookies Técnicas y Estrictamente Necesarias</span>
-                <span className="rounded-md bg-[#EAF8F1] border border-[#009B59]/20 px-2 py-0.5 text-[10px] font-semibold text-[#007D48] dark:bg-emerald-950 dark:text-emerald-300">
+                <span className="font-bold text-[#215431] dark:text-emerald-300">A. Cookies Técnicas y Estrictamente Necesarias</span>
+                <span className="rounded-md bg-[#DCE6DC] border border-[#2C6E40]/20 px-2 py-0.5 text-[10px] font-semibold text-[#215431] dark:bg-emerald-950 dark:text-emerald-300">
                   Exentas de consentimiento
                 </span>
               </div>
@@ -94,7 +94,7 @@ export default function PoliticaCookiesPage() {
             {/* Category B */}
             <div className="rounded-lg border border-[#E5E9ED] bg-[#F8FAF9] p-4 dark:border-gray-800 dark:bg-gray-800/50">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-bold text-[#172033] dark:text-white">B. Cookies Analíticas y de Medición</span>
+                <span className="font-bold text-[#1B281E] dark:text-white">B. Cookies Analíticas y de Medición</span>
                 <span className="text-[10px] font-semibold text-[#6B7280] dark:text-gray-400">Requieren consentimiento</span>
               </div>
               <p className="mt-2 text-[11px] text-[#6B7280] dark:text-gray-400">
@@ -105,7 +105,7 @@ export default function PoliticaCookiesPage() {
             {/* Category C */}
             <div className="rounded-lg border border-[#E5E9ED] bg-[#F8FAF9] p-4 dark:border-gray-800 dark:bg-gray-800/50">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-bold text-[#172033] dark:text-white">C. Cookies de Personalización y Preferencias</span>
+                <span className="font-bold text-[#1B281E] dark:text-white">C. Cookies de Personalización y Preferencias</span>
                 <span className="text-[10px] font-semibold text-[#6B7280] dark:text-gray-400">Requieren consentimiento</span>
               </div>
               <p className="mt-2 text-[11px] text-[#6B7280] dark:text-gray-400">
@@ -117,13 +117,13 @@ export default function PoliticaCookiesPage() {
 
         {/* Section 3: Table of Cookies */}
         <section className="space-y-4 rounded-xl border border-[#E5E9ED] bg-white p-6 dark:border-gray-800 dark:bg-gray-900">
-          <h2 className="text-base font-bold text-[#172033] dark:text-white">
+          <h2 className="text-base font-bold text-[#1B281E] dark:text-white">
             3. Cuadro Detallado de Cookies Empleadas
           </h2>
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-left text-[11px]">
               <thead>
-                <tr className="border-b border-[#E5E9ED] font-bold text-[#172033] dark:border-gray-800 dark:text-white">
+                <tr className="border-b border-[#E5E9ED] font-bold text-[#1B281E] dark:border-gray-800 dark:text-white">
                   <th className="py-2.5 px-3">Cookie</th>
                   <th className="py-2.5 px-3">Tipo / Titular</th>
                   <th className="py-2.5 px-3">Finalidad</th>
@@ -132,31 +132,31 @@ export default function PoliticaCookiesPage() {
               </thead>
               <tbody className="divide-y divide-[#E5E9ED] text-[#6B7280] dark:divide-gray-800 dark:text-gray-400">
                 <tr>
-                  <td className="py-2.5 px-3 font-mono font-semibold text-[#007D48] dark:text-emerald-400">sb_cookie_consent</td>
+                  <td className="py-2.5 px-3 font-mono font-semibold text-[#215431] dark:text-emerald-400">sb_cookie_consent</td>
                   <td className="py-2.5 px-3">Técnica (Propia)</td>
                   <td className="py-2.5 px-3">Registra y almacena el consentimiento o rechazo de cookies del usuario.</td>
                   <td className="py-2.5 px-3">1 año</td>
                 </tr>
                 <tr>
-                  <td className="py-2.5 px-3 font-mono font-semibold text-[#007D48] dark:text-emerald-400">sb_cart_storage</td>
+                  <td className="py-2.5 px-3 font-mono font-semibold text-[#215431] dark:text-emerald-400">sb_cart_storage</td>
                   <td className="py-2.5 px-3">Técnica (Propia)</td>
                   <td className="py-2.5 px-3">Mantiene los alimentos y productos añadidos a la cesta de compra durante la sesión.</td>
                   <td className="py-2.5 px-3">Sesión / 30 días</td>
                 </tr>
                 <tr>
-                  <td className="py-2.5 px-3 font-mono font-semibold text-[#007D48] dark:text-emerald-400">NEXT_LOCALE</td>
+                  <td className="py-2.5 px-3 font-mono font-semibold text-[#215431] dark:text-emerald-400">NEXT_LOCALE</td>
                   <td className="py-2.5 px-3">Técnica (Propia)</td>
                   <td className="py-2.5 px-3">Guarda la preferencia lingüística del usuario (Español o Inglés).</td>
                   <td className="py-2.5 px-3">1 año</td>
                 </tr>
                 <tr>
-                  <td className="py-2.5 px-3 font-mono font-semibold text-[#007D48] dark:text-emerald-400">theme-mode</td>
+                  <td className="py-2.5 px-3 font-mono font-semibold text-[#215431] dark:text-emerald-400">theme-mode</td>
                   <td className="py-2.5 px-3">Personalización (Propia)</td>
                   <td className="py-2.5 px-3">Guarda la preferencia de modo oscuro / claro de la interfaz.</td>
                   <td className="py-2.5 px-3">Persistente</td>
                 </tr>
                 <tr>
-                  <td className="py-2.5 px-3 font-mono font-semibold text-[#007D48] dark:text-emerald-400">sb_admin_session</td>
+                  <td className="py-2.5 px-3 font-mono font-semibold text-[#215431] dark:text-emerald-400">sb_admin_session</td>
                   <td className="py-2.5 px-3">Técnica (Propia)</td>
                   <td className="py-2.5 px-3">Mantiene la sesión de los administradores y gestores del supermercado.</td>
                   <td className="py-2.5 px-3">7 días</td>
@@ -168,7 +168,7 @@ export default function PoliticaCookiesPage() {
 
         {/* Section 4: Browser Management */}
         <section className="space-y-4 rounded-xl border border-[#E5E9ED] bg-white p-6 dark:border-gray-800 dark:bg-gray-900">
-          <h2 className="text-base font-bold text-[#172033] dark:text-white">
+          <h2 className="text-base font-bold text-[#1B281E] dark:text-white">
             4. ¿Cómo Administrar o Desactivar Cookies en su Navegador?
           </h2>
           <p>
@@ -183,13 +183,13 @@ export default function PoliticaCookiesPage() {
         </section>
 
         {/* Section 5: Legal Contact */}
-        <section className="flex items-start gap-3 rounded-xl border border-[#009B59]/25 bg-[#EAF8F1]/60 p-5 dark:border-emerald-900/60 dark:bg-emerald-950/30">
-          <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-[#009B59] dark:text-emerald-400" />
+        <section className="flex items-start gap-3 rounded-xl border border-[#2C6E40]/25 bg-[#DCE6DC]/60 p-5 dark:border-emerald-900/60 dark:bg-emerald-950/30">
+          <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-[#2C6E40] dark:text-emerald-400" />
           <div className="space-y-1">
-            <h4 className="font-bold text-[#172033] dark:text-white">Contacto sobre Privacidad</h4>
+            <h4 className="font-bold text-[#1B281E] dark:text-white">Contacto sobre Privacidad</h4>
             <p className="text-[11px] text-[#475569] dark:text-gray-300">
               Para cualquier consulta sobre nuestra política de cookies y protección de datos, puede escribirnos a{" "}
-              <a href="mailto:privacidad@superbarrio.es" className="font-semibold text-[#009B59] underline">
+              <a href="mailto:privacidad@superbarrio.es" className="font-semibold text-[#2C6E40] underline">
                 privacidad@superbarrio.es
               </a>{" "}
               o contactar con SuperBarrio España S.L. en Calle Gran Vía, 28, 28013 Madrid, España.

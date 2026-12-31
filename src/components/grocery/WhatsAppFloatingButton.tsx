@@ -62,15 +62,15 @@ export const WhatsAppFloatingButton: React.FC<WhatsAppFloatingButtonProps> = ({
     <div
       className={`fixed z-30 flex items-center ${
         totalItems > 0
-          ? "bottom-[calc(62px+env(safe-area-inset-bottom,0px)+54px)]"
-          : "bottom-[calc(3.75rem+env(safe-area-inset-bottom)+12px)]"
-      } end-3 sm:end-4 md:bottom-6 md:end-6`}
+          ? "bottom-[calc(142px+env(safe-area-inset-bottom,0px))]"
+          : "bottom-[calc(82px+env(safe-area-inset-bottom,0px))]"
+      } end-4 md:bottom-6 md:end-6`}
     >
       <a
         href={generateWhatsAppUrl()}
         target="_blank"
         rel="noopener noreferrer"
-        className="inline-flex h-11 items-center gap-2 rounded-full bg-[#009B59] hover:bg-[#007D48] px-3.5 sm:px-4 text-white"
+        className="inline-flex h-11 items-center gap-2 rounded-full bg-[#2C6E40] hover:bg-[#215431] px-3.5 sm:px-4 text-white shadow-[0_6px_20px_rgba(44,110,64,0.22)]"
         aria-label="WhatsApp SuperBarrio"
         title="WhatsApp SuperBarrio"
       >

@@ -110,7 +110,7 @@ export default function CookieConsentBanner() {
   return (
     <>
       {showBanner && !showModal && (
-        <div className="fixed inset-0 z-[95] bg-[#172033]/40 md:hidden" />
+        <div className="fixed inset-0 z-[95] bg-[#1B281E]/40 md:hidden" />
       )}
 
       {showBanner && !showModal && (
@@ -121,15 +121,15 @@ export default function CookieConsentBanner() {
             className="pointer-events-auto cookie-banner-responsive rounded-t-xl md:rounded-xl border border-[#E5E9ED] bg-white p-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] dark:border-gray-800 dark:bg-gray-900 md:p-6"
           >
             <div className="flex items-start gap-3.5 sm:gap-4">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#EAF8F1] text-[#009B59] dark:bg-emerald-950/60 dark:text-emerald-400">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#DCE6DC] text-[#2C6E40] dark:bg-emerald-950/60 dark:text-emerald-400">
                 <Cookie className="h-5 w-5" />
               </div>
               <div className="flex-1 space-y-1.5 min-w-0">
                 <div className="flex items-center gap-2">
-                  <h3 className="text-xs sm:text-sm font-bold text-[#172033] dark:text-white truncate">
+                  <h3 className="text-xs sm:text-sm font-bold text-[#1B281E] dark:text-white truncate">
                     {isEs ? "Control de Cookies y Privacidad (RGPD / AEPD)" : "Cookie & Privacy Consent (GDPR)"}
                   </h3>
-                  <span className="shrink-0 rounded bg-[#EAF8F1] px-2 py-0.5 text-[10px] font-medium text-[#007D48] dark:bg-emerald-950 dark:text-emerald-300">
+                  <span className="shrink-0 rounded bg-[#DCE6DC] px-2 py-0.5 text-[10px] font-medium text-[#215431] dark:bg-emerald-950 dark:text-emerald-300">
                     España
                   </span>
                 </div>
@@ -141,7 +141,7 @@ export default function CookieConsentBanner() {
                 <div className="pt-0.5 text-xs">
                   <Link
                     href="/grocery/politica-cookies"
-                    className="inline-flex items-center gap-1 font-medium text-[#009B59] underline hover:text-[#007D48]"
+                    className="inline-flex items-center gap-1 font-medium text-[#2C6E40] underline hover:text-[#215431]"
                   >
                     <span>{isEs ? "Política de Cookies" : "Cookie Policy"}</span>
                     <ExternalLink className="h-3 w-3" />
@@ -149,7 +149,7 @@ export default function CookieConsentBanner() {
                   <span className="mx-1.5 text-[#94A3B8]">·</span>
                   <Link
                     href="/grocery/privacidad"
-                    className="inline-flex items-center gap-1 font-medium text-[#009B59] underline hover:text-[#007D48]"
+                    className="inline-flex items-center gap-1 font-medium text-[#2C6E40] underline hover:text-[#215431]"
                   >
                     <span>{isEs ? "Aviso RGPD" : "GDPR Notice"}</span>
                   </Link>
@@ -161,7 +161,7 @@ export default function CookieConsentBanner() {
               <button
                 type="button"
                 onClick={handleAcceptAll}
-                className="w-full sm:w-auto order-1 sm:order-3 inline-flex h-10 items-center justify-center gap-1.5 rounded-lg bg-[#009B59] hover:bg-[#007D48] px-4 text-xs font-medium text-white"
+                className="w-full sm:w-auto order-1 sm:order-3 inline-flex h-10 items-center justify-center gap-1.5 rounded-lg bg-[#2C6E40] hover:bg-[#215431] px-4 text-xs font-medium text-white"
               >
                 <Check className="h-3.5 w-3.5" />
                 <span>{isEs ? "Aceptar todas" : "Accept all"}</span>
@@ -171,7 +171,7 @@ export default function CookieConsentBanner() {
                 <button
                   type="button"
                   onClick={handleRejectAll}
-                  className="inline-flex h-10 items-center justify-center rounded-lg border border-[#E5E9ED] bg-white px-3 text-xs font-medium text-[#172033] hover:border-[#009B59] dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+                  className="inline-flex h-10 items-center justify-center rounded-lg border border-[#E5E9ED] bg-white px-3 text-xs font-medium text-[#1B281E] hover:border-[#2C6E40] dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
                 >
                   <span>{isEs ? "Rechazar no esenciales" : "Reject non-essential"}</span>
                 </button>
@@ -179,7 +179,7 @@ export default function CookieConsentBanner() {
                 <button
                   type="button"
                   onClick={() => setShowModal(true)}
-                  className="inline-flex h-10 items-center justify-center gap-1 rounded-lg border border-[#E5E9ED] bg-white px-3 text-xs font-medium text-[#172033] hover:border-[#009B59] dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+                  className="inline-flex h-10 items-center justify-center gap-1 rounded-lg border border-[#E5E9ED] bg-white px-3 text-xs font-medium text-[#1B281E] hover:border-[#2C6E40] dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
                 >
                   <Settings className="h-3.5 w-3.5 text-[#6B7280]" />
                   <span>{isEs ? "Configurar" : "Customize"}</span>
@@ -194,7 +194,7 @@ export default function CookieConsentBanner() {
         <div className="fixed inset-0 z-[1000] flex items-center justify-center p-4">
           <div
             onClick={() => setShowModal(false)}
-            className="fixed inset-0 bg-[#172033]/50"
+            className="fixed inset-0 bg-[#1B281E]/50"
           />
 
           <div
@@ -204,11 +204,11 @@ export default function CookieConsentBanner() {
           >
             <div className="flex items-center justify-between border-b border-[#E5E9ED] pb-4 dark:border-gray-800">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#EAF8F1] text-[#009B59] dark:bg-emerald-950">
+                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#DCE6DC] text-[#2C6E40] dark:bg-emerald-950">
                   <ShieldCheck className="h-5 w-5" />
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-[#172033] dark:text-white">
+                  <h3 className="text-base font-bold text-[#1B281E] dark:text-white">
                     {isEs ? "Panel de Configuración de Cookies" : "Cookie Preferences Center"}
                   </h3>
                   <p className="text-xs text-[#6B7280] dark:text-gray-400">
@@ -219,7 +219,7 @@ export default function CookieConsentBanner() {
               <button
                 type="button"
                 onClick={() => setShowModal(false)}
-                className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#E5E9ED] text-[#6B7280] hover:text-[#172033] dark:border-gray-700"
+                className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#E5E9ED] text-[#6B7280] hover:text-[#1B281E] dark:border-gray-700"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -235,12 +235,12 @@ export default function CookieConsentBanner() {
               <div className="rounded-lg border border-[#E5E9ED] bg-[#F8FAF9] p-4 dark:border-gray-800 dark:bg-gray-800/40">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <Lock className="h-4 w-4 text-[#009B59]" />
-                    <h4 className="text-xs font-semibold text-[#172033] dark:text-white">
+                    <Lock className="h-4 w-4 text-[#2C6E40]" />
+                    <h4 className="text-xs font-semibold text-[#1B281E] dark:text-white">
                       {isEs ? "1. Cookies Técnicas y Obligatorias" : "1. Strictly Necessary Cookies"}
                     </h4>
                   </div>
-                  <span className="rounded bg-[#EAF8F1] px-2 py-0.5 text-[11px] font-medium text-[#007D48] dark:bg-emerald-950 dark:text-emerald-300">
+                  <span className="rounded bg-[#DCE6DC] px-2 py-0.5 text-[11px] font-medium text-[#215431] dark:bg-emerald-950 dark:text-emerald-300">
                     {isEs ? "Siempre Activas" : "Always Active"}
                   </span>
                 </div>
@@ -254,7 +254,7 @@ export default function CookieConsentBanner() {
               <div className="rounded-lg border border-[#E5E9ED] p-4 dark:border-gray-800">
                 <div className="flex items-center justify-between">
                   <div>
-                    <h4 className="text-xs font-semibold text-[#172033] dark:text-white">
+                    <h4 className="text-xs font-semibold text-[#1B281E] dark:text-white">
                       {isEs ? "2. Cookies de Análisis y Rendimiento" : "2. Analytical & Performance Cookies"}
                     </h4>
                     <p className="text-[11px] text-[#6B7280]">
@@ -268,7 +268,7 @@ export default function CookieConsentBanner() {
                       onChange={(e) => setAnalyticsEnabled(e.target.checked)}
                       className="peer sr-only"
                     />
-                    <div className="peer h-6 w-11 rounded-full bg-[#E5E9ED] after:absolute after:left-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:border after:border-[#E5E9ED] after:bg-white after:content-[''] peer-checked:bg-[#009B59] peer-checked:after:translate-x-full peer-checked:after:border-white dark:bg-gray-700" />
+                    <div className="peer h-6 w-11 rounded-full bg-[#E5E9ED] after:absolute after:left-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:border after:border-[#E5E9ED] after:bg-white after:content-[''] peer-checked:bg-[#2C6E40] peer-checked:after:translate-x-full peer-checked:after:border-white dark:bg-gray-700" />
                   </label>
                 </div>
                 <p className="mt-2 text-xs leading-relaxed text-[#6B7280] dark:text-gray-400">
@@ -281,7 +281,7 @@ export default function CookieConsentBanner() {
               <div className="rounded-lg border border-[#E5E9ED] p-4 dark:border-gray-800">
                 <div className="flex items-center justify-between">
                   <div>
-                    <h4 className="text-xs font-semibold text-[#172033] dark:text-white">
+                    <h4 className="text-xs font-semibold text-[#1B281E] dark:text-white">
                       {isEs ? "3. Cookies de Personalización y Ofertas" : "3. Personalization & Marketing Cookies"}
                     </h4>
                     <p className="text-[11px] text-[#6B7280]">
@@ -295,7 +295,7 @@ export default function CookieConsentBanner() {
                       onChange={(e) => setMarketingEnabled(e.target.checked)}
                       className="peer sr-only"
                     />
-                    <div className="peer h-6 w-11 rounded-full bg-[#E5E9ED] after:absolute after:left-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:border after:border-[#E5E9ED] after:bg-white after:content-[''] peer-checked:bg-[#009B59] peer-checked:after:translate-x-full peer-checked:after:border-white dark:bg-gray-700" />
+                    <div className="peer h-6 w-11 rounded-full bg-[#E5E9ED] after:absolute after:left-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:border after:border-[#E5E9ED] after:bg-white after:content-[''] peer-checked:bg-[#2C6E40] peer-checked:after:translate-x-full peer-checked:after:border-white dark:bg-gray-700" />
                   </label>
                 </div>
                 <p className="mt-2 text-xs leading-relaxed text-[#6B7280] dark:text-gray-400">
@@ -310,7 +310,7 @@ export default function CookieConsentBanner() {
               <Link
                 href="/grocery/politica-cookies"
                 onClick={() => setShowModal(false)}
-                className="text-xs font-medium text-[#009B59] underline"
+                className="text-xs font-medium text-[#2C6E40] underline"
               >
                 {isEs ? "Ver desglose detallado de cookies" : "View detailed cookie list"}
               </Link>
@@ -319,14 +319,14 @@ export default function CookieConsentBanner() {
                 <button
                   type="button"
                   onClick={handleSavePreferences}
-                  className="h-9 rounded-lg border border-[#E5E9ED] bg-white px-4 text-xs font-medium text-[#172033] hover:border-[#009B59] dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+                  className="h-9 rounded-lg border border-[#E5E9ED] bg-white px-4 text-xs font-medium text-[#1B281E] hover:border-[#2C6E40] dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
                 >
                   {isEs ? "Guardar mi selección" : "Save selection"}
                 </button>
                 <button
                   type="button"
                   onClick={handleAcceptAll}
-                  className="h-9 rounded-lg bg-[#009B59] hover:bg-[#007D48] px-4 text-xs font-medium text-white"
+                  className="h-9 rounded-lg bg-[#2C6E40] hover:bg-[#215431] px-4 text-xs font-medium text-white"
                 >
                   {isEs ? "Aceptar todas" : "Accept all"}
                 </button>

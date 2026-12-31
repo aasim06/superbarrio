@@ -59,7 +59,7 @@ export const GroceryUserDropdown: React.FC<GroceryUserDropdownProps> = ({
         onClick={toggleDropdown}
         aria-label={isEs ? "Menú de Cuenta" : "User Profile Menu"}
         aria-expanded={isOpen}
-        className="flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center overflow-hidden rounded-full border border-[#E5E9ED] bg-white text-[#172033] hover:border-[#009B59] hover:text-[#009B59] dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 cursor-pointer"
+        className="flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center overflow-hidden rounded-full border border-[#E5E9ED] bg-white text-[#1B281E] hover:border-[#2C6E40] hover:text-[#2C6E40] dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 cursor-pointer"
       >
         {user && user.photoURL ? (
           <img
@@ -80,24 +80,24 @@ export const GroceryUserDropdown: React.FC<GroceryUserDropdownProps> = ({
       {isOpen && (
         <div className="absolute end-0 mt-1.5 w-64 rounded-xl border border-[#E5E9ED] bg-white p-2 dark:border-gray-700 dark:bg-gray-900 z-50">
           <div className="rounded-lg border border-[#E5E9ED] bg-[#F8FAF9] p-3 dark:border-gray-800 dark:bg-gray-800/60">
-            <p className="truncate text-xs font-semibold text-[#172033] dark:text-white">{displayName}</p>
+            <p className="truncate text-xs font-semibold text-[#1B281E] dark:text-white">{displayName}</p>
             <p className="truncate text-[11px] text-[#6B7280] dark:text-gray-400">{userEmail}</p>
           </div>
           <div className="mt-1.5 space-y-0.5">
             <Link
               href="/grocery/orders"
               onClick={closeDropdown}
-              className="flex items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium text-[#172033] hover:bg-[#F8FAF9] hover:text-[#009B59] dark:text-gray-200 dark:hover:bg-gray-800"
+              className="flex items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium text-[#1B281E] hover:bg-[#F8FAF9] hover:text-[#2C6E40] dark:text-gray-200 dark:hover:bg-gray-800"
             >
-              <ShoppingBag className="h-4 w-4 text-[#009B59]" />
+              <ShoppingBag className="h-4 w-4 text-[#2C6E40]" />
               <span>{isEs ? "Mis Pedidos" : "My Orders"}</span>
             </Link>
             <Link
               href="/grocery/profile"
               onClick={closeDropdown}
-              className="flex items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium text-[#172033] hover:bg-[#F8FAF9] hover:text-[#009B59] dark:text-gray-200 dark:hover:bg-gray-800"
+              className="flex items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium text-[#1B281E] hover:bg-[#F8FAF9] hover:text-[#2C6E40] dark:text-gray-200 dark:hover:bg-gray-800"
             >
-              <UserIcon className="h-4 w-4 text-[#009B59]" />
+              <UserIcon className="h-4 w-4 text-[#2C6E40]" />
               <span>{isEs ? "Perfil y Direcciones" : "Profile & Addresses"}</span>
             </Link>
           </div>
@@ -121,7 +121,7 @@ export const GroceryUserDropdown: React.FC<GroceryUserDropdownProps> = ({
                 closeDropdown();
                 setIsAuthModalOpen(true);
               }}
-              className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium text-[#009B59] hover:bg-[#EAF8F1] dark:hover:bg-emerald-950/30 cursor-pointer"
+              className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium text-[#2C6E40] hover:bg-[#DCE6DC] dark:hover:bg-emerald-950/30 cursor-pointer"
             >
               <LogIn className="h-4 w-4" />
               <span>{isEs ? "Iniciar Sesión" : "Sign In"}</span>

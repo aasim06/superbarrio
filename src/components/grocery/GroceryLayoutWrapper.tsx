@@ -24,15 +24,26 @@ export default function GroceryLayoutWrapper({
       <CustomerAuthProvider>
         <GroceryCartProvider>
           <div
-            style={{ fontFamily: "var(--font-hanken-grotesk), system-ui, sans-serif" }}
-            className={`sb-flat flex min-h-screen flex-col bg-[#F8FAF9] text-[#172033] antialiased selection:bg-[#009B59] selection:text-white dark:bg-[#0B1220] dark:text-white print:min-h-0 print:bg-white print:text-[#172033] ${
+            style={{
+              fontFamily: "var(--font-onest), var(--font-hanken-grotesk), system-ui, sans-serif",
+            }}
+            className={`sb-botanical relative flex min-h-screen w-full min-w-0 overflow-x-clip flex-col bg-[#E8EFE8] text-[#1B281E] antialiased selection:bg-[#2C6E40] selection:text-white dark:bg-[#0B1220] dark:text-white print:min-h-0 print:bg-white print:text-[#172033] ${
               isCheckoutRoute
                 ? ""
-                : "pb-[calc(72px+env(safe-area-inset-bottom,0px))] md:pb-0 print:pb-0"
+                : "pb-[calc(88px+env(safe-area-inset-bottom,0px))] md:pb-0 print:pb-0"
             }`}
           >
+            {/* Subtle Botanical 25% Radial Glow Atmosphere */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none fixed inset-0 z-0 opacity-90 dark:opacity-25 print:hidden"
+              style={{
+                background:
+                  "radial-gradient(circle at 86% 10%, rgba(126, 154, 128, 0.30) 0%, transparent 48%), radial-gradient(circle at 12% 72%, rgba(126, 154, 128, 0.24) 0%, transparent 52%), radial-gradient(circle at 50% 40%, rgba(255, 255, 255, 0.35) 0%, transparent 65%)",
+              }}
+            />
             <GroceryHeader />
-            <main className="flex-1">{children}</main>
+            <main className="relative z-10 flex-1 w-full min-w-0">{children}</main>
             <div className="print:hidden">
               <GroceryOverlays />
               <Toaster

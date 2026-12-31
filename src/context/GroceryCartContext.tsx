@@ -46,8 +46,14 @@ interface GroceryCartContextType {
   setIsCartOpen: (open: boolean) => void;
   isCategoryDrawerOpen: boolean;
   setIsCategoryDrawerOpen: (open: boolean) => void;
+  isMenuDrawerOpen: boolean;
+  setIsMenuDrawerOpen: (open: boolean) => void;
+  deliveryZone: string;
+  setDeliveryZone: (zone: string) => void;
   activeCategory: string;
   setActiveCategory: (cat: string) => void;
+  activeSubcategory: string | null;
+  setActiveSubcategory: (subId: string | null) => void;
   searchQuery: string;
   setSearchQuery: (query: string) => void;
   // Flying cart & bounce animation
@@ -92,7 +98,33 @@ export const GroceryCartProvider: React.FC<{ children: React.ReactNode }> = ({
   const [isLoaded, setIsLoaded] = useState(false);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isCategoryDrawerOpen, setIsCategoryDrawerOpen] = useState(false);
-  const [activeCategory, setActiveCategory] = useState("all");
+  const [isMenuDrawerOpen, setIsMenuDrawerOpen] = useState(false);
+  const [deliveryZone, setDeliveryZoneState] = useState("Valencia · Centro");
+  const [activeCategory, setActiveCategoryState] = useState("all");
+  const [activeSubcategory, setActiveSubcategory] = useState<string | null>(null);
+
+  const setActiveCategory = (cat: string) => {
+    setActiveCategoryState(cat);
+    setActiveSubcategory(null);
+  };
+
+  const setDeliveryZone = (zone: string) => {
+    setDeliveryZoneState(zone);
+    try {
+      localStorage.setItem("superbarrio_delivery_zone", zone);
+    } catch {
+      // ignore storage error
+    }
+  };
+
+  useEffect(() => {
+    try {
+      const savedZone = localStorage.getItem("superbarrio_delivery_zone");
+      if (savedZone) setDeliveryZoneState(savedZone);
+    } catch {
+      // ignore
+    }
+  }, []);
   const [searchQuery, setSearchQuery] = useState("");
 
   // Promo Code State
@@ -229,13 +261,18 @@ export const GroceryCartProvider: React.FC<{ children: React.ReactNode }> = ({
   ) => {
     if (!startElement) return;
 
-    const basketBtn = document.getElementById("header-basket-btn");
+    const desktopBasket = document.getElementById("header-basket-btn");
+    const mobileBasket = document.getElementById("mobile-header-basket-btn");
+    const basketBtn =
+      desktopBasket && desktopBasket.getBoundingClientRect().width > 0
+        ? desktopBasket
+        : mobileBasket;
     const startRect = startElement.getBoundingClientRect();
 
     let targetX = window.innerWidth - 60;
     let targetY = 24;
 
-    if (basketBtn) {
+    if (basketBtn && basketBtn.getBoundingClientRect().width > 0) {
       const targetRect = basketBtn.getBoundingClientRect();
       targetX = targetRect.left + targetRect.width / 2 - 28;
       targetY = targetRect.top + targetRect.height / 2 - 28;
@@ -343,8 +380,14 @@ export const GroceryCartProvider: React.FC<{ children: React.ReactNode }> = ({
         setIsCartOpen,
         isCategoryDrawerOpen,
         setIsCategoryDrawerOpen,
+        isMenuDrawerOpen,
+        setIsMenuDrawerOpen,
+        deliveryZone,
+        setDeliveryZone,
         activeCategory,
         setActiveCategory,
+        activeSubcategory,
+        setActiveSubcategory,
         searchQuery,
         setSearchQuery,
         flyingItems,
@@ -393,8 +436,14 @@ const fallbackContext: GroceryCartContextType = {
   setIsCartOpen: () => {},
   isCategoryDrawerOpen: false,
   setIsCategoryDrawerOpen: () => {},
+  isMenuDrawerOpen: false,
+  setIsMenuDrawerOpen: () => {},
+  deliveryZone: "Valencia · Centro",
+  setDeliveryZone: () => {},
   activeCategory: "all",
   setActiveCategory: () => {},
+  activeSubcategory: null,
+  setActiveSubcategory: () => {},
   searchQuery: "",
   setSearchQuery: () => {},
   flyingItems: [],

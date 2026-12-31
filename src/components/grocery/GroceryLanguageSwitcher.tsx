@@ -24,7 +24,7 @@ export const GroceryLanguageSwitcher: React.FC<{ minimal?: boolean }> = () => {
       <button
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
-        className="inline-flex h-8 sm:h-9 items-center gap-1 sm:gap-1.5 rounded-lg border border-[#E5E9ED] bg-white px-2 sm:px-2.5 text-xs font-medium text-[#172033] hover:border-[#009B59] dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+        className="inline-flex h-8 sm:h-9 items-center gap-1 sm:gap-1.5 rounded-lg border border-[#E5E9ED] bg-white px-2 sm:px-2.5 text-xs font-medium text-[#1B281E] hover:border-[#2C6E40] dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
         title="Cambiar idioma / Change language"
         aria-label="Change language"
         aria-expanded={isOpen}
@@ -48,15 +48,15 @@ export const GroceryLanguageSwitcher: React.FC<{ minimal?: boolean }> = () => {
                 onClick={() => handleSelect(lang.id)}
                 className={`flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-xs font-medium ${
                   isSelected
-                    ? "bg-[#EAF8F1] text-[#007D48] font-semibold dark:bg-emerald-950/50 dark:text-emerald-300"
-                    : "text-[#172033] hover:bg-[#F8FAF9] dark:text-gray-200 dark:hover:bg-gray-700"
+                    ? "bg-[#DCE6DC] text-[#215431] font-semibold dark:bg-emerald-950/50 dark:text-emerald-300"
+                    : "text-[#1B281E] hover:bg-[#F8FAF9] dark:text-gray-200 dark:hover:bg-gray-700"
                 }`}
               >
                 <span className="flex h-4 w-4 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#E5E9ED]">
                   <Flag className="h-full w-full object-cover" />
                 </span>
                 <span className="truncate">{lang.name}</span>
-                {isSelected && <span className="ms-auto text-[11px] font-bold text-[#009B59]">✓</span>}
+                {isSelected && <span className="ms-auto text-[11px] font-bold text-[#2C6E40]">✓</span>}
               </button>
             );
           })}

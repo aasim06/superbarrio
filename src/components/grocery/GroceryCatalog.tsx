@@ -13,6 +13,12 @@ import { useLocale, useTranslations } from "next-intl";
 import { SearchIcon } from "@/icons";
 import { searchGroceryWithFuzzy } from "@/utils/fuzzySearch";
 import { ProductGridSkeleton } from "@/components/grocery/GrocerySkeleton";
+import {
+  CATEGORY_ACCORDION_META,
+  CATEGORY_LABELS,
+  findSubcategoryDef,
+} from "@/hooks/useVisibleCategories";
+import { ArrowLeft } from "lucide-react";
 
 const RecentlyViewedSection = dynamic(
   () => import("@/components/grocery/RecentlyViewedSection").then((m) => ({ default: m.RecentlyViewedSection ?? m.default })),
@@ -37,11 +43,15 @@ export const GroceryCatalog: React.FC = () => {
   const isEs = locale === "es";
   const {
     activeCategory,
+    setActiveCategory,
+    activeSubcategory,
+    setActiveSubcategory,
     searchQuery,
     setSearchQuery,
     sortBy,
     filterInStockOnly,
     filterOnSaleOnly,
+    setFilterOnSaleOnly,
   } = useGroceryCart();
 
   const [products, setProducts] = useState<GroceryProduct[]>(
@@ -56,7 +66,7 @@ export const GroceryCatalog: React.FC = () => {
 
   useEffect(() => {
     setVisibleCount(INITIAL_BATCH);
-  }, [activeCategory, searchQuery, sortBy, filterInStockOnly, filterOnSaleOnly]);
+  }, [activeCategory, activeSubcategory, searchQuery, sortBy, filterInStockOnly, filterOnSaleOnly]);
 
   useEffect(() => {
     setIsFiltering(true);
@@ -80,14 +90,19 @@ export const GroceryCatalog: React.FC = () => {
   }, []);
 
   const { filteredProducts, autoCorrection } = useMemo(() => {
+    const activeSubDef = findSubcategoryDef(activeCategory, activeSubcategory);
+
     let base = products.filter((product) => {
       const matchesCategory =
         activeCategory === "all" || product.category === activeCategory;
+      const matchesSub =
+        !activeSubDef ||
+        activeSubDef.pattern.test(`${product.name} ${product.nameEn || ""}`);
       const matchesStock = !filterInStockOnly || product.inStock;
       const matchesSale =
         !filterOnSaleOnly ||
         Boolean(product.originalPrice && product.originalPrice > product.price);
-      return matchesCategory && matchesStock && matchesSale;
+      return matchesCategory && matchesSub && matchesStock && matchesSale;
     });
 
     let didYouMean: string | undefined = undefined;
@@ -124,6 +139,7 @@ export const GroceryCatalog: React.FC = () => {
   }, [
     products,
     activeCategory,
+    activeSubcategory,
     searchQuery,
     sortBy,
     filterInStockOnly,
@@ -159,12 +175,23 @@ export const GroceryCatalog: React.FC = () => {
     };
   }, [hasMore, visibleCount, filteredProducts.length]);
 
-  return (
+    const isMobileBrowsingProducts =
+      activeCategory !== "all" || Boolean(searchQuery.trim()) || filterOnSaleOnly;
+
+    const handleBackToCategories = () => {
+      setFilterOnSaleOnly(false);
+      setActiveCategory("all");
+      setActiveSubcategory(null);
+      setSearchQuery("");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    return (
     <>
       <GroceryHeroBanner />
 
-      <div className="mx-auto w-full max-w-[1920px] px-3 py-3 sm:px-6 md:py-6 lg:px-8 xl:px-10 pb-28 md:pb-10">
-        {/* Sticky Category Bar */}
+      <div className="mx-auto w-full min-w-0 overflow-x-clip max-w-[1920px] px-3 pt-0 pb-12 sm:px-6 md:py-6 lg:px-8 xl:px-10 md:pb-10">
+        {/* Sticky Category Bar / Mobile Accordion Home */}
         <CategoryBar />
 
         {/* Calm Store Trust Highlights (Desktop/Tablet) */}
@@ -172,25 +199,96 @@ export const GroceryCatalog: React.FC = () => {
           <MarqueeStrip />
         </div>
 
-        {/* Products Catalog Grid */}
-        <div id="grocery-catalog" className="mt-3 sm:mt-6 scroll-mt-[178px] md:scroll-mt-[130px]">
+        {/* Products Catalog Grid (On mobile, shown ONLY when category/subcategory/search/offers is open) */}
+        <div
+          id="grocery-catalog"
+          className={`${
+            isMobileBrowsingProducts ? "block mt-3" : "hidden md:block"
+          } w-full min-w-0 sm:mt-6 scroll-mt-[114px] md:scroll-mt-[130px]`}
+        >
+          {/* Mobile Back to Categories + Subcategory Quick Tabs */}
+          {isMobileBrowsingProducts && (
+            <div className="md:hidden w-full min-w-0 mb-3 space-y-2.5 border-b border-[#7E9A80]/20 pb-3 dark:border-gray-800">
+              <div className="flex items-center justify-between gap-2">
+                <button
+                  id="mobile-back-to-categories-btn"
+                  type="button"
+                  onClick={handleBackToCategories}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-white/85 bg-white/90 px-3.5 py-1.5 text-xs font-semibold text-[#1B281E] shadow-[0_2px_10px_rgba(44,110,64,0.06)] hover:border-[#2C6E40] hover:text-[#2C6E40] dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5 text-[#2C6E40]" />
+                  <span>{isEs ? "Categorías" : "Categories"}</span>
+                </button>
+                <span className="truncate text-xs font-semibold text-[#2C6E40] dark:text-emerald-400">
+                  {searchQuery.trim()
+                    ? isEs
+                      ? "Resultados"
+                      : "Search Results"
+                    : filterOnSaleOnly
+                      ? isEs
+                        ? "Ofertas"
+                        : "Offers"
+                      : CATEGORY_LABELS[activeCategory]?.[isEs ? "es" : "en"]}
+                </span>
+              </div>
+
+              {activeCategory !== "all" &&
+                CATEGORY_ACCORDION_META[activeCategory]?.subcategories.length > 0 && (
+                  <div className="w-full max-w-full overflow-x-auto no-scrollbar pb-0.5">
+                    <div className="flex w-max items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setActiveSubcategory(null)}
+                        className={`shrink-0 rounded-full border px-3.5 py-1.5 text-[11px] font-semibold transition-colors ${
+                          activeSubcategory === null
+                            ? "border-[#2C6E40] bg-[#2C6E40] text-white"
+                            : "border-white/85 bg-white/90 text-[#1B281E] dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200"
+                        }`}
+                      >
+                        {isEs ? "Todo" : "All"}
+                      </button>
+                      {CATEGORY_ACCORDION_META[activeCategory].subcategories.map((sub) => (
+                        <button
+                          key={sub.id}
+                          type="button"
+                          onClick={() => setActiveSubcategory(sub.id)}
+                          className={`shrink-0 rounded-full border px-3.5 py-1.5 text-[11px] font-semibold transition-colors ${
+                            activeSubcategory === sub.id
+                              ? "border-[#2C6E40] bg-[#2C6E40] text-white"
+                              : "border-white/85 bg-white/90 text-[#1B281E] dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200"
+                          }`}
+                        >
+                          {sub.label[isEs ? "es" : "en"]}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+            </div>
+          )}
+
           {/* Section Heading */}
           <div className="flex items-center justify-between pb-2.5 sm:pb-3">
             <div>
-              <h3 className="text-lg sm:text-2xl font-bold tracking-tight text-[#172033] dark:text-white">
+              <h3 className="text-lg sm:text-2xl font-bold tracking-tight text-[#1B281E] dark:text-white">
                 {searchQuery
                   ? isEs
                     ? `Búsqueda: "${searchQuery}"`
                     : `Search: "${searchQuery}"`
+                  : findSubcategoryDef(activeCategory, activeSubcategory)
+                  ? findSubcategoryDef(activeCategory, activeSubcategory)!.label[
+                      isEs ? "es" : "en"
+                    ]
                   : filterOnSaleOnly && activeCategory === "all"
                   ? isEs
                     ? "Ofertas Especiales"
                     : "Special Offers"
                   : activeCategory === "all"
                   ? t("popularEssentials")
-                  : t("categoryItems")}
+                  : CATEGORY_LABELS[activeCategory]?.[isEs ? "es" : "en"] ||
+                    t("categoryItems")}
               </h3>
-              <p className="mt-0.5 text-xs text-[#6B7280] dark:text-gray-400">
+              <p className="mt-0.5 text-xs text-[#5A6B5C] dark:text-gray-400">
                 {t("showingItems", { count: filteredProducts.length })}
               </p>
             </div>
@@ -199,7 +297,7 @@ export const GroceryCatalog: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setSearchQuery("")}
-                className="h-9 rounded-lg border border-[#E5E9ED] bg-white px-3.5 text-xs font-medium text-[#172033] hover:border-[#009B59] hover:text-[#009B59] dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200"
+                className="h-9 rounded-full border border-white/85 bg-white/90 px-3.5 text-xs font-medium text-[#1B281E] hover:border-[#2C6E40] hover:text-[#2C6E40] dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200"
               >
                 {t("clearSearch")}
               </button>
@@ -317,14 +415,12 @@ export const GroceryCatalog: React.FC = () => {
           )}
         </div>
 
-        {/* Recently Viewed & Recommendations */}
-        <RecentlyViewedSection />
-
-        {/* Customer Testimonials */}
-        <TestimonialsSection />
-
-        {/* Newsletter */}
-        <NewsletterSection />
+        {/* Desktop/Tablet Storefront Sections (hidden on mobile Categories home) */}
+        <div className="hidden md:block">
+          <RecentlyViewedSection />
+          <TestimonialsSection />
+          <NewsletterSection />
+        </div>
       </div>
     </>
   );

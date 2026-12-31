@@ -111,7 +111,7 @@ export default function CustomerOrdersPage() {
     const st = (status || "placed").toLowerCase();
     if (st === "delivered" || st === "completed" || st === "entregado") {
       return (
-        <span className="inline-flex items-center gap-1 rounded-md border border-[#009B59]/20 bg-[#EAF8F1] px-2.5 py-0.5 text-[11px] font-semibold text-[#007D48] dark:border-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-300">
+        <span className="inline-flex items-center gap-1 rounded-md border border-[#2C6E40]/20 bg-[#DCE6DC] px-2.5 py-0.5 text-[11px] font-semibold text-[#215431] dark:border-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-300">
           <CheckCircle2 className="h-3 w-3" />
           {isEs ? "Entregado" : "Delivered"}
         </span>
@@ -142,7 +142,7 @@ export default function CustomerOrdersPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8FAF9] text-[#172033] dark:bg-[#0B1220] dark:text-white pb-24 pt-6 md:pb-16">
+    <div className="min-h-screen bg-[#F8FAF9] text-[#1B281E] dark:bg-[#0B1220] dark:text-white pb-24 pt-6 md:pb-16">
       <div className="mx-auto max-w-6xl px-3 sm:px-6">
         {/* Header Bar */}
         <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-[#E5E9ED] pb-4 dark:border-gray-800">
@@ -150,7 +150,7 @@ export default function CustomerOrdersPage() {
             <Link
               href="/"
               aria-label={isEs ? "Volver a la tienda" : "Back to store"}
-              className="flex h-10 w-10 items-center justify-center rounded-lg border border-[#E5E9ED] bg-white text-[#172033] hover:border-[#009B59] hover:text-[#009B59] dark:border-gray-800 dark:bg-gray-900 dark:text-gray-200"
+              className="flex h-10 w-10 items-center justify-center rounded-lg border border-[#E5E9ED] bg-white text-[#1B281E] hover:border-[#2C6E40] hover:text-[#2C6E40] dark:border-gray-800 dark:bg-gray-900 dark:text-gray-200"
             >
               <ArrowLeft className="h-4.5 w-4.5" />
             </Link>
@@ -172,7 +172,7 @@ export default function CustomerOrdersPage() {
 
           {user && (
             <div className="flex items-center gap-2.5 rounded-xl border border-[#E5E9ED] bg-white p-2 px-3 dark:border-gray-800 dark:bg-gray-900">
-              <div className="relative h-8 w-8 shrink-0 overflow-hidden rounded-full border border-[#009B59]">
+              <div className="relative h-8 w-8 shrink-0 overflow-hidden rounded-full border border-[#2C6E40]">
                 <img
                   src={user.photoURL || "/images/user/user-01.jpg"}
                   alt={user.displayName}
@@ -181,7 +181,7 @@ export default function CustomerOrdersPage() {
               </div>
               <div className="text-start">
                 <p className="text-xs font-semibold leading-tight">{user.displayName}</p>
-                <p className="text-[10px] font-medium text-[#009B59] dark:text-emerald-400">
+                <p className="text-[10px] font-medium text-[#2C6E40] dark:text-emerald-400">
                   {user.points || 250} {isEs ? "Puntos SuperBarrio" : "Reward Points"}
                 </p>
               </div>
@@ -191,13 +191,13 @@ export default function CustomerOrdersPage() {
 
         {/* Sign in banner */}
         {!user && (
-          <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#009B59]/25 bg-[#EAF8F1] p-4 dark:border-emerald-900/60 dark:bg-emerald-950/40">
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#2C6E40]/25 bg-[#DCE6DC] p-4 dark:border-emerald-900/60 dark:bg-emerald-950/40">
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#009B59] text-white">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#2C6E40] text-white">
                 <Sparkles className="h-5 w-5" />
               </div>
               <div>
-                <h4 className="text-sm font-bold text-[#172033] dark:text-white">
+                <h4 className="text-sm font-bold text-[#1B281E] dark:text-white">
                   {isEs
                     ? "Inicia sesión para guardar tus facturas"
                     : "Sign in to sync your order history"}
@@ -212,7 +212,7 @@ export default function CustomerOrdersPage() {
             <button
               type="button"
               onClick={() => setIsAuthModalOpen(true)}
-              className="inline-flex h-9 items-center gap-2 rounded-lg bg-[#009B59] hover:bg-[#007D48] px-4 text-xs font-semibold text-white cursor-pointer"
+              className="inline-flex h-9 items-center gap-2 rounded-lg bg-[#2C6E40] hover:bg-[#215431] px-4 text-xs font-semibold text-white cursor-pointer"
             >
               <LogIn className="h-3.5 w-3.5" />
               <span>{isEs ? "Iniciar Sesión" : "Sign In Now"}</span>
@@ -225,10 +225,10 @@ export default function CustomerOrdersPage() {
           <OrdersSkeleton />
         ) : orders.length === 0 ? (
           <div className="rounded-xl border border-[#E5E9ED] bg-white p-10 sm:p-12 text-center dark:border-gray-800 dark:bg-gray-900">
-            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-xl bg-[#EAF8F1] text-[#009B59] dark:bg-emerald-950/60 dark:text-emerald-400">
+            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-xl bg-[#DCE6DC] text-[#2C6E40] dark:bg-emerald-950/60 dark:text-emerald-400">
               <ShoppingBag className="h-8 w-8" />
             </div>
-            <h3 className="text-lg font-bold text-[#172033] dark:text-white">
+            <h3 className="text-lg font-bold text-[#1B281E] dark:text-white">
               {isEs ? "Aún no tienes pedidos realizados" : "No orders found yet"}
             </h3>
             <p className="mx-auto mt-1 max-w-sm text-xs text-[#6B7280] dark:text-gray-400">
@@ -238,7 +238,7 @@ export default function CustomerOrdersPage() {
             </p>
             <Link
               href="/"
-              className="mt-6 inline-flex h-10 items-center gap-2 rounded-lg bg-[#009B59] hover:bg-[#007D48] px-5 text-xs font-semibold text-white"
+              className="mt-6 inline-flex h-10 items-center gap-2 rounded-lg bg-[#2C6E40] hover:bg-[#215431] px-5 text-xs font-semibold text-white"
             >
               <ShoppingBag className="h-4 w-4" />
               <span>{isEs ? "Explorar Catálogo" : "Start Shopping"}</span>
@@ -277,12 +277,12 @@ export default function CustomerOrdersPage() {
                       onClick={() => setSelectedOrder(item)}
                       className={`w-full text-start cursor-pointer rounded-xl border p-4 transition-colors ${
                         isSelected
-                          ? "border-[#009B59] bg-white dark:border-emerald-500 dark:bg-gray-900"
-                          : "border-[#E5E9ED] bg-white hover:border-[#009B59]/50 dark:border-gray-800 dark:bg-gray-900"
+                          ? "border-[#2C6E40] bg-white dark:border-emerald-500 dark:bg-gray-900"
+                          : "border-[#E5E9ED] bg-white hover:border-[#2C6E40]/50 dark:border-gray-800 dark:bg-gray-900"
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-mono text-xs font-bold text-[#009B59] dark:text-emerald-400">
+                        <span className="font-mono text-xs font-bold text-[#2C6E40] dark:text-emerald-400">
                           #{item.orderId}
                         </span>
                         {getStatusBadge(item.status)}
@@ -290,7 +290,7 @@ export default function CustomerOrdersPage() {
 
                       <div className="mt-2.5 flex items-center justify-between text-xs">
                         <span className="text-[#6B7280] dark:text-gray-400">{dateStr}</span>
-                        <span className="font-bold text-[#172033] dark:text-white">
+                        <span className="font-bold text-[#1B281E] dark:text-white">
                           {formatPrice(item.total, locale)}
                         </span>
                       </div>
@@ -324,14 +324,14 @@ export default function CustomerOrdersPage() {
                       <span className="text-[11px] font-semibold uppercase tracking-wider text-[#6B7280] dark:text-gray-400">
                         {isEs ? "Detalles del Pedido" : "Order Details"}
                       </span>
-                      <h2 className="text-lg font-bold text-[#172033] dark:text-white">
+                      <h2 className="text-lg font-bold text-[#1B281E] dark:text-white">
                         {isEs ? "Pedido" : "Order"} #{selectedOrder.orderId}
                       </h2>
                     </div>
                     <button
                       type="button"
                       onClick={() => handleReorder(selectedOrder.items || [])}
-                      className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#009B59] bg-[#EAF8F1] px-3.5 text-xs font-semibold text-[#007D48] hover:bg-[#009B59] hover:text-white dark:bg-emerald-950/50 dark:text-emerald-300 cursor-pointer"
+                      className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#2C6E40] bg-[#DCE6DC] px-3.5 text-xs font-semibold text-[#215431] hover:bg-[#2C6E40] hover:text-white dark:bg-emerald-950/50 dark:text-emerald-300 cursor-pointer"
                     >
                       <RotateCcw className="h-3.5 w-3.5" />
                       <span>{isEs ? "Volver a pedir" : "Re-order Items"}</span>
@@ -362,8 +362,8 @@ export default function CustomerOrdersPage() {
 
                     return (
                       <div className="my-5 rounded-xl border border-[#E5E9ED] bg-[#F8FAF9] p-4 dark:border-gray-800 dark:bg-gray-800/50">
-                        <p className="mb-3 flex items-center gap-1.5 text-xs font-semibold text-[#172033] dark:text-white">
-                          <Truck className="h-4 w-4 text-[#009B59]" />
+                        <p className="mb-3 flex items-center gap-1.5 text-xs font-semibold text-[#1B281E] dark:text-white">
+                          <Truck className="h-4 w-4 text-[#2C6E40]" />
                           <span>{isEs ? "Estado del envío" : "Delivery progress"}</span>
                         </p>
                         <div className="grid grid-cols-4 gap-2 text-center">
@@ -374,7 +374,7 @@ export default function CustomerOrdersPage() {
                                 <div
                                   className={`flex h-7 w-7 items-center justify-center rounded-full ${
                                     done
-                                      ? "bg-[#009B59] text-white"
+                                      ? "bg-[#2C6E40] text-white"
                                       : "border border-[#E5E9ED] bg-white text-[#94A3B8] dark:border-gray-700 dark:bg-gray-900"
                                   }`}
                                 >
@@ -383,7 +383,7 @@ export default function CustomerOrdersPage() {
                                 <span
                                   className={`mt-1.5 text-[10px] font-semibold ${
                                     done
-                                      ? "text-[#007D48] dark:text-emerald-400"
+                                      ? "text-[#215431] dark:text-emerald-400"
                                       : "text-[#94A3B8]"
                                   }`}
                                 >
@@ -414,7 +414,7 @@ export default function CustomerOrdersPage() {
                               />
                             </div>
                             <div className="min-w-0">
-                              <p className="truncate text-xs font-semibold text-[#172033] dark:text-white">
+                              <p className="truncate text-xs font-semibold text-[#1B281E] dark:text-white">
                                 {isEs ? prod.name : prod.nameEn || prod.name}
                               </p>
                               <p className="text-[11px] text-[#6B7280] dark:text-gray-400">
@@ -422,7 +422,7 @@ export default function CustomerOrdersPage() {
                               </p>
                             </div>
                           </div>
-                          <span className="shrink-0 text-xs font-bold text-[#172033] dark:text-white">
+                          <span className="shrink-0 text-xs font-bold text-[#1B281E] dark:text-white">
                             {formatPrice(prod.price * prod.quantity, locale)}
                           </span>
                         </div>
@@ -436,15 +436,15 @@ export default function CustomerOrdersPage() {
                       <p className="text-[10px] font-bold uppercase tracking-wider text-[#6B7280] dark:text-gray-400">
                         {isEs ? "Dirección de entrega" : "Delivery Address"}
                       </p>
-                      <p className="mt-1 flex items-start gap-1.5 font-medium text-[#172033] dark:text-white">
-                        <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#009B59]" />
+                      <p className="mt-1 flex items-start gap-1.5 font-medium text-[#1B281E] dark:text-white">
+                        <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#2C6E40]" />
                         <span>
                           {selectedOrder.address ||
                             (isEs ? "Dirección en España" : "Spain Delivery Address")}
                         </span>
                       </p>
                       {selectedOrder.deliverySlot && (
-                        <p className="mt-1 text-[11px] text-[#009B59] dark:text-emerald-400">
+                        <p className="mt-1 text-[11px] text-[#2C6E40] dark:text-emerald-400">
                           {isEs ? "Franja" : "Slot"}: {selectedOrder.deliverySlot}
                         </p>
                       )}
@@ -453,13 +453,13 @@ export default function CustomerOrdersPage() {
                       <p className="text-[10px] font-bold uppercase tracking-wider text-[#6B7280] dark:text-gray-400">
                         {isEs ? "Pago y cliente" : "Payment & Customer"}
                       </p>
-                      <p className="mt-1 font-medium text-[#172033] dark:text-white">
+                      <p className="mt-1 font-medium text-[#1B281E] dark:text-white">
                         {selectedOrder.customerName}
                       </p>
                       <p className="text-[11px] text-[#6B7280] dark:text-gray-400">
                         {selectedOrder.phone}
                       </p>
-                      <p className="mt-1 font-medium text-[#009B59] dark:text-emerald-400">
+                      <p className="mt-1 font-medium text-[#2C6E40] dark:text-emerald-400">
                         {isEs ? "Método" : "Method"}: {getPaymentLabel(selectedOrder.paymentMethod)}
                       </p>
                     </div>
@@ -472,7 +472,7 @@ export default function CustomerOrdersPage() {
                       <span>{formatPrice(selectedOrder.subtotal, locale)}</span>
                     </div>
                     {selectedOrder.discount ? (
-                      <div className="flex justify-between font-medium text-[#009B59] dark:text-emerald-400">
+                      <div className="flex justify-between font-medium text-[#2C6E40] dark:text-emerald-400">
                         <span>
                           {isEs ? "Descuento" : "Discount"}{" "}
                           {selectedOrder.promoCode ? `(${selectedOrder.promoCode})` : ""}
@@ -490,9 +490,9 @@ export default function CustomerOrdersPage() {
                           : "Free"}
                       </span>
                     </div>
-                    <div className="flex justify-between border-t border-[#E5E9ED] pt-2.5 text-sm font-bold text-[#172033] dark:border-gray-800 dark:text-white">
+                    <div className="flex justify-between border-t border-[#E5E9ED] pt-2.5 text-sm font-bold text-[#1B281E] dark:border-gray-800 dark:text-white">
                       <span>{isEs ? "Total pagado" : "Total Paid"}</span>
-                      <span className="text-[#009B59] dark:text-emerald-400">
+                      <span className="text-[#2C6E40] dark:text-emerald-400">
                         {formatPrice(selectedOrder.total, locale)}
                       </span>
                     </div>

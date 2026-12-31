@@ -85,27 +85,27 @@ export const OrderSuccessView: React.FC = () => {
       case "bizum":
         return {
           label: "Bizum",
-          icon: <BoltIcon className="h-4 w-4 text-[#009B59]" />,
+          icon: <BoltIcon className="h-4 w-4 text-[#2C6E40]" />,
         };
       case "card":
         return {
           label: isEs ? "Tarjeta Bancaria (3D Secure)" : "Credit/Debit Card",
-          icon: <CreditCardIcon className="h-4 w-4 text-[#009B59]" />,
+          icon: <CreditCardIcon className="h-4 w-4 text-[#2C6E40]" />,
         };
       case "paypal":
         return {
           label: "PayPal",
-          icon: <span className="text-xs font-bold text-[#172033] dark:text-white">P</span>,
+          icon: <span className="text-xs font-bold text-[#1B281E] dark:text-white">P</span>,
         };
       case "apple_google":
         return {
           label: "Apple Pay / Google Pay",
-          icon: <span className="text-xs font-semibold text-[#172033] dark:text-white">Pay</span>,
+          icon: <span className="text-xs font-semibold text-[#1B281E] dark:text-white">Pay</span>,
         };
       case "khata":
         return {
           label: isEs ? "Crédito B2B / Mensual" : "B2B Credit Invoice",
-          icon: <CheckCircle2 className="h-4 w-4 text-[#009B59]" />,
+          icon: <CheckCircle2 className="h-4 w-4 text-[#2C6E40]" />,
         };
       case "cod":
       default:
@@ -113,7 +113,7 @@ export const OrderSuccessView: React.FC = () => {
           label: isEs
             ? "Efectivo al recibir"
             : "Cash on Delivery",
-          icon: <DollarLineIcon className="h-4 w-4 text-[#009B59]" />,
+          icon: <DollarLineIcon className="h-4 w-4 text-[#2C6E40]" />,
         };
     }
   };
@@ -162,17 +162,17 @@ export const OrderSuccessView: React.FC = () => {
       {/* ── DEDICATED A4 PRINT RECEIPT (Visible only when printing) ── */}
       <section
         aria-label={isEs ? "Comprobante de pedido" : "Order receipt"}
-        className="hidden print:block w-full bg-white text-[#172033]"
+        className="hidden print:block w-full bg-white text-[#1B281E]"
       >
         {/* Top Store & Receipt Metadata */}
         <div className="flex items-start justify-between border-b border-[#E5E9ED] pb-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#009B59] text-white">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#2C6E40] text-white">
               <LeafIcon className="h-5 w-5" />
             </div>
             <div>
-              <h1 className="text-lg font-bold tracking-tight text-[#172033]">
-                Super<span className="text-[#009B59]">Barrio</span>
+              <h1 className="text-lg font-bold tracking-tight text-[#1B281E]">
+                Super<span className="text-[#2C6E40]">Barrio</span>
               </h1>
               <p className="text-[11px] text-[#6B7280]">
                 SuperBarrio España S.L. · CIF: B-87654321
@@ -187,7 +187,7 @@ export const OrderSuccessView: React.FC = () => {
             <p className="text-[10px] font-semibold uppercase tracking-wider text-[#6B7280]">
               {isEs ? "Comprobante de Pedido" : "Order Receipt"}
             </p>
-            <p className="mt-0.5 text-base font-bold text-[#172033]">
+            <p className="mt-0.5 text-base font-bold text-[#1B281E]">
               #{orderId}
             </p>
             <p className="mt-0.5 text-[11px] text-[#6B7280]">
@@ -201,7 +201,7 @@ export const OrderSuccessView: React.FC = () => {
                   })
                 : new Date().toLocaleDateString(isEs ? "es-ES" : "en-US")}
             </p>
-            <span className="mt-1 inline-block rounded border border-[#009B59]/30 bg-[#EAF8F1] px-2 py-0.5 text-[10px] font-semibold text-[#007D48]">
+            <span className="mt-1 inline-block rounded border border-[#2C6E40]/30 bg-[#DCE6DC] px-2 py-0.5 text-[10px] font-semibold text-[#215431]">
               {isEs ? "Pedido Confirmado" : "Order Confirmed"}
             </span>
           </div>
@@ -213,9 +213,9 @@ export const OrderSuccessView: React.FC = () => {
             <p className="text-[10px] font-semibold uppercase tracking-wider text-[#6B7280]">
               {t("deliveryAddressTitle")}
             </p>
-            <p className="mt-1 text-xs font-bold text-[#172033]">{customerName}</p>
+            <p className="mt-1 text-xs font-bold text-[#1B281E]">{customerName}</p>
             <p className="mt-0.5 text-[11px] text-[#6B7280] leading-snug">{address}</p>
-            <p className="mt-1 text-[11px] font-medium text-[#172033]">
+            <p className="mt-1 text-[11px] font-medium text-[#1B281E]">
               {phone}
               {order?.email ? ` · ${order.email}` : ""}
             </p>
@@ -230,15 +230,15 @@ export const OrderSuccessView: React.FC = () => {
             <p className="text-[10px] font-semibold uppercase tracking-wider text-[#6B7280]">
               {isEs ? "Pago y Entrega" : "Payment & Delivery"}
             </p>
-            <p className="mt-1 text-xs font-bold text-[#172033]">{paymentInfo.label}</p>
-            <p className="mt-0.5 text-[11px] text-[#009B59] font-medium">
+            <p className="mt-1 text-xs font-bold text-[#1B281E]">{paymentInfo.label}</p>
+            <p className="mt-0.5 text-[11px] text-[#2C6E40] font-medium">
               {isEs ? "Estado: Confirmado" : "Status: Confirmed"}
             </p>
             <p className="mt-1 text-[11px] text-[#6B7280]">
               {slot} · 25–35 min
             </p>
             {order?.promoCode && (
-              <p className="mt-1 text-[10px] font-medium text-[#007D48]">
+              <p className="mt-1 text-[10px] font-medium text-[#215431]">
                 {isEs ? "Cupón aplicado:" : "Promo applied:"} {order.promoCode}
               </p>
             )}
@@ -264,15 +264,15 @@ export const OrderSuccessView: React.FC = () => {
                 return (
                   <tr key={item.id} className="break-inside-avoid">
                     <td className="py-2 px-3 text-[#6B7280]">{idx + 1}</td>
-                    <td className="py-2 px-3 font-medium text-[#172033]">{loc.name}</td>
+                    <td className="py-2 px-3 font-medium text-[#1B281E]">{loc.name}</td>
                     <td className="py-2 px-3 text-[#6B7280]">{loc.unit}</td>
-                    <td className="py-2 px-3 text-end font-medium text-[#172033]">
+                    <td className="py-2 px-3 text-end font-medium text-[#1B281E]">
                       {item.quantity}
                     </td>
                     <td className="py-2 px-3 text-end text-[#6B7280]">
                       {formatPrice(item.price, locale)}
                     </td>
-                    <td className="py-2 px-3 text-end font-semibold text-[#172033]">
+                    <td className="py-2 px-3 text-end font-semibold text-[#1B281E]">
                       {formatPrice(item.price * item.quantity, locale)}
                     </td>
                   </tr>
@@ -287,21 +287,21 @@ export const OrderSuccessView: React.FC = () => {
           <div className="w-64 rounded-lg border border-[#E5E9ED] bg-[#F8FAF9] p-3 space-y-1.5 text-xs text-[#6B7280]">
             <div className="flex justify-between">
               <span>{t("subtotal")}</span>
-              <span className="font-medium text-[#172033]">
+              <span className="font-medium text-[#1B281E]">
                 {formatPrice(subtotal, locale)}
               </span>
             </div>
             {discount > 0 && (
-              <div className="flex justify-between font-medium text-[#009B59]">
+              <div className="flex justify-between font-medium text-[#2C6E40]">
                 <span>{t("discount")}</span>
                 <span>-{formatPrice(discount, locale)}</span>
               </div>
             )}
             <div className="flex justify-between">
               <span>{t("delivery")}</span>
-              <span className="font-medium text-[#172033]">
+              <span className="font-medium text-[#1B281E]">
                 {deliveryFee === 0 ? (
-                  <span className="text-[#009B59]">{t("free")}</span>
+                  <span className="text-[#2C6E40]">{t("free")}</span>
                 ) : (
                   formatPrice(deliveryFee, locale)
                 )}
@@ -312,8 +312,8 @@ export const OrderSuccessView: React.FC = () => {
               <span>{formatPrice(vatAmount, locale)}</span>
             </div>
             <div className="flex items-baseline justify-between border-t border-[#E5E9ED] pt-2">
-              <span className="text-sm font-bold text-[#172033]">{t("total")}</span>
-              <span className="text-base font-bold text-[#009B59]">
+              <span className="text-sm font-bold text-[#1B281E]">{t("total")}</span>
+              <span className="text-base font-bold text-[#2C6E40]">
                 {formatPrice(total, locale)}
               </span>
             </div>
@@ -336,7 +336,7 @@ export const OrderSuccessView: React.FC = () => {
       <div className="mb-4">
         <Link
           href="/"
-          className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-[#6B7280] hover:text-[#009B59] dark:text-gray-400 dark:hover:text-emerald-400"
+          className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-[#6B7280] hover:text-[#2C6E40] dark:text-gray-400 dark:hover:text-emerald-400"
         >
           <ArrowLeft className="h-4 w-4 rtl:rotate-180" />
           <span>{tCheckout("backToStore")}</span>
@@ -348,18 +348,18 @@ export const OrderSuccessView: React.FC = () => {
         <div className="relative flex items-start justify-between">
           <div
             aria-hidden="true"
-            className="absolute top-4 start-8 end-8 h-[1px] bg-[#009B59]"
+            className="absolute top-4 start-8 end-8 h-[1px] bg-[#2C6E40]"
           />
           {checkoutSteps.map((step) => (
             <div key={step.number} className="relative z-10 flex w-28 sm:w-36 flex-col items-center text-center">
-              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#009B59] text-xs font-semibold text-white">
+              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#2C6E40] text-xs font-semibold text-white">
                 <Check className="h-4 w-4 stroke-[2.5]" />
               </div>
               <span
                 className={`mt-2 text-xs leading-tight ${
                   step.number === 3
-                    ? "font-semibold text-[#172033] dark:text-white"
-                    : "font-medium text-[#009B59] dark:text-emerald-400"
+                    ? "font-semibold text-[#1B281E] dark:text-white"
+                    : "font-medium text-[#2C6E40] dark:text-emerald-400"
                 }`}
               >
                 {step.label}
@@ -373,11 +373,11 @@ export const OrderSuccessView: React.FC = () => {
       <div className="overflow-hidden rounded-xl border border-[#E5E9ED] bg-white dark:border-gray-800 dark:bg-gray-900">
         {/* Top Confirmation Header */}
         <div className="border-b border-[#E5E9ED] px-6 py-8 text-center sm:px-10 sm:py-10 dark:border-gray-800">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#EAF8F1] text-[#009B59] dark:bg-emerald-950/60 dark:text-emerald-400">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#DCE6DC] text-[#2C6E40] dark:bg-emerald-950/60 dark:text-emerald-400">
             <Check className="h-7 w-7 stroke-[2.2]" />
           </div>
 
-          <h1 className="mt-4 text-2xl sm:text-3xl font-bold tracking-tight text-[#172033] dark:text-white">
+          <h1 className="mt-4 text-2xl sm:text-3xl font-bold tracking-tight text-[#1B281E] dark:text-white">
             {t("title")}
           </h1>
           <p className="mx-auto mt-2 max-w-lg text-xs sm:text-sm leading-relaxed text-[#6B7280] dark:text-gray-400">
@@ -389,13 +389,13 @@ export const OrderSuccessView: React.FC = () => {
             <span className="text-[#6B7280] dark:text-gray-400">
               {t("orderNumber")}:
             </span>
-            <span className="text-sm font-bold text-[#172033] dark:text-white">
+            <span className="text-sm font-bold text-[#1B281E] dark:text-white">
               #{orderId}
             </span>
             <button
               type="button"
               onClick={handleCopyOrderId}
-              className="ms-1 inline-flex items-center gap-1 rounded border border-[#E5E9ED] bg-white px-2 py-0.5 text-xs font-medium text-[#009B59] hover:border-[#009B59] dark:border-gray-600 dark:bg-gray-900"
+              className="ms-1 inline-flex items-center gap-1 rounded border border-[#E5E9ED] bg-white px-2 py-0.5 text-xs font-medium text-[#2C6E40] hover:border-[#2C6E40] dark:border-gray-600 dark:bg-gray-900"
             >
               <Copy className="h-3 w-3" />
               <span>{hasCopied ? t("copied") : t("copy")}</span>
@@ -411,8 +411,8 @@ export const OrderSuccessView: React.FC = () => {
               onClick={() => setActiveTab("current")}
               className={`h-9 rounded-lg px-4 text-xs font-medium ${
                 activeTab === "current"
-                  ? "bg-[#009B59] text-white"
-                  : "border border-[#E5E9ED] bg-white text-[#6B7280] hover:text-[#172033] dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300"
+                  ? "bg-[#2C6E40] text-white"
+                  : "border border-[#E5E9ED] bg-white text-[#6B7280] hover:text-[#1B281E] dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300"
               }`}
             >
               {t("tabCurrent")}
@@ -423,8 +423,8 @@ export const OrderSuccessView: React.FC = () => {
               onClick={() => setActiveTab("history")}
               className={`inline-flex h-9 items-center gap-1.5 rounded-lg px-4 text-xs font-medium ${
                 activeTab === "history"
-                  ? "bg-[#009B59] text-white"
-                  : "border border-[#E5E9ED] bg-white text-[#6B7280] hover:text-[#172033] dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300"
+                  ? "bg-[#2C6E40] text-white"
+                  : "border border-[#E5E9ED] bg-white text-[#6B7280] hover:text-[#1B281E] dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300"
               }`}
             >
               <Package className="h-3.5 w-3.5" />
@@ -437,16 +437,16 @@ export const OrderSuccessView: React.FC = () => {
         {activeTab === "current" && (
           <div className="p-5 sm:p-8 space-y-6">
             {/* Estimated Arrival Card */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-lg border border-[#E5E9ED] bg-[#EAF8F1]/60 p-4 dark:border-emerald-900 dark:bg-emerald-950/30">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-lg border border-[#E5E9ED] bg-[#DCE6DC]/60 p-4 dark:border-emerald-900 dark:bg-emerald-950/30">
               <div className="flex items-start gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#009B59] text-white">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#2C6E40] text-white">
                   <Truck className="h-5 w-5" />
                 </div>
                 <div>
-                  <span className="block text-[11px] font-medium uppercase tracking-wide text-[#007D48] dark:text-emerald-300">
+                  <span className="block text-[11px] font-medium uppercase tracking-wide text-[#215431] dark:text-emerald-300">
                     {t("estimatedArrival")}
                   </span>
-                  <h2 className="text-base font-bold text-[#172033] dark:text-white">
+                  <h2 className="text-base font-bold text-[#1B281E] dark:text-white">
                     {slot}
                   </h2>
                   <p className="mt-0.5 text-xs text-[#6B7280] dark:text-gray-400">
@@ -459,7 +459,7 @@ export const OrderSuccessView: React.FC = () => {
                 <span className="block text-[11px] text-[#6B7280] dark:text-gray-400">
                   {isEs ? "Tiempo estimado" : "Estimated window"}
                 </span>
-                <span className="text-sm font-bold text-[#009B59]">
+                <span className="text-sm font-bold text-[#2C6E40]">
                   25–35 min
                 </span>
               </div>
@@ -467,17 +467,17 @@ export const OrderSuccessView: React.FC = () => {
 
             {/* Order Status Stages */}
             <div className="rounded-lg border border-[#E5E9ED] bg-[#F8FAF9] p-5 dark:border-gray-800 dark:bg-gray-800/40">
-              <h3 className="text-sm font-semibold text-[#172033] dark:text-white">
+              <h3 className="text-sm font-semibold text-[#1B281E] dark:text-white">
                 {t("timelineTitle")}
               </h3>
 
               <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-4">
                 <div className="flex items-start gap-3 sm:flex-col sm:gap-2">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#009B59] text-white">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#2C6E40] text-white">
                     <Check className="h-4 w-4" />
                   </div>
                   <div>
-                    <h4 className="text-xs font-semibold text-[#172033] dark:text-white">
+                    <h4 className="text-xs font-semibold text-[#1B281E] dark:text-white">
                       {t("step1Title")}
                     </h4>
                     <p className="text-[11px] text-[#6B7280] dark:text-gray-400">
@@ -487,11 +487,11 @@ export const OrderSuccessView: React.FC = () => {
                 </div>
 
                 <div className="flex items-start gap-3 sm:flex-col sm:gap-2">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#009B59] bg-[#EAF8F1] text-[#009B59] dark:bg-emerald-950/60 dark:text-emerald-400">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#2C6E40] bg-[#DCE6DC] text-[#2C6E40] dark:bg-emerald-950/60 dark:text-emerald-400">
                     <Package className="h-4 w-4" />
                   </div>
                   <div>
-                    <h4 className="text-xs font-semibold text-[#009B59] dark:text-emerald-400">
+                    <h4 className="text-xs font-semibold text-[#2C6E40] dark:text-emerald-400">
                       {t("step2Title")}
                     </h4>
                     <p className="text-[11px] text-[#6B7280] dark:text-gray-400">
@@ -505,7 +505,7 @@ export const OrderSuccessView: React.FC = () => {
                     <Truck className="h-4 w-4" />
                   </div>
                   <div>
-                    <h4 className="text-xs font-medium text-[#172033] dark:text-white">
+                    <h4 className="text-xs font-medium text-[#1B281E] dark:text-white">
                       {t("step3Title")}
                     </h4>
                     <p className="text-[11px] text-[#6B7280] dark:text-gray-400">
@@ -519,7 +519,7 @@ export const OrderSuccessView: React.FC = () => {
                     <Home className="h-4 w-4" />
                   </div>
                   <div>
-                    <h4 className="text-xs font-medium text-[#172033] dark:text-white">
+                    <h4 className="text-xs font-medium text-[#1B281E] dark:text-white">
                       {t("step4Title")}
                     </h4>
                     <p className="text-[11px] text-[#6B7280] dark:text-gray-400">
@@ -533,10 +533,10 @@ export const OrderSuccessView: React.FC = () => {
             {/* Items & Breakdown */}
             <div className="rounded-lg border border-[#E5E9ED] bg-white p-5 dark:border-gray-800 dark:bg-gray-900">
               <div className="flex items-center justify-between border-b border-[#E5E9ED] pb-3 dark:border-gray-800">
-                <h3 className="text-sm font-bold text-[#172033] dark:text-white">
+                <h3 className="text-sm font-bold text-[#1B281E] dark:text-white">
                   {t("summaryTitle")} ({items.length})
                 </h3>
-                <span className="text-xs font-medium text-[#009B59]">
+                <span className="text-xs font-medium text-[#2C6E40]">
                   SuperBarrio España
                 </span>
               </div>
@@ -559,7 +559,7 @@ export const OrderSuccessView: React.FC = () => {
                           />
                         </div>
                         <div className="min-w-0">
-                          <h5 className="truncate text-sm font-medium text-[#172033] dark:text-white">
+                          <h5 className="truncate text-sm font-medium text-[#1B281E] dark:text-white">
                             {loc.name}
                           </h5>
                           <span className="text-xs text-[#6B7280] dark:text-gray-400">
@@ -568,7 +568,7 @@ export const OrderSuccessView: React.FC = () => {
                         </div>
                       </div>
 
-                      <span className="font-semibold text-[#172033] dark:text-white ms-3">
+                      <span className="font-semibold text-[#1B281E] dark:text-white ms-3">
                         {formatPrice(item.price * item.quantity, locale)}
                       </span>
                     </div>
@@ -579,13 +579,13 @@ export const OrderSuccessView: React.FC = () => {
               <div className="mt-4 space-y-2 border-t border-[#E5E9ED] pt-4 text-sm text-[#6B7280] dark:border-gray-800 dark:text-gray-400">
                 <div className="flex justify-between">
                   <span>{t("subtotal")}</span>
-                  <span className="font-medium text-[#172033] dark:text-white">
+                  <span className="font-medium text-[#1B281E] dark:text-white">
                     {formatPrice(subtotal, locale)}
                   </span>
                 </div>
 
                 {discount > 0 && (
-                  <div className="flex justify-between font-medium text-[#009B59]">
+                  <div className="flex justify-between font-medium text-[#2C6E40]">
                     <span>{t("discount")}</span>
                     <span>-{formatPrice(discount, locale)}</span>
                   </div>
@@ -593,9 +593,9 @@ export const OrderSuccessView: React.FC = () => {
 
                 <div className="flex justify-between">
                   <span>{t("delivery")}</span>
-                  <span className="font-medium text-[#172033] dark:text-white">
+                  <span className="font-medium text-[#1B281E] dark:text-white">
                     {deliveryFee === 0 ? (
-                      <span className="text-[#009B59]">{t("free")}</span>
+                      <span className="text-[#2C6E40]">{t("free")}</span>
                     ) : (
                       formatPrice(deliveryFee, locale)
                     )}
@@ -608,10 +608,10 @@ export const OrderSuccessView: React.FC = () => {
                 </div>
 
                 <div className="flex items-baseline justify-between border-t border-[#E5E9ED] pt-3 dark:border-gray-800">
-                  <span className="text-base font-bold text-[#172033] dark:text-white">
+                  <span className="text-base font-bold text-[#1B281E] dark:text-white">
                     {t("total")}
                   </span>
-                  <span className="text-xl font-bold text-[#009B59] dark:text-emerald-400">
+                  <span className="text-xl font-bold text-[#2C6E40] dark:text-emerald-400">
                     {formatPrice(total, locale)}
                   </span>
                 </div>
@@ -621,33 +621,33 @@ export const OrderSuccessView: React.FC = () => {
             {/* Delivery Address & Payment Method Info */}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="rounded-lg border border-[#E5E9ED] bg-[#F8FAF9] p-4 text-xs dark:border-gray-800 dark:bg-gray-800/40">
-                <div className="flex items-center gap-1.5 font-semibold text-[#172033] dark:text-white mb-2">
-                  <MapPin className="h-4 w-4 text-[#009B59]" />
+                <div className="flex items-center gap-1.5 font-semibold text-[#1B281E] dark:text-white mb-2">
+                  <MapPin className="h-4 w-4 text-[#2C6E40]" />
                   <span>{t("deliveryAddressTitle")}</span>
                 </div>
-                <p className="font-semibold text-[#172033] dark:text-gray-200">
+                <p className="font-semibold text-[#1B281E] dark:text-gray-200">
                   {customerName}
                 </p>
                 <p className="mt-0.5 text-[#6B7280] dark:text-gray-400">
                   {address}
                 </p>
-                <p className="mt-1 font-medium text-[#009B59]">{phone}</p>
+                <p className="mt-1 font-medium text-[#2C6E40]">{phone}</p>
               </div>
 
               <div className="rounded-lg border border-[#E5E9ED] bg-[#F8FAF9] p-4 text-xs dark:border-gray-800 dark:bg-gray-800/40">
-                <div className="flex items-center gap-1.5 font-semibold text-[#172033] dark:text-white mb-2">
-                  <CheckCircle2 className="h-4 w-4 text-[#009B59]" />
+                <div className="flex items-center gap-1.5 font-semibold text-[#1B281E] dark:text-white mb-2">
+                  <CheckCircle2 className="h-4 w-4 text-[#2C6E40]" />
                   <span>{t("paymentMethodTitle")}</span>
                 </div>
                 <div className="flex items-center gap-2 mt-1">
                   {paymentInfo.icon}
-                  <span className="font-semibold text-[#172033] dark:text-white">
+                  <span className="font-semibold text-[#1B281E] dark:text-white">
                     {paymentInfo.label}
                   </span>
                 </div>
                 <p className="mt-1 text-[#6B7280] dark:text-gray-400">
                   {isEs ? "Estado:" : "Status:"}{" "}
-                  <span className="font-medium text-[#009B59]">
+                  <span className="font-medium text-[#2C6E40]">
                     {isEs ? "Confirmado" : "Confirmed"}
                   </span>
                 </p>
@@ -658,7 +658,7 @@ export const OrderSuccessView: React.FC = () => {
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3 border-t border-[#E5E9ED] pt-5 dark:border-gray-800">
               <Link
                 href="/"
-                className="inline-flex h-11 w-full sm:w-auto items-center justify-center rounded-lg bg-[#009B59] hover:bg-[#007D48] px-6 text-sm font-medium text-white"
+                className="inline-flex h-11 w-full sm:w-auto items-center justify-center rounded-lg bg-[#2C6E40] hover:bg-[#215431] px-6 text-sm font-medium text-white"
               >
                 {t("continueShopping")}
               </Link>
@@ -667,16 +667,16 @@ export const OrderSuccessView: React.FC = () => {
                 href={getShareWhatsAppUrl()}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-11 w-full sm:w-auto items-center justify-center gap-2 rounded-lg border border-[#E5E9ED] bg-white hover:border-[#009B59] hover:text-[#009B59] px-5 text-sm font-medium text-[#172033] dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200"
+                className="inline-flex h-11 w-full sm:w-auto items-center justify-center gap-2 rounded-lg border border-[#E5E9ED] bg-white hover:border-[#2C6E40] hover:text-[#2C6E40] px-5 text-sm font-medium text-[#1B281E] dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200"
               >
-                <WhatsAppIcon className="h-4 w-4 fill-current text-[#009B59]" />
+                <WhatsAppIcon className="h-4 w-4 fill-current text-[#2C6E40]" />
                 <span>{t("shareWhatsApp")}</span>
               </a>
 
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="inline-flex h-11 w-full sm:w-auto items-center justify-center gap-2 rounded-lg border border-[#E5E9ED] bg-white hover:border-[#009B59] px-5 text-sm font-medium text-[#172033] dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200"
+                className="inline-flex h-11 w-full sm:w-auto items-center justify-center gap-2 rounded-lg border border-[#E5E9ED] bg-white hover:border-[#2C6E40] px-5 text-sm font-medium text-[#1B281E] dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200"
               >
                 <Printer className="h-4 w-4" />
                 <span>{t("printReceipt")}</span>
@@ -690,14 +690,14 @@ export const OrderSuccessView: React.FC = () => {
           <div className="p-5 sm:p-8 space-y-4">
             <div className="flex items-center justify-between border-b border-[#E5E9ED] pb-4 dark:border-gray-800">
               <div>
-                <h3 className="text-base font-bold text-[#172033] dark:text-white">
+                <h3 className="text-base font-bold text-[#1B281E] dark:text-white">
                   {isEs ? "Historial de Compras" : "Order History"}
                 </h3>
                 <p className="text-xs text-[#6B7280] dark:text-gray-400">
                   {isEs ? "Pedidos guardados en tu dispositivo" : "Orders saved on this browser"}
                 </p>
               </div>
-              <span className="rounded bg-[#EAF8F1] px-2.5 py-1 text-xs font-medium text-[#007D48] dark:bg-emerald-950/60 dark:text-emerald-300">
+              <span className="rounded bg-[#DCE6DC] px-2.5 py-1 text-xs font-medium text-[#215431] dark:bg-emerald-950/60 dark:text-emerald-300">
                 {pastOrders.length} {pastOrders.length === 1 ? "pedido" : "pedidos"}
               </span>
             </div>
@@ -729,10 +729,10 @@ export const OrderSuccessView: React.FC = () => {
                       <div className="flex flex-wrap items-center justify-between gap-3">
                         <div className="space-y-1">
                           <div className="flex items-center gap-2">
-                            <span className="text-sm font-bold text-[#009B59]">
+                            <span className="text-sm font-bold text-[#2C6E40]">
                               #{pOrder.orderId}
                             </span>
-                            <span className="rounded bg-[#EAF8F1] px-2 py-0.5 text-[11px] font-medium text-[#007D48] dark:bg-emerald-950 dark:text-emerald-300">
+                            <span className="rounded bg-[#DCE6DC] px-2 py-0.5 text-[11px] font-medium text-[#215431] dark:bg-emerald-950 dark:text-emerald-300">
                               {pOrder.status === "placed"
                                 ? "Recibido"
                                 : pOrder.status === "packing"
@@ -748,7 +748,7 @@ export const OrderSuccessView: React.FC = () => {
                         </div>
 
                         <div className="flex items-center gap-2.5">
-                          <span className="text-sm font-bold text-[#172033] dark:text-white">
+                          <span className="text-sm font-bold text-[#1B281E] dark:text-white">
                             {formatPrice(pOrder.total, locale)}
                           </span>
 
@@ -759,7 +759,7 @@ export const OrderSuccessView: React.FC = () => {
                                 isExpanded ? null : pOrder.orderId,
                               )
                             }
-                            className="h-9 rounded-lg border border-[#E5E9ED] bg-white px-3 text-xs font-medium text-[#172033] hover:border-[#009B59] dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+                            className="h-9 rounded-lg border border-[#E5E9ED] bg-white px-3 text-xs font-medium text-[#1B281E] hover:border-[#2C6E40] dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
                           >
                             {isExpanded ? t("hideDetails") : t("viewDetails")}
                           </button>
@@ -767,7 +767,7 @@ export const OrderSuccessView: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => handleReorder(pOrder)}
-                            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#009B59] hover:bg-[#007D48] px-3.5 text-xs font-medium text-white"
+                            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#2C6E40] hover:bg-[#215431] px-3.5 text-xs font-medium text-white"
                           >
                             <RefreshCw className="h-3.5 w-3.5" />
                             <span>{t("reorder")}</span>
@@ -791,7 +791,7 @@ export const OrderSuccessView: React.FC = () => {
                                       className="h-7 w-7 rounded border border-[#E5E9ED] object-cover"
                                     />
                                   )}
-                                  <span className="font-medium text-[#172033] dark:text-gray-200">
+                                  <span className="font-medium text-[#1B281E] dark:text-gray-200">
                                     {it.name} ({it.unit})
                                   </span>
                                 </div>
@@ -802,7 +802,7 @@ export const OrderSuccessView: React.FC = () => {
                             ))}
                           </div>
                           <div className="mt-2 flex items-center gap-1.5 text-xs text-[#6B7280] dark:text-gray-400">
-                            <MapPin className="h-3.5 w-3.5 text-[#009B59] shrink-0" />
+                            <MapPin className="h-3.5 w-3.5 text-[#2C6E40] shrink-0" />
                             <span>{pOrder.address}</span>
                           </div>
                         </div>

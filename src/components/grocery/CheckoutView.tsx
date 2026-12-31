@@ -113,7 +113,7 @@ export const CheckoutSkeleton: React.FC = () => {
             <div className="h-5 w-36 rounded bg-[#E5E9ED] dark:bg-gray-800" />
             <div className="h-4 w-16 rounded bg-[#E5E9ED] dark:bg-gray-800" />
           </div>
-          <div className="h-10 rounded-lg bg-[#EAF8F1] dark:bg-gray-800" />
+          <div className="h-10 rounded-lg bg-[#DCE6DC] dark:bg-gray-800" />
           <div className="space-y-3">
             {[1, 2].map((i) => (
               <div key={i} className="flex items-center justify-between py-2">
@@ -601,10 +601,10 @@ export const CheckoutView: React.FC = () => {
     return (
       <div className="mx-auto max-w-lg px-4 py-16 sm:px-6">
         <div className="rounded-xl border border-[#E5E9ED] bg-white p-8 sm:p-10 text-center dark:border-gray-800 dark:bg-gray-900">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-xl bg-[#EAF8F1] text-[#009B59] dark:bg-emerald-950/60 dark:text-emerald-400">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-xl bg-[#DCE6DC] text-[#2C6E40] dark:bg-emerald-950/60 dark:text-emerald-400">
             <ShoppingBag className="h-6 w-6" />
           </div>
-          <h2 className="mt-5 text-xl sm:text-2xl font-bold text-[#172033] dark:text-white">
+          <h2 className="mt-5 text-xl sm:text-2xl font-bold text-[#1B281E] dark:text-white">
             {t("emptyTitle")}
           </h2>
           <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-[#6B7280] dark:text-gray-400">
@@ -613,7 +613,7 @@ export const CheckoutView: React.FC = () => {
           <div className="mt-6 flex justify-center">
             <Link
               href="/"
-              className="inline-flex h-11 items-center gap-2 rounded-lg bg-[#009B59] hover:bg-[#007D48] px-6 text-sm font-medium text-white"
+              className="inline-flex h-11 items-center gap-2 rounded-lg bg-[#2C6E40] hover:bg-[#215431] px-6 text-sm font-medium text-white"
             >
               <ArrowLeft className="h-4 w-4 rtl:rotate-180" />
               <span>{t("startShopping")}</span>
@@ -629,13 +629,13 @@ export const CheckoutView: React.FC = () => {
   const totalProductUnits = cart.reduce((acc, item) => acc + item.quantity, 0);
 
   const inputBaseClass =
-    "mt-1.5 h-11 w-full rounded-lg border bg-white px-3.5 text-sm text-[#172033] placeholder-[#94A3B8] focus:outline-none dark:bg-gray-900 dark:text-white dark:placeholder-gray-500";
+    "mt-1.5 h-11 w-full rounded-lg border bg-white px-3.5 text-sm text-[#1B281E] placeholder-[#94A3B8] focus:outline-none dark:bg-gray-900 dark:text-white dark:placeholder-gray-500";
 
   const getFieldClass = (hasError: boolean) =>
     `${inputBaseClass} ${
       hasError
         ? "border-[#DC2626] focus:border-[#DC2626] dark:border-red-500"
-        : "border-[#E5E9ED] focus:border-[#009B59] dark:border-gray-700 dark:focus:border-emerald-500"
+        : "border-[#E5E9ED] focus:border-[#2C6E40] dark:border-gray-700 dark:focus:border-emerald-500"
     }`;
 
   const steps = [
@@ -648,8 +648,8 @@ export const CheckoutView: React.FC = () => {
   const renderOrderSummaryContent = () => (
     <>
       {/* Free Delivery Status Notice */}
-      <div className="mt-4 flex items-center gap-2.5 rounded-lg border border-[#009B59]/20 bg-[#EAF8F1] px-3.5 py-2.5 text-xs font-medium text-[#007D48] dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-300">
-        <Tag className="h-4 w-4 shrink-0 text-[#009B59]" />
+      <div className="mt-4 flex items-center gap-2.5 rounded-lg border border-[#2C6E40]/20 bg-[#DCE6DC] px-3.5 py-2.5 text-xs font-medium text-[#215431] dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-300">
+        <Tag className="h-4 w-4 shrink-0 text-[#2C6E40]" />
         <span>
           {amountNeededForFreeDelivery === 0
             ? t("summary.freeDeliveryGoal")
@@ -679,7 +679,7 @@ export const CheckoutView: React.FC = () => {
                   />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <h5 className="truncate text-sm font-medium text-[#172033] dark:text-white">
+                  <h5 className="truncate text-sm font-medium text-[#1B281E] dark:text-white">
                     {loc.name}
                   </h5>
                   <p className="text-xs text-[#6B7280] dark:text-gray-400">
@@ -690,7 +690,7 @@ export const CheckoutView: React.FC = () => {
 
               <div className="flex flex-col items-end gap-1.5 shrink-0">
                 <div className="flex items-center gap-2">
-                  <span className="text-sm font-semibold text-[#172033] dark:text-white">
+                  <span className="text-sm font-semibold text-[#1B281E] dark:text-white">
                     {formatPrice(item.price * item.quantity, locale)}
                   </span>
                   <button
@@ -709,18 +709,18 @@ export const CheckoutView: React.FC = () => {
                     type="button"
                     onClick={() => updateQuantity(item.id, item.quantity - 1)}
                     aria-label={`Disminuir cantidad de ${loc.name}`}
-                    className="flex h-full w-6 items-center justify-center text-xs font-medium text-[#6B7280] hover:text-[#009B59] dark:text-gray-300"
+                    className="flex h-full w-6 items-center justify-center text-xs font-medium text-[#6B7280] hover:text-[#2C6E40] dark:text-gray-300"
                   >
                     -
                   </button>
-                  <span className="w-6 text-center text-xs font-semibold text-[#172033] dark:text-white">
+                  <span className="w-6 text-center text-xs font-semibold text-[#1B281E] dark:text-white">
                     {item.quantity}
                   </span>
                   <button
                     type="button"
                     onClick={() => updateQuantity(item.id, item.quantity + 1)}
                     aria-label={`Aumentar cantidad de ${loc.name}`}
-                    className="flex h-full w-6 items-center justify-center text-xs font-medium text-[#6B7280] hover:text-[#009B59] dark:text-gray-300"
+                    className="flex h-full w-6 items-center justify-center text-xs font-medium text-[#6B7280] hover:text-[#2C6E40] dark:text-gray-300"
                   >
                     +
                   </button>
@@ -734,7 +734,7 @@ export const CheckoutView: React.FC = () => {
       {/* Promo Code Input */}
       <div className="mt-4 border-t border-[#E5E9ED] pt-4 dark:border-gray-800">
         {discountAmount > 0 ? (
-          <div className="flex items-center justify-between rounded-lg border border-[#009B59]/30 bg-[#EAF8F1] px-3 py-2 text-xs font-medium text-[#007D48] dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-300">
+          <div className="flex items-center justify-between rounded-lg border border-[#2C6E40]/30 bg-[#DCE6DC] px-3 py-2 text-xs font-medium text-[#215431] dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-300">
             <span>{promoCode} (20% OFF)</span>
             <button
               type="button"
@@ -763,12 +763,12 @@ export const CheckoutView: React.FC = () => {
                   }
                 }}
                 placeholder={t("summary.promoPlaceholder")}
-                className="h-10 flex-1 rounded-lg border border-[#E5E9ED] bg-white px-3 text-xs uppercase tracking-wide text-[#172033] placeholder-[#94A3B8] focus:border-[#009B59] focus:outline-none dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+                className="h-10 flex-1 rounded-lg border border-[#E5E9ED] bg-white px-3 text-xs uppercase tracking-wide text-[#1B281E] placeholder-[#94A3B8] focus:border-[#2C6E40] focus:outline-none dark:border-gray-700 dark:bg-gray-900 dark:text-white"
               />
               <button
                 type="button"
                 onClick={handleApplyCoupon}
-                className="h-10 rounded-lg border border-[#E5E9ED] bg-white px-4 text-xs font-medium text-[#172033] hover:border-[#009B59] hover:text-[#009B59] dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+                className="h-10 rounded-lg border border-[#E5E9ED] bg-white px-4 text-xs font-medium text-[#1B281E] hover:border-[#2C6E40] hover:text-[#2C6E40] dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
               >
                 {t("summary.apply")}
               </button>
@@ -784,13 +784,13 @@ export const CheckoutView: React.FC = () => {
       <div className="mt-4 space-y-2.5 border-t border-[#E5E9ED] pt-4 text-sm text-[#6B7280] dark:border-gray-800 dark:text-gray-400">
         <div className="flex justify-between">
           <span>{t("summary.subtotal")}</span>
-          <span className="font-medium text-[#172033] dark:text-white">
+          <span className="font-medium text-[#1B281E] dark:text-white">
             {formatPrice(subtotal, locale)}
           </span>
         </div>
 
         {discountAmount > 0 && (
-          <div className="flex justify-between font-medium text-[#009B59]">
+          <div className="flex justify-between font-medium text-[#2C6E40]">
             <span>{t("summary.discount")} (20%)</span>
             <span>-{formatPrice(discountAmount, locale)}</span>
           </div>
@@ -798,9 +798,9 @@ export const CheckoutView: React.FC = () => {
 
         <div className="flex justify-between">
           <span>{t("summary.delivery")}</span>
-          <span className="font-medium text-[#172033] dark:text-white">
+          <span className="font-medium text-[#1B281E] dark:text-white">
             {deliveryFee === 0 ? (
-              <span className="text-[#009B59]">{t("summary.free")}</span>
+              <span className="text-[#2C6E40]">{t("summary.free")}</span>
             ) : (
               formatPrice(deliveryFee, locale)
             )}
@@ -813,10 +813,10 @@ export const CheckoutView: React.FC = () => {
         </div>
 
         <div className="flex items-baseline justify-between border-t border-[#E5E9ED] pt-4 dark:border-gray-800">
-          <span className="text-base font-bold text-[#172033] dark:text-white">
+          <span className="text-base font-bold text-[#1B281E] dark:text-white">
             {t("summary.total")}
           </span>
-          <span className="text-2xl font-bold text-[#009B59] dark:text-emerald-400">
+          <span className="text-2xl font-bold text-[#2C6E40] dark:text-emerald-400">
             {formatPrice(total, locale)}
           </span>
         </div>
@@ -830,7 +830,7 @@ export const CheckoutView: React.FC = () => {
       <div className="mb-4 flex items-center justify-between print:hidden">
         <Link
           href="/"
-          className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-[#6B7280] hover:text-[#009B59] dark:text-gray-400 dark:hover:text-emerald-400"
+          className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-[#6B7280] hover:text-[#2C6E40] dark:text-gray-400 dark:hover:text-emerald-400"
         >
           <ArrowLeft className="h-4 w-4 rtl:rotate-180" />
           <span>{t("backToStore")}</span>
@@ -853,7 +853,7 @@ export const CheckoutView: React.FC = () => {
           {/* Active horizontal connector */}
           <div
             aria-hidden="true"
-            className="absolute top-4 start-8 h-[1px] bg-[#009B59]"
+            className="absolute top-4 start-8 h-[1px] bg-[#2C6E40]"
             style={{
               width: checkoutStep === 1 ? "0%" : "calc(50% - 1rem)",
             }}
@@ -876,7 +876,7 @@ export const CheckoutView: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setCheckoutStep(1)}
-                    className="flex h-8 w-8 items-center justify-center rounded-full bg-[#009B59] text-xs font-semibold text-white cursor-pointer"
+                    className="flex h-8 w-8 items-center justify-center rounded-full bg-[#2C6E40] text-xs font-semibold text-white cursor-pointer"
                     aria-label={step.label}
                   >
                     {circleContent}
@@ -885,7 +885,7 @@ export const CheckoutView: React.FC = () => {
                   <div
                     className={`flex h-8 w-8 items-center justify-center rounded-full text-xs font-semibold ${
                       isCompleted || isActive
-                        ? "bg-[#009B59] text-white"
+                        ? "bg-[#2C6E40] text-white"
                         : "border border-[#E5E9ED] bg-white text-[#94A3B8] dark:border-gray-700 dark:bg-gray-900 dark:text-gray-500"
                     }`}
                   >
@@ -896,9 +896,9 @@ export const CheckoutView: React.FC = () => {
                 <span
                   className={`mt-2 text-xs leading-tight ${
                     isActive
-                      ? "font-semibold text-[#172033] dark:text-white"
+                      ? "font-semibold text-[#1B281E] dark:text-white"
                       : isCompleted
-                      ? "font-medium text-[#009B59] dark:text-emerald-400"
+                      ? "font-medium text-[#2C6E40] dark:text-emerald-400"
                       : "font-normal text-[#94A3B8] dark:text-gray-500"
                   }`}
                 >
@@ -916,17 +916,17 @@ export const CheckoutView: React.FC = () => {
           <button
             type="button"
             onClick={() => setIsMobileSummaryOpen((prev) => !prev)}
-            className="flex w-full items-center justify-between px-4 py-3.5 text-sm font-medium text-[#172033] dark:text-white"
+            className="flex w-full items-center justify-between px-4 py-3.5 text-sm font-medium text-[#1B281E] dark:text-white"
             aria-expanded={isMobileSummaryOpen}
           >
             <div className="flex items-center gap-2">
-              <CartIcon className="h-4 w-4 text-[#009B59]" />
+              <CartIcon className="h-4 w-4 text-[#2C6E40]" />
               <span>
                 {t("summary.title")} ({totalProductUnits})
               </span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="font-bold text-[#009B59]">
+              <span className="font-bold text-[#2C6E40]">
                 {formatPrice(total, locale)}
               </span>
               {isMobileSummaryOpen ? (
@@ -953,11 +953,11 @@ export const CheckoutView: React.FC = () => {
             {checkoutStep === 1 && (
               <div className="rounded-xl border border-[#E5E9ED] bg-white p-5 sm:p-8 dark:border-gray-800 dark:bg-gray-900">
                 <div className="flex items-start gap-3 pb-5 border-b border-[#E5E9ED] dark:border-gray-800">
-                  <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#EAF8F1] text-[#009B59] dark:bg-emerald-950/60 dark:text-emerald-400">
+                  <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#DCE6DC] text-[#2C6E40] dark:bg-emerald-950/60 dark:text-emerald-400">
                     <Home className="h-4.5 w-4.5" />
                   </div>
                   <div>
-                    <h1 className="text-xl font-bold tracking-tight text-[#172033] dark:text-white">
+                    <h1 className="text-xl font-bold tracking-tight text-[#1B281E] dark:text-white">
                       {t("deliverySection.title")}
                     </h1>
                     <p className="mt-0.5 text-xs sm:text-sm text-[#6B7280] dark:text-gray-400">
@@ -971,7 +971,7 @@ export const CheckoutView: React.FC = () => {
                   <div>
                     <label
                       htmlFor="checkout-fullName"
-                      className="block text-xs font-medium text-[#172033] dark:text-gray-200"
+                      className="block text-xs font-medium text-[#1B281E] dark:text-gray-200"
                     >
                       {t("deliverySection.fullName")}
                     </label>
@@ -999,7 +999,7 @@ export const CheckoutView: React.FC = () => {
                   <div>
                     <label
                       htmlFor="checkout-email"
-                      className="block text-xs font-medium text-[#172033] dark:text-gray-200"
+                      className="block text-xs font-medium text-[#1B281E] dark:text-gray-200"
                     >
                       {t("deliverySection.email")}
                     </label>
@@ -1027,7 +1027,7 @@ export const CheckoutView: React.FC = () => {
                   <div className="sm:col-span-2">
                     <label
                       htmlFor="checkout-phone"
-                      className="block text-xs font-medium text-[#172033] dark:text-gray-200"
+                      className="block text-xs font-medium text-[#1B281E] dark:text-gray-200"
                     >
                       {t("deliverySection.phone")}
                     </label>
@@ -1035,10 +1035,10 @@ export const CheckoutView: React.FC = () => {
                       className={`mt-1.5 flex h-11 w-full items-center overflow-hidden rounded-lg border bg-white dark:bg-gray-900 ${
                         formErrors.phone
                           ? "border-[#DC2626] dark:border-red-500"
-                          : "border-[#E5E9ED] focus-within:border-[#009B59] dark:border-gray-700"
+                          : "border-[#E5E9ED] focus-within:border-[#2C6E40] dark:border-gray-700"
                       }`}
                     >
-                      <span className="flex h-full shrink-0 items-center gap-1.5 border-e border-[#E5E9ED] px-3 text-xs font-medium text-[#172033] dark:border-gray-700 dark:text-gray-200">
+                      <span className="flex h-full shrink-0 items-center gap-1.5 border-e border-[#E5E9ED] px-3 text-xs font-medium text-[#1B281E] dark:border-gray-700 dark:text-gray-200">
                         <EsFlagIcon className="h-3.5 w-4.5 rounded-[2px] object-cover" />
                         <span>+34</span>
                       </span>
@@ -1058,7 +1058,7 @@ export const CheckoutView: React.FC = () => {
                           )
                         }
                         placeholder={t("deliverySection.phonePlaceholder")}
-                        className="h-full w-full bg-transparent px-3.5 text-sm text-[#172033] placeholder-[#94A3B8] focus:outline-none dark:text-white dark:placeholder-gray-500"
+                        className="h-full w-full bg-transparent px-3.5 text-sm text-[#1B281E] placeholder-[#94A3B8] focus:outline-none dark:text-white dark:placeholder-gray-500"
                       />
                     </div>
                     {formErrors.phone ? (
@@ -1076,7 +1076,7 @@ export const CheckoutView: React.FC = () => {
                   <div className="sm:col-span-2">
                     <label
                       htmlFor="checkout-street"
-                      className="block text-xs font-medium text-[#172033] dark:text-gray-200"
+                      className="block text-xs font-medium text-[#1B281E] dark:text-gray-200"
                     >
                       {t("deliverySection.street")}
                     </label>
@@ -1104,7 +1104,7 @@ export const CheckoutView: React.FC = () => {
                   <div>
                     <label
                       htmlFor="checkout-apartment"
-                      className="block text-xs font-medium text-[#172033] dark:text-gray-200"
+                      className="block text-xs font-medium text-[#1B281E] dark:text-gray-200"
                     >
                       {t("deliverySection.apartment")}
                     </label>
@@ -1122,7 +1122,7 @@ export const CheckoutView: React.FC = () => {
                   <div>
                     <label
                       htmlFor="checkout-postalCode"
-                      className="block text-xs font-medium text-[#172033] dark:text-gray-200"
+                      className="block text-xs font-medium text-[#1B281E] dark:text-gray-200"
                     >
                       {t("deliverySection.postalCode")}
                     </label>
@@ -1166,8 +1166,8 @@ export const CheckoutView: React.FC = () => {
                           }}
                           className={`rounded-md border px-2 py-0.5 text-[11px] font-medium ${
                             formData.postalCode === cp
-                              ? "border-[#009B59] bg-[#EAF8F1] text-[#007D48] dark:border-emerald-500 dark:bg-emerald-950/60 dark:text-emerald-300"
-                              : "border-[#E5E9ED] bg-[#F8FAF9] text-[#475569] hover:border-[#009B59] dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300"
+                              ? "border-[#2C6E40] bg-[#DCE6DC] text-[#215431] dark:border-emerald-500 dark:bg-emerald-950/60 dark:text-emerald-300"
+                              : "border-[#E5E9ED] bg-[#F8FAF9] text-[#475569] hover:border-[#2C6E40] dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300"
                           }`}
                         >
                           {cp}
@@ -1180,7 +1180,7 @@ export const CheckoutView: React.FC = () => {
                   <div>
                     <label
                       htmlFor="checkout-city"
-                      className="block text-xs font-medium text-[#172033] dark:text-gray-200"
+                      className="block text-xs font-medium text-[#1B281E] dark:text-gray-200"
                     >
                       {t("deliverySection.city")}
                     </label>
@@ -1208,7 +1208,7 @@ export const CheckoutView: React.FC = () => {
                   <div>
                     <label
                       htmlFor="checkout-province"
-                      className="block text-xs font-medium text-[#172033] dark:text-gray-200"
+                      className="block text-xs font-medium text-[#1B281E] dark:text-gray-200"
                     >
                       {t("deliverySection.province")}
                     </label>
@@ -1229,7 +1229,7 @@ export const CheckoutView: React.FC = () => {
                   <div className="sm:col-span-2">
                     <label
                       htmlFor="checkout-notes"
-                      className="block text-xs font-medium text-[#172033] dark:text-gray-200"
+                      className="block text-xs font-medium text-[#1B281E] dark:text-gray-200"
                     >
                       {t("deliverySection.instructions")}
                     </label>
@@ -1250,7 +1250,7 @@ export const CheckoutView: React.FC = () => {
                         type="checkbox"
                         checked={formData.saveData}
                         onChange={(e) => handleFieldChange("saveData", e.target.checked)}
-                        className="h-4 w-4 rounded border-[#E5E9ED] accent-[#009B59]"
+                        className="h-4 w-4 rounded border-[#E5E9ED] accent-[#2C6E40]"
                       />
                       <span>{t("deliverySection.saveData")}</span>
                     </label>
@@ -1260,7 +1260,7 @@ export const CheckoutView: React.FC = () => {
                         type="checkbox"
                         checked={formData.createAccount}
                         onChange={(e) => handleFieldChange("createAccount", e.target.checked)}
-                        className="h-4 w-4 rounded border-[#E5E9ED] accent-[#009B59]"
+                        className="h-4 w-4 rounded border-[#E5E9ED] accent-[#2C6E40]"
                       />
                       <span>{t("deliverySection.createAccount")}</span>
                     </label>
@@ -1272,7 +1272,7 @@ export const CheckoutView: React.FC = () => {
                   <button
                     type="button"
                     onClick={handleContinueToPayment}
-                    className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#009B59] hover:bg-[#007D48] px-5 text-sm font-medium text-white"
+                    className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#2C6E40] hover:bg-[#215431] px-5 text-sm font-medium text-white"
                   >
                     <span>{t("summary.continueToPayment")}</span>
                     <ArrowRight className="h-4 w-4 rtl:rotate-180" />
@@ -1282,9 +1282,9 @@ export const CheckoutView: React.FC = () => {
                     href={getWhatsAppOrderUrl()}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-[#E5E9ED] bg-white hover:border-[#009B59] hover:text-[#009B59] px-4 text-sm font-medium text-[#172033] dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200"
+                    className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-[#E5E9ED] bg-white hover:border-[#2C6E40] hover:text-[#2C6E40] px-4 text-sm font-medium text-[#1B281E] dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200"
                   >
-                    <WhatsAppIcon className="h-4 w-4 fill-current text-[#009B59]" />
+                    <WhatsAppIcon className="h-4 w-4 fill-current text-[#2C6E40]" />
                     <span>{t("summary.orderViaWhatsApp")}</span>
                   </a>
                 </div>
@@ -1299,7 +1299,7 @@ export const CheckoutView: React.FC = () => {
                     <p className="text-xs font-medium text-[#6B7280] dark:text-gray-400">
                       {t("deliverySection.title")}
                     </p>
-                    <p className="mt-0.5 text-sm font-semibold text-[#172033] dark:text-white">
+                    <p className="mt-0.5 text-sm font-semibold text-[#1B281E] dark:text-white">
                       {formData.fullName}
                     </p>
                     <p className="text-xs text-[#6B7280] dark:text-gray-400">
@@ -1313,7 +1313,7 @@ export const CheckoutView: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setCheckoutStep(1)}
-                    className="shrink-0 text-xs font-medium text-[#009B59] hover:underline"
+                    className="shrink-0 text-xs font-medium text-[#2C6E40] hover:underline"
                   >
                     {isEs ? "Cambiar" : t("summary.edit")}
                   </button>
@@ -1322,10 +1322,10 @@ export const CheckoutView: React.FC = () => {
                 {/* Delivery Slot Quick Chips */}
                 <div className="rounded-xl border border-[#E5E9ED] bg-white p-4 sm:p-5 dark:border-gray-800 dark:bg-gray-900">
                   <div className="flex items-center justify-between gap-2 mb-3">
-                    <h2 className="text-sm font-bold text-[#172033] dark:text-white">
+                    <h2 className="text-sm font-bold text-[#1B281E] dark:text-white">
                       {t("slotSection.title")}
                     </h2>
-                    <span className="text-[11px] font-medium text-[#009B59]">
+                    <span className="text-[11px] font-medium text-[#2C6E40]">
                       Valencia · {isEs ? "Envío refrigerado" : "Cold delivery"}
                     </span>
                   </div>
@@ -1344,8 +1344,8 @@ export const CheckoutView: React.FC = () => {
                           onClick={() => setSelectedDeliverySlot(slot.id)}
                           className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-xs font-medium ${
                             active
-                              ? "border-[#009B59] bg-[#009B59] text-white"
-                              : "border-[#E5E9ED] bg-[#F8FAF9] text-[#172033] hover:border-[#009B59] dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+                              ? "border-[#2C6E40] bg-[#2C6E40] text-white"
+                              : "border-[#E5E9ED] bg-[#F8FAF9] text-[#1B281E] hover:border-[#2C6E40] dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
                           }`}
                         >
                           {active && <span>✓</span>}
@@ -1359,7 +1359,7 @@ export const CheckoutView: React.FC = () => {
                 {/* Payment Method Selection Card */}
                 <div className="rounded-xl border border-[#E5E9ED] bg-white p-5 sm:p-8 dark:border-gray-800 dark:bg-gray-900">
                   <div className="pb-5 border-b border-[#E5E9ED] dark:border-gray-800">
-                    <h1 className="text-xl font-bold tracking-tight text-[#172033] dark:text-white">
+                    <h1 className="text-xl font-bold tracking-tight text-[#1B281E] dark:text-white">
                       {t("paymentSection.title")}
                     </h1>
                     <p className="mt-0.5 text-xs sm:text-sm text-[#6B7280] dark:text-gray-400">
@@ -1382,17 +1382,17 @@ export const CheckoutView: React.FC = () => {
                       }}
                       className={`flex cursor-pointer items-center justify-between gap-3 rounded-lg border p-3.5 ${
                         paymentMethod === "card"
-                          ? "border-[#009B59] bg-[#EAF8F1]/60 dark:border-emerald-500 dark:bg-emerald-950/30"
-                          : "border-[#E5E9ED] bg-white hover:border-[#009B59]/50 dark:border-gray-700 dark:bg-gray-900"
+                          ? "border-[#2C6E40] bg-[#DCE6DC]/60 dark:border-emerald-500 dark:bg-emerald-950/30"
+                          : "border-[#E5E9ED] bg-white hover:border-[#2C6E40]/50 dark:border-gray-700 dark:bg-gray-900"
                       }`}
                     >
                       <div className="flex items-center gap-3 min-w-0 flex-1">
-                        <div className="flex h-9 w-11 shrink-0 items-center justify-center rounded-md border border-[#E5E9ED] bg-white text-[#172033] dark:border-gray-700 dark:bg-gray-800 dark:text-white">
+                        <div className="flex h-9 w-11 shrink-0 items-center justify-center rounded-md border border-[#E5E9ED] bg-white text-[#1B281E] dark:border-gray-700 dark:bg-gray-800 dark:text-white">
                           <CreditCardIcon className="h-4.5 w-4.5" />
                         </div>
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="text-sm font-semibold text-[#172033] dark:text-white">
+                            <span className="text-sm font-semibold text-[#1B281E] dark:text-white">
                               {t("paymentSection.card")}
                             </span>
                             <span className="inline-flex items-center gap-1.5">
@@ -1408,7 +1408,7 @@ export const CheckoutView: React.FC = () => {
                       <span
                         className={`flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-full border ${
                           paymentMethod === "card"
-                            ? "border-[#009B59] bg-[#009B59]"
+                            ? "border-[#2C6E40] bg-[#2C6E40]"
                             : "border-[#CBD5E1] bg-white dark:border-gray-600 dark:bg-gray-800"
                         }`}
                       >
@@ -1432,8 +1432,8 @@ export const CheckoutView: React.FC = () => {
                       }}
                       className={`flex cursor-pointer items-center justify-between gap-3 rounded-lg border p-3.5 ${
                         paymentMethod === "bizum"
-                          ? "border-[#009B59] bg-[#EAF8F1]/60 dark:border-emerald-500 dark:bg-emerald-950/30"
-                          : "border-[#E5E9ED] bg-white hover:border-[#009B59]/50 dark:border-gray-700 dark:bg-gray-900"
+                          ? "border-[#2C6E40] bg-[#DCE6DC]/60 dark:border-emerald-500 dark:bg-emerald-950/30"
+                          : "border-[#E5E9ED] bg-white hover:border-[#2C6E40]/50 dark:border-gray-700 dark:bg-gray-900"
                       }`}
                     >
                       <div className="flex items-center gap-3 min-w-0 flex-1">
@@ -1441,7 +1441,7 @@ export const CheckoutView: React.FC = () => {
                           <BizumLogo className="h-3.5 w-auto" />
                         </div>
                         <div className="min-w-0 flex-1">
-                          <span className="text-sm font-semibold text-[#172033] dark:text-white">
+                          <span className="text-sm font-semibold text-[#1B281E] dark:text-white">
                             {t("paymentSection.bizum")}
                           </span>
                           <p className="mt-0.5 text-xs text-[#6B7280] dark:text-gray-400">
@@ -1452,7 +1452,7 @@ export const CheckoutView: React.FC = () => {
                       <span
                         className={`flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-full border ${
                           paymentMethod === "bizum"
-                            ? "border-[#009B59] bg-[#009B59]"
+                            ? "border-[#2C6E40] bg-[#2C6E40]"
                             : "border-[#CBD5E1] bg-white dark:border-gray-600 dark:bg-gray-800"
                         }`}
                       >
@@ -1476,8 +1476,8 @@ export const CheckoutView: React.FC = () => {
                       }}
                       className={`flex cursor-pointer items-center justify-between gap-3 rounded-lg border p-3.5 ${
                         paymentMethod === "paypal"
-                          ? "border-[#009B59] bg-[#EAF8F1]/60 dark:border-emerald-500 dark:bg-emerald-950/30"
-                          : "border-[#E5E9ED] bg-white hover:border-[#009B59]/50 dark:border-gray-700 dark:bg-gray-900"
+                          ? "border-[#2C6E40] bg-[#DCE6DC]/60 dark:border-emerald-500 dark:bg-emerald-950/30"
+                          : "border-[#E5E9ED] bg-white hover:border-[#2C6E40]/50 dark:border-gray-700 dark:bg-gray-900"
                       }`}
                     >
                       <div className="flex items-center gap-3 min-w-0 flex-1">
@@ -1485,7 +1485,7 @@ export const CheckoutView: React.FC = () => {
                           <PayPalLogo className="h-3.5 w-auto" />
                         </div>
                         <div className="min-w-0 flex-1">
-                          <span className="text-sm font-semibold text-[#172033] dark:text-white">
+                          <span className="text-sm font-semibold text-[#1B281E] dark:text-white">
                             {t("paymentSection.paypal")}
                           </span>
                           <p className="mt-0.5 text-xs text-[#6B7280] dark:text-gray-400">
@@ -1496,7 +1496,7 @@ export const CheckoutView: React.FC = () => {
                       <span
                         className={`flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-full border ${
                           paymentMethod === "paypal"
-                            ? "border-[#009B59] bg-[#009B59]"
+                            ? "border-[#2C6E40] bg-[#2C6E40]"
                             : "border-[#CBD5E1] bg-white dark:border-gray-600 dark:bg-gray-800"
                         }`}
                       >
@@ -1520,16 +1520,16 @@ export const CheckoutView: React.FC = () => {
                       }}
                       className={`flex cursor-pointer items-center justify-between gap-3 rounded-lg border p-3.5 ${
                         paymentMethod === "apple_google"
-                          ? "border-[#009B59] bg-[#EAF8F1]/60 dark:border-emerald-500 dark:bg-emerald-950/30"
-                          : "border-[#E5E9ED] bg-white hover:border-[#009B59]/50 dark:border-gray-700 dark:bg-gray-900"
+                          ? "border-[#2C6E40] bg-[#DCE6DC]/60 dark:border-emerald-500 dark:bg-emerald-950/30"
+                          : "border-[#E5E9ED] bg-white hover:border-[#2C6E40]/50 dark:border-gray-700 dark:bg-gray-900"
                       }`}
                     >
                       <div className="flex items-center gap-3 min-w-0 flex-1">
-                        <div className="flex h-9 w-11 shrink-0 items-center justify-center rounded-md border border-[#E5E9ED] bg-white text-[#172033] dark:border-gray-700 dark:bg-gray-800 dark:text-white">
+                        <div className="flex h-9 w-11 shrink-0 items-center justify-center rounded-md border border-[#E5E9ED] bg-white text-[#1B281E] dark:border-gray-700 dark:bg-gray-800 dark:text-white">
                           <ApplePayLogo className="h-3.5 w-auto" />
                         </div>
                         <div className="min-w-0 flex-1">
-                          <span className="text-sm font-semibold text-[#172033] dark:text-white">
+                          <span className="text-sm font-semibold text-[#1B281E] dark:text-white">
                             {t("paymentSection.appleGoogle")}
                           </span>
                           <p className="mt-0.5 text-xs text-[#6B7280] dark:text-gray-400">
@@ -1540,7 +1540,7 @@ export const CheckoutView: React.FC = () => {
                       <span
                         className={`flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-full border ${
                           paymentMethod === "apple_google"
-                            ? "border-[#009B59] bg-[#009B59]"
+                            ? "border-[#2C6E40] bg-[#2C6E40]"
                             : "border-[#CBD5E1] bg-white dark:border-gray-600 dark:bg-gray-800"
                         }`}
                       >
@@ -1564,16 +1564,16 @@ export const CheckoutView: React.FC = () => {
                       }}
                       className={`flex cursor-pointer items-center justify-between gap-3 rounded-lg border p-3.5 ${
                         paymentMethod === "cod"
-                          ? "border-[#009B59] bg-[#EAF8F1]/60 dark:border-emerald-500 dark:bg-emerald-950/30"
-                          : "border-[#E5E9ED] bg-white hover:border-[#009B59]/50 dark:border-gray-700 dark:bg-gray-900"
+                          ? "border-[#2C6E40] bg-[#DCE6DC]/60 dark:border-emerald-500 dark:bg-emerald-950/30"
+                          : "border-[#E5E9ED] bg-white hover:border-[#2C6E40]/50 dark:border-gray-700 dark:bg-gray-900"
                       }`}
                     >
                       <div className="flex items-center gap-3 min-w-0 flex-1">
-                        <div className="flex h-9 w-11 shrink-0 items-center justify-center rounded-md border border-[#E5E9ED] bg-white text-[#172033] dark:border-gray-700 dark:bg-gray-800 dark:text-white">
+                        <div className="flex h-9 w-11 shrink-0 items-center justify-center rounded-md border border-[#E5E9ED] bg-white text-[#1B281E] dark:border-gray-700 dark:bg-gray-800 dark:text-white">
                           <DollarLineIcon className="h-4.5 w-4.5" />
                         </div>
                         <div className="min-w-0 flex-1">
-                          <span className="text-sm font-semibold text-[#172033] dark:text-white">
+                          <span className="text-sm font-semibold text-[#1B281E] dark:text-white">
                             {t("paymentSection.cod")}
                           </span>
                           <p className="mt-0.5 text-xs text-[#6B7280] dark:text-gray-400">
@@ -1584,7 +1584,7 @@ export const CheckoutView: React.FC = () => {
                       <span
                         className={`flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-full border ${
                           paymentMethod === "cod"
-                            ? "border-[#009B59] bg-[#009B59]"
+                            ? "border-[#2C6E40] bg-[#2C6E40]"
                             : "border-[#CBD5E1] bg-white dark:border-gray-600 dark:bg-gray-800"
                         }`}
                       >
@@ -1608,20 +1608,20 @@ export const CheckoutView: React.FC = () => {
                       }}
                       className={`flex cursor-pointer items-center justify-between gap-3 rounded-lg border p-3.5 ${
                         paymentMethod === "khata"
-                          ? "border-[#009B59] bg-[#EAF8F1]/60 dark:border-emerald-500 dark:bg-emerald-950/30"
-                          : "border-[#E5E9ED] bg-white hover:border-[#009B59]/50 dark:border-gray-700 dark:bg-gray-900"
+                          ? "border-[#2C6E40] bg-[#DCE6DC]/60 dark:border-emerald-500 dark:bg-emerald-950/30"
+                          : "border-[#E5E9ED] bg-white hover:border-[#2C6E40]/50 dark:border-gray-700 dark:bg-gray-900"
                       }`}
                     >
                       <div className="flex items-center gap-3 min-w-0 flex-1">
-                        <div className="flex h-9 w-11 shrink-0 items-center justify-center rounded-md border border-[#E5E9ED] bg-white text-[#009B59] dark:border-gray-700 dark:bg-gray-800">
+                        <div className="flex h-9 w-11 shrink-0 items-center justify-center rounded-md border border-[#E5E9ED] bg-white text-[#2C6E40] dark:border-gray-700 dark:bg-gray-800">
                           <LeafIcon className="h-4.5 w-4.5" />
                         </div>
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="text-sm font-semibold text-[#172033] dark:text-white">
+                            <span className="text-sm font-semibold text-[#1B281E] dark:text-white">
                               B2B Credit Invoice / Crédito Mensual
                             </span>
-                            <span className="rounded bg-[#EAF8F1] px-2 py-0.5 text-[11px] font-medium text-[#007D48] dark:bg-emerald-950/60 dark:text-emerald-300">
+                            <span className="rounded bg-[#DCE6DC] px-2 py-0.5 text-[11px] font-medium text-[#215431] dark:bg-emerald-950/60 dark:text-emerald-300">
                               15/30 Days
                             </span>
                           </div>
@@ -1633,7 +1633,7 @@ export const CheckoutView: React.FC = () => {
                       <span
                         className={`flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-full border ${
                           paymentMethod === "khata"
-                            ? "border-[#009B59] bg-[#009B59]"
+                            ? "border-[#2C6E40] bg-[#2C6E40]"
                             : "border-[#CBD5E1] bg-white dark:border-gray-600 dark:bg-gray-800"
                         }`}
                       >
@@ -1646,7 +1646,7 @@ export const CheckoutView: React.FC = () => {
                     {/* B2B Khata Account Selection Box */}
                     {paymentMethod === "khata" && (
                       <div className="mt-3 rounded-lg border border-[#E5E9ED] bg-[#F8FAF9] p-4 text-xs dark:border-gray-700 dark:bg-gray-800/60">
-                        <p className="font-semibold text-[#172033] dark:text-white">
+                        <p className="font-semibold text-[#1B281E] dark:text-white">
                           Select Corporate Client Account (B2B Commercial Credit)
                         </p>
 
@@ -1665,7 +1665,7 @@ export const CheckoutView: React.FC = () => {
                           <div className="mt-3.5 space-y-1.5 border-t border-[#E5E9ED] pt-3 dark:border-gray-700">
                             <div className="flex justify-between">
                               <span className="text-[#6B7280] dark:text-gray-400">Total Credit Line:</span>
-                              <span className="font-semibold text-[#172033] dark:text-gray-200">
+                              <span className="font-semibold text-[#1B281E] dark:text-gray-200">
                                 €{selectedKhataClient.creditLimit.toFixed(2)}
                               </span>
                             </div>
@@ -1677,7 +1677,7 @@ export const CheckoutView: React.FC = () => {
                             </div>
                             <div className="flex justify-between">
                               <span className="text-[#6B7280] dark:text-gray-400">Available Credit:</span>
-                              <span className="font-semibold text-[#009B59]">
+                              <span className="font-semibold text-[#2C6E40]">
                                 €{Math.max(0, selectedKhataClient.creditLimit - selectedKhataClient.currentBalance).toFixed(2)}
                               </span>
                             </div>
@@ -1687,11 +1687,11 @@ export const CheckoutView: React.FC = () => {
                                 <strong>Account Blocked:</strong> This corporate account is currently frozen. Please contact store management to clear pending settlements.
                               </div>
                             ) : total > (selectedKhataClient.creditLimit - selectedKhataClient.currentBalance) ? (
-                              <div className="mt-2 rounded-lg border border-[#E5E9ED] bg-white p-2.5 text-xs font-medium text-[#172033] dark:border-gray-700 dark:bg-gray-900 dark:text-amber-300">
+                              <div className="mt-2 rounded-lg border border-[#E5E9ED] bg-white p-2.5 text-xs font-medium text-[#1B281E] dark:border-gray-700 dark:bg-gray-900 dark:text-amber-300">
                                 <strong>Credit Limit Warning:</strong> This order (€{total.toFixed(2)}) exceeds your available credit line. Order requires store manager pre-approval.
                               </div>
                             ) : (
-                              <div className="mt-2 rounded-lg border border-[#009B59]/20 bg-[#EAF8F1] p-2.5 text-xs font-medium text-[#007D48] dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-300">
+                              <div className="mt-2 rounded-lg border border-[#2C6E40]/20 bg-[#DCE6DC] p-2.5 text-xs font-medium text-[#215431] dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-300">
                                 Within Credit Limit: Order approved for direct delivery with delivery note and slip.
                               </div>
                             )}
@@ -1706,7 +1706,7 @@ export const CheckoutView: React.FC = () => {
                     <button
                       type="submit"
                       disabled={isSubmitting || isSuccess}
-                      className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#009B59] hover:bg-[#007D48] px-5 text-sm font-medium text-white disabled:opacity-50"
+                      className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#2C6E40] hover:bg-[#215431] px-5 text-sm font-medium text-white disabled:opacity-50"
                     >
                       {isSubmitting ? (
                         <span>{t("summary.processing")}</span>
@@ -1723,7 +1723,7 @@ export const CheckoutView: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => setCheckoutStep(1)}
-                        className="inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-[#E5E9ED] bg-white hover:border-[#009B59] px-4 text-sm font-medium text-[#172033] dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200"
+                        className="inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-[#E5E9ED] bg-white hover:border-[#2C6E40] px-4 text-sm font-medium text-[#1B281E] dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200"
                       >
                         <ArrowLeft className="h-4 w-4 rtl:rotate-180" />
                         <span>{t("summary.backToDelivery")}</span>
@@ -1733,9 +1733,9 @@ export const CheckoutView: React.FC = () => {
                         href={getWhatsAppOrderUrl()}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-[#E5E9ED] bg-white hover:border-[#009B59] hover:text-[#009B59] px-4 text-sm font-medium text-[#172033] dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200"
+                        className="inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-[#E5E9ED] bg-white hover:border-[#2C6E40] hover:text-[#2C6E40] px-4 text-sm font-medium text-[#1B281E] dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200"
                       >
-                        <WhatsAppIcon className="h-4 w-4 fill-current text-[#009B59]" />
+                        <WhatsAppIcon className="h-4 w-4 fill-current text-[#2C6E40]" />
                         <span>{t("summary.orderViaWhatsApp")}</span>
                       </a>
                     </div>
@@ -1750,10 +1750,10 @@ export const CheckoutView: React.FC = () => {
         <aside className="hidden lg:block lg:col-span-5">
           <div className="sticky top-24 rounded-xl border border-[#E5E9ED] bg-white p-6 dark:border-gray-800 dark:bg-gray-900">
             <div className="flex items-center justify-between border-b border-[#E5E9ED] pb-4 dark:border-gray-800">
-              <h2 className="text-lg font-bold text-[#172033] dark:text-white">
+              <h2 className="text-lg font-bold text-[#1B281E] dark:text-white">
                 {t("summary.title")}
               </h2>
-              <span className="text-xs font-medium text-[#009B59] dark:text-emerald-400">
+              <span className="text-xs font-medium text-[#2C6E40] dark:text-emerald-400">
                 {t("summary.itemsCount", { count: totalProductUnits })}
               </span>
             </div>
@@ -1770,7 +1770,7 @@ export const CheckoutView: React.FC = () => {
             <span className="block text-[11px] font-medium text-[#6B7280] dark:text-gray-400">
               {t("summary.total")}
             </span>
-            <span className="text-lg font-bold text-[#009B59] dark:text-emerald-400">
+            <span className="text-lg font-bold text-[#2C6E40] dark:text-emerald-400">
               {formatPrice(total, locale)}
             </span>
           </div>
@@ -1779,7 +1779,7 @@ export const CheckoutView: React.FC = () => {
             <button
               type="button"
               onClick={handleContinueToPayment}
-              className="flex-1 inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-[#009B59] hover:bg-[#007D48] px-4 text-sm font-medium text-white"
+              className="flex-1 inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-[#2C6E40] hover:bg-[#215431] px-4 text-sm font-medium text-white"
             >
               <span>{t("summary.continueToPayment")}</span>
               <ArrowRight className="h-4 w-4 rtl:rotate-180" />
@@ -1789,7 +1789,7 @@ export const CheckoutView: React.FC = () => {
               type="button"
               disabled={isSubmitting || isSuccess}
               onClick={() => submitOrder()}
-              className="flex-1 inline-flex h-11 items-center justify-center rounded-lg bg-[#009B59] hover:bg-[#007D48] px-4 text-sm font-medium text-white disabled:opacity-50"
+              className="flex-1 inline-flex h-11 items-center justify-center rounded-lg bg-[#2C6E40] hover:bg-[#215431] px-4 text-sm font-medium text-white disabled:opacity-50"
             >
               {isSubmitting ? (
                 <span>{t("summary.processing")}</span>

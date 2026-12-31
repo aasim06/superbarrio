@@ -19,6 +19,7 @@ import {
   TruckIcon,
 } from "@/icons";
 import { openCookieSettings } from "./CookieConsentBanner";
+import { getSpainLegalLinks } from "@/data/spainCheckoutData";
 import {
   BizumLogo,
   VisaLogo,
@@ -59,17 +60,17 @@ export const GroceryFooter: React.FC = () => {
     return (
       <footer className="mt-10 border-t border-[#E5E9ED] bg-white pb-20 lg:pb-0 dark:border-gray-800 dark:bg-gray-900 print:hidden">
         <div className="mx-auto max-w-[1160px] px-4 sm:px-6">
-          <div className="flex flex-wrap items-center justify-center gap-x-10 gap-y-3 py-6 text-xs sm:text-sm font-medium text-[#172033] dark:text-gray-200">
+          <div className="flex flex-wrap items-center justify-center gap-x-10 gap-y-3 py-6 text-xs sm:text-sm font-medium text-[#1B281E] dark:text-gray-200">
             <span className="inline-flex items-center gap-2">
-              <ShieldCheckIcon className="h-4 w-4 text-[#009B59]" />
+              <ShieldCheckIcon className="h-4 w-4 text-[#2C6E40]" />
               <span>{isEs ? "Pago 100% Seguro" : "Secure Payment"}</span>
             </span>
             <span className="inline-flex items-center gap-2">
-              <TruckIcon className="h-4 w-4 text-[#009B59]" />
+              <TruckIcon className="h-4 w-4 text-[#2C6E40]" />
               <span>{isEs ? "Envío rápido" : "Fast Delivery"}</span>
             </span>
             <span className="inline-flex items-center gap-2">
-              <LeafIcon className="h-4 w-4 text-[#009B59]" />
+              <LeafIcon className="h-4 w-4 text-[#2C6E40]" />
               <span>{isEs ? "Garantía de Frescura" : "Freshness Guarantee"}</span>
             </span>
           </div>
@@ -85,22 +86,22 @@ export const GroceryFooter: React.FC = () => {
 
   const perks = [
     {
-      icon: <LeafIcon className="h-5 w-5 text-[#009B59]" />,
+      icon: <LeafIcon className="h-5 w-5 text-[#2C6E40]" />,
       title: t("perks.fresh"),
       desc: t("perks.freshDesc"),
     },
     {
-      icon: <BoltIcon className="h-5 w-5 text-[#009B59]" />,
+      icon: <BoltIcon className="h-5 w-5 text-[#2C6E40]" />,
       title: t("perks.speed"),
       desc: t("perks.speedDesc"),
     },
     {
-      icon: <ShieldCheckIcon className="h-5 w-5 text-[#009B59]" />,
+      icon: <ShieldCheckIcon className="h-5 w-5 text-[#2C6E40]" />,
       title: t("perks.hygiene"),
       desc: t("perks.hygieneDesc"),
     },
     {
-      icon: <RefreshIcon className="h-5 w-5 text-[#009B59]" />,
+      icon: <RefreshIcon className="h-5 w-5 text-[#2C6E40]" />,
       title: t("perks.replacement"),
       desc: t("perks.replacementDesc"),
     },
@@ -124,15 +125,11 @@ export const GroceryFooter: React.FC = () => {
     { name: isEs ? "Contacto por WhatsApp" : "WhatsApp Support", href: "https://wa.me/34612345678", external: true },
   ];
 
-  const legalLinks = [
-    { name: isEs ? "Aviso Legal" : "Legal Notice", href: "/grocery/aviso-legal" },
-    { name: isEs ? "Política de Privacidad (RGPD)" : "Privacy Policy (GDPR)", href: "/grocery/privacidad" },
-    { name: isEs ? "Política de Cookies" : "Cookie Policy", href: "/grocery/politica-cookies" },
-    { name: isEs ? "Términos y Condiciones" : "Terms & Conditions", href: "/grocery/terminos" },
-  ];
+  const legalLinks = getSpainLegalLinks(isEs);
 
   return (
-    <footer className="mt-12 border-t border-[#E5E9ED] bg-white pb-32 pt-2 dark:border-gray-800 dark:bg-gray-900 md:pb-10 print:hidden">
+    /* Storefront multi-column footer is desktop-only; mobile legal links live inside MobileMenuDrawer */
+    <footer className="hidden md:block mt-12 border-t border-[#E5E9ED] bg-white pt-2 dark:border-gray-800 dark:bg-gray-900 md:pb-10 print:hidden">
       {/* 1. Store Perks Strip */}
       <div className="mx-auto w-full max-w-[1920px] border-b border-[#E5E9ED] px-3 py-8 sm:px-6 lg:px-8 xl:px-10 dark:border-gray-800">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 sm:gap-4">
@@ -141,11 +138,11 @@ export const GroceryFooter: React.FC = () => {
               key={idx}
               className="flex flex-row items-start gap-3 rounded-xl border border-[#E5E9ED] bg-[#F8FAF9] p-4 dark:border-gray-800 dark:bg-gray-800/40"
             >
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#EAF8F1] dark:bg-emerald-950/60">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#DCE6DC] dark:bg-emerald-950/60">
                 {p.icon}
               </div>
               <div className="min-w-0">
-                <h4 className="text-xs sm:text-sm font-semibold text-[#172033] dark:text-white leading-snug">
+                <h4 className="text-xs sm:text-sm font-semibold text-[#1B281E] dark:text-white leading-snug">
                   {p.title}
                 </h4>
                 <p className="mt-1 text-xs text-[#6B7280] dark:text-gray-400 leading-relaxed">
@@ -163,11 +160,11 @@ export const GroceryFooter: React.FC = () => {
           {/* Brand Column */}
           <div className="sm:col-span-2 lg:col-span-3 space-y-4">
             <Link href="/" className="inline-flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#009B59] text-white">
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#2C6E40] text-white">
                 <LeafIcon className="h-5 w-5" />
               </div>
-              <span className="text-lg font-bold tracking-tight text-[#172033] dark:text-white">
-                Super<span className="text-[#009B59]">Barrio</span>
+              <span className="text-lg font-bold tracking-tight text-[#1B281E] dark:text-white">
+                Super<span className="text-[#2C6E40]">Barrio</span>
               </span>
             </Link>
 
@@ -179,22 +176,22 @@ export const GroceryFooter: React.FC = () => {
 
             <div className="space-y-2 text-xs text-[#6B7280] dark:text-gray-400">
               <div className="flex items-center gap-2">
-                <MapPinIcon className="h-4 w-4 shrink-0 text-[#009B59]" />
+                <MapPinIcon className="h-4 w-4 shrink-0 text-[#2C6E40]" />
                 <span>Calle Gran Vía, 28, 28013 Madrid, España (CIF: B-87654321)</span>
               </div>
               <div className="flex items-center gap-2">
-                <PhoneIcon className="h-4 w-4 shrink-0 text-[#009B59]" />
-                <a href="tel:+34612345678" className="font-medium text-[#172033] hover:text-[#009B59] dark:text-gray-200">
+                <PhoneIcon className="h-4 w-4 shrink-0 text-[#2C6E40]" />
+                <a href="tel:+34612345678" className="font-medium text-[#1B281E] hover:text-[#2C6E40] dark:text-gray-200">
                   +34 612 345 678
                 </a>
                 <span>·</span>
-                <span className="text-[#009B59] font-medium">
+                <span className="text-[#2C6E40] font-medium">
                   {isEs ? "Lun-Dom 08:00 - 23:00" : "Mon-Sun 08:00 - 23:00"}
                 </span>
               </div>
               <div className="flex items-center gap-2">
-                <MailIcon className="h-4 w-4 shrink-0 text-[#009B59]" />
-                <a href="mailto:hola@superbarrio.es" className="hover:text-[#009B59]">
+                <MailIcon className="h-4 w-4 shrink-0 text-[#2C6E40]" />
+                <a href="mailto:hola@superbarrio.es" className="hover:text-[#2C6E40]">
                   hola@superbarrio.es
                 </a>
               </div>
@@ -203,7 +200,7 @@ export const GroceryFooter: React.FC = () => {
 
           {/* Departments */}
           <div className="lg:col-span-2 space-y-3">
-            <h4 className="text-xs font-semibold uppercase tracking-wider text-[#172033] dark:text-white">
+            <h4 className="text-xs font-semibold uppercase tracking-wider text-[#1B281E] dark:text-white">
               {isEs ? "Categorías" : "Departments"}
             </h4>
             <ul className="space-y-2 text-xs">
@@ -211,7 +208,7 @@ export const GroceryFooter: React.FC = () => {
                 <li key={i}>
                   <Link
                     href={c.href}
-                    className="text-[#6B7280] hover:text-[#009B59] dark:text-gray-400 dark:hover:text-emerald-400"
+                    className="text-[#6B7280] hover:text-[#2C6E40] dark:text-gray-400 dark:hover:text-emerald-400"
                   >
                     {c.name}
                   </Link>
@@ -222,7 +219,7 @@ export const GroceryFooter: React.FC = () => {
 
           {/* Customer Care */}
           <div className="lg:col-span-2 space-y-3">
-            <h4 className="text-xs font-semibold uppercase tracking-wider text-[#172033] dark:text-white">
+            <h4 className="text-xs font-semibold uppercase tracking-wider text-[#1B281E] dark:text-white">
               {isEs ? "Atención al Cliente" : "Customer Care"}
             </h4>
             <ul className="space-y-2 text-xs">
@@ -233,14 +230,14 @@ export const GroceryFooter: React.FC = () => {
                       href={s.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-[#6B7280] hover:text-[#009B59] dark:text-gray-400 dark:hover:text-emerald-400"
+                      className="text-[#6B7280] hover:text-[#2C6E40] dark:text-gray-400 dark:hover:text-emerald-400"
                     >
                       {s.name}
                     </a>
                   ) : (
                     <Link
                       href={s.href}
-                      className="text-[#6B7280] hover:text-[#009B59] dark:text-gray-400 dark:hover:text-emerald-400"
+                      className="text-[#6B7280] hover:text-[#2C6E40] dark:text-gray-400 dark:hover:text-emerald-400"
                     >
                       {s.name}
                     </Link>
@@ -252,7 +249,7 @@ export const GroceryFooter: React.FC = () => {
 
           {/* Legal */}
           <div className="lg:col-span-2 space-y-3">
-            <h4 className="text-xs font-semibold uppercase tracking-wider text-[#172033] dark:text-white">
+            <h4 className="text-xs font-semibold uppercase tracking-wider text-[#1B281E] dark:text-white">
               {isEs ? "Legal y Empresa" : "Legal & Company"}
             </h4>
             <ul className="space-y-2 text-xs">
@@ -260,7 +257,7 @@ export const GroceryFooter: React.FC = () => {
                 <li key={i}>
                   <Link
                     href={l.href}
-                    className="text-[#6B7280] hover:text-[#009B59] dark:text-gray-400 dark:hover:text-emerald-400"
+                    className="text-[#6B7280] hover:text-[#2C6E40] dark:text-gray-400 dark:hover:text-emerald-400"
                   >
                     {l.name}
                   </Link>
@@ -270,7 +267,7 @@ export const GroceryFooter: React.FC = () => {
                 <button
                   type="button"
                   onClick={openCookieSettings}
-                  className="text-xs font-medium text-[#009B59] hover:underline"
+                  className="text-xs font-medium text-[#2C6E40] hover:underline"
                 >
                   {isEs ? "Configurar Cookies" : "Cookie Preferences"}
                 </button>
@@ -280,12 +277,12 @@ export const GroceryFooter: React.FC = () => {
 
           {/* Quick Orders */}
           <div className="sm:col-span-2 lg:col-span-3 space-y-3">
-            <h4 className="text-xs font-semibold uppercase tracking-wider text-[#172033] dark:text-white">
+            <h4 className="text-xs font-semibold uppercase tracking-wider text-[#1B281E] dark:text-white">
               {isEs ? "Pedidos Rápidos" : "Quick Orders"}
             </h4>
             <div className="rounded-xl border border-[#E5E9ED] bg-[#F8FAF9] p-4 dark:border-gray-800 dark:bg-gray-800/40">
-              <div className="flex items-center gap-2 text-xs font-semibold text-[#172033] dark:text-white">
-                <TimeIcon className="h-4 w-4 shrink-0 text-[#009B59]" />
+              <div className="flex items-center gap-2 text-xs font-semibold text-[#1B281E] dark:text-white">
+                <TimeIcon className="h-4 w-4 shrink-0 text-[#2C6E40]" />
                 <span>{isEs ? "Reparto Express" : "Express Delivery"}</span>
               </div>
               <p className="mt-1.5 text-xs text-[#6B7280] dark:text-gray-400 leading-snug">
@@ -297,7 +294,7 @@ export const GroceryFooter: React.FC = () => {
                 href="https://wa.me/34612345678?text=Hola%20SuperBarrio,%20quiero%20hacer%20un%20pedido%20fresco."
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-3 inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-[#009B59] hover:bg-[#007D48] px-3 text-xs font-medium text-white whitespace-nowrap"
+                className="mt-3 inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-[#2C6E40] hover:bg-[#215431] px-3 text-xs font-medium text-white whitespace-nowrap"
               >
                 <WhatsAppIcon className="h-3.5 w-3.5 shrink-0 fill-current" />
                 <span>{isEs ? "Pedir por WhatsApp" : "Order via WhatsApp"}</span>
@@ -331,16 +328,16 @@ export const GroceryFooter: React.FC = () => {
             <MastercardLogo className="h-4 w-auto" />
           </PaymentBadge>
           <PaymentBadge title="Apple Pay">
-            <ApplePayLogo className="h-3.5 w-auto text-[#172033] dark:text-white" />
+            <ApplePayLogo className="h-3.5 w-auto text-[#1B281E] dark:text-white" />
           </PaymentBadge>
           <PaymentBadge title="PayPal">
             <PayPalLogo className="h-3.5 w-auto" />
           </PaymentBadge>
           <PaymentBadge title="Cash on Delivery" label={isEs ? "Efectivo" : "Cash"}>
-            <CashBadgeIcon className="h-3.5 w-3.5 text-[#009B59]" />
+            <CashBadgeIcon className="h-3.5 w-3.5 text-[#2C6E40]" />
           </PaymentBadge>
-          <div className="inline-flex h-7 items-center gap-1 rounded-md border border-[#E5E9ED] bg-[#EAF8F1] px-2.5 text-[11px] font-medium text-[#007D48] dark:border-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-300">
-            <CheckCircleIcon className="h-3.5 w-3.5 text-[#009B59]" />
+          <div className="inline-flex h-7 items-center gap-1 rounded-md border border-[#E5E9ED] bg-[#DCE6DC] px-2.5 text-[11px] font-medium text-[#215431] dark:border-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-300">
+            <CheckCircleIcon className="h-3.5 w-3.5 text-[#2C6E40]" />
             <span>SSL 256-Bit</span>
           </div>
         </div>

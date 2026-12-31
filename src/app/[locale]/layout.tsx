@@ -4,7 +4,7 @@ import { isRtl } from "@/i18n/languages";
 import { type Locale, routing } from "@/i18n/routing";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages, setRequestLocale } from "next-intl/server";
-import { Hanken_Grotesk, Outfit } from "next/font/google";
+import { Hanken_Grotesk, Onest, Outfit } from "next/font/google";
 import { notFound } from "next/navigation";
 import { cookies } from "next/headers";
 import "../globals.css";
@@ -14,6 +14,14 @@ const outfit = Outfit({
   subsets: ["latin"],
   display: "swap",
   preload: true,
+  fallback: ["system-ui", "-apple-system", "sans-serif"],
+});
+
+const onest = Onest({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-onest",
+  display: "swap",
   fallback: ["system-ui", "-apple-system", "sans-serif"],
 });
 
@@ -32,8 +40,8 @@ export const viewport: Viewport = {
   userScalable: false,
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#0E382C" },
-    { media: "(prefers-color-scheme: dark)", color: "#04130b" },
+    { media: "(prefers-color-scheme: light)", color: "#E8EFE8" },
+    { media: "(prefers-color-scheme: dark)", color: "#0B1220" },
   ],
 };
 
@@ -118,7 +126,7 @@ export default async function RootLayout({
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
       </head>
-      <body className={`${outfit.className} ${hankenGrotesk.variable} dark:bg-gray-900`} suppressHydrationWarning>
+      <body className={`${outfit.className} ${hankenGrotesk.variable} ${onest.variable} dark:bg-gray-900`} suppressHydrationWarning>
         <NextIntlClientProvider locale={locale} messages={messages}>
           <ThemeProvider>
             <SidebarProvider>{children}</SidebarProvider>

@@ -24,21 +24,21 @@ export const SortFilterBar: React.FC<SortFilterBarProps> = ({ totalCount }) => {
   } = useGroceryCart();
 
   return (
-    <div className="relative z-20 mb-4 sm:mb-5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E5E9ED] bg-white px-3 py-2 sm:px-4 sm:py-2.5 dark:border-gray-800 dark:bg-gray-900">
+    <div className="relative z-20 mb-4 sm:mb-5 flex flex-wrap items-center justify-between gap-2 rounded-[20px] sb-surface px-3 py-2 sm:px-4 sm:py-2.5 dark:border-gray-800 dark:bg-gray-900">
       {/* Left: Quick Filters */}
       <div className="flex items-center gap-1.5 sm:gap-2">
         <button
           type="button"
           onClick={() => setFilterInStockOnly(!filterInStockOnly)}
-          className={`inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 sm:px-3 text-xs font-medium ${
+          className={`inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors ${
             filterInStockOnly
-              ? "border-[#009B59] bg-[#009B59] text-white"
-              : "border-[#E5E9ED] bg-white text-[#172033] hover:border-[#009B59] dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200"
+              ? "border-[#2C6E40] bg-[#2C6E40] text-white"
+              : "border-[#7E9A80]/25 bg-white/85 text-[#1B281E] hover:border-[#2C6E40] dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200"
           }`}
         >
           <span
             className={`h-1.5 w-1.5 rounded-full ${
-              filterInStockOnly ? "bg-white" : "bg-[#009B59]"
+              filterInStockOnly ? "bg-white" : "bg-[#2C6E40]"
             }`}
           />
           <span>{isEs ? "En Stock" : "In Stock"}</span>
@@ -47,17 +47,17 @@ export const SortFilterBar: React.FC<SortFilterBarProps> = ({ totalCount }) => {
         <button
           type="button"
           onClick={() => setFilterOnSaleOnly(!filterOnSaleOnly)}
-          className={`inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 sm:px-3 text-xs font-medium ${
+          className={`inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors ${
             filterOnSaleOnly
-              ? "border-[#009B59] bg-[#009B59] text-white"
-              : "border-[#E5E9ED] bg-white text-[#172033] hover:border-[#009B59] dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200"
+              ? "border-[#2C6E40] bg-[#2C6E40] text-white"
+              : "border-[#7E9A80]/25 bg-white/85 text-[#1B281E] hover:border-[#B47A1C] dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200"
           }`}
         >
-          <TagIcon className="h-3.5 w-3.5" />
+          <TagIcon className={`h-3.5 w-3.5 ${filterOnSaleOnly ? "text-white" : "text-[#B47A1C]"}`} />
           <span>{isEs ? "Ofertas" : "On Sale"}</span>
         </button>
 
-        <span className="hidden sm:inline text-xs text-[#6B7280] dark:text-gray-400">
+        <span className="hidden sm:inline text-xs text-[#5A6B5C] dark:text-gray-400">
           ({totalCount} {isEs ? "artículos" : "items"})
         </span>
       </div>

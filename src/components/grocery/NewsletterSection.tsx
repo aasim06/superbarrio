@@ -39,15 +39,15 @@ export const NewsletterSection: React.FC = () => {
     <section className="mt-10 sm:mt-12 w-full">
       <div className="rounded-xl border border-[#E5E9ED] bg-white p-6 sm:p-10 dark:border-gray-800 dark:bg-gray-900">
         <div className="mx-auto flex max-w-xl flex-col items-center text-center">
-          <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-[#EAF8F1] text-[#009B59] dark:bg-emerald-950/60 dark:text-emerald-400">
+          <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-[#DCE6DC] text-[#2C6E40] dark:bg-emerald-950/60 dark:text-emerald-400">
             <LeafIcon className="h-5 w-5" />
           </div>
 
-          <span className="text-xs font-semibold uppercase tracking-wider text-[#009B59]">
+          <span className="text-xs font-semibold uppercase tracking-wider text-[#2C6E40]">
             {isEs ? "Únete a SuperBarrio" : "Join SuperBarrio"}
           </span>
 
-          <h3 className="mt-2 text-xl sm:text-2xl font-bold tracking-tight text-[#172033] dark:text-white">
+          <h3 className="mt-2 text-xl sm:text-2xl font-bold tracking-tight text-[#1B281E] dark:text-white">
             {isEs
               ? "Consigue 10 € de Descuento en tu Primer Pedido"
               : "Get 10 € Off Your First Farm-Fresh Order"}
@@ -69,12 +69,12 @@ export const NewsletterSection: React.FC = () => {
               onChange={(e) => setEmail(e.target.value)}
               placeholder={isEs ? "Introduce tu correo electrónico..." : "Enter your email address..."}
               required
-              className="h-11 flex-1 rounded-lg border border-[#E5E9ED] bg-white px-3.5 text-sm text-[#172033] placeholder-[#94A3B8] focus:border-[#009B59] focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+              className="h-11 flex-1 rounded-lg border border-[#E5E9ED] bg-white px-3.5 text-sm text-[#1B281E] placeholder-[#94A3B8] focus:border-[#2C6E40] focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
             />
             <button
               type="submit"
               disabled={isSubmitting}
-              className="h-11 rounded-lg bg-[#009B59] hover:bg-[#007D48] px-5 text-sm font-medium text-white disabled:opacity-50"
+              className="h-11 rounded-lg bg-[#2C6E40] hover:bg-[#215431] px-5 text-sm font-medium text-white disabled:opacity-50"
             >
               {isSubmitting
                 ? isEs
@@ -87,7 +87,7 @@ export const NewsletterSection: React.FC = () => {
           </form>
 
           <p className="mt-3 inline-flex items-center gap-1.5 text-xs text-[#6B7280] dark:text-gray-400">
-            <ShieldCheckIcon className="h-3.5 w-3.5 text-[#009B59] shrink-0" />
+            <ShieldCheckIcon className="h-3.5 w-3.5 text-[#2C6E40] shrink-0" />
             <span>
               {isEs
                 ? "Cero spam. Cancela tu suscripción en cualquier momento."

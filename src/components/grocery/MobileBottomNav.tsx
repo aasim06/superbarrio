@@ -4,8 +4,8 @@ import React, { useState, useEffect } from "react";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { useGroceryCart } from "@/context/GroceryCartContext";
 import { useCustomerAuth } from "@/context/CustomerAuthContext";
-import { HomeIcon, StoreIcon, CartIcon } from "@/icons";
-import { Package, User } from "lucide-react";
+import { CartIcon } from "@/icons";
+import { Home, Package, Sprout, User } from "lucide-react";
 import { useLocale } from "next-intl";
 import { formatPrice } from "@/utils/currency";
 import { triggerHaptic } from "@/utils/haptics";
@@ -20,8 +20,10 @@ export const MobileBottomNav: React.FC = () => {
     subtotal,
     discountAmount,
     setIsCartOpen,
-    isCategoryDrawerOpen,
-    setIsCategoryDrawerOpen,
+    setIsMenuDrawerOpen,
+    setActiveCategory,
+    setFilterOnSaleOnly,
+    setSearchQuery,
   } = useGroceryCart();
   const basketAmount = Math.max(0, subtotal - discountAmount);
   const { user, setIsAuthModalOpen } = useCustomerAuth();
@@ -66,7 +68,10 @@ export const MobileBottomNav: React.FC = () => {
 
   const handleHome = () => {
     triggerHaptic("selection");
-    setIsCategoryDrawerOpen(false);
+    setIsMenuDrawerOpen(false);
+    setFilterOnSaleOnly(false);
+    setActiveCategory("all");
+    setSearchQuery("");
     setActiveTab("home");
     if (pathname === "/" || pathname === "") {
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -77,19 +82,28 @@ export const MobileBottomNav: React.FC = () => {
 
   const handleCategories = () => {
     triggerHaptic("selection");
-    setIsCategoryDrawerOpen(true);
+    setIsMenuDrawerOpen(false);
+    setFilterOnSaleOnly(false);
+    setActiveCategory("all");
+    setSearchQuery("");
+    setActiveTab("categories");
+    if (pathname !== "/" && pathname !== "") {
+      router.push("/");
+    } else {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
   };
 
   const handleOrders = () => {
     triggerHaptic("selection");
-    setIsCategoryDrawerOpen(false);
+    setIsMenuDrawerOpen(false);
     setActiveTab("orders");
     router.push("/grocery/orders");
   };
 
   const handleAccount = () => {
     triggerHaptic("selection");
-    setIsCategoryDrawerOpen(false);
+    setIsMenuDrawerOpen(false);
     setActiveTab("account");
     if (user) {
       router.push("/grocery/profile");
@@ -101,17 +115,17 @@ export const MobileBottomNav: React.FC = () => {
   return (
     <>
       {totalItems > 0 && (
-        <div className="fixed bottom-[calc(62px+env(safe-area-inset-bottom,0px))] inset-x-3 z-40 md:hidden">
+        <div className="fixed bottom-[calc(78px+env(safe-area-inset-bottom,0px))] inset-x-4 mx-auto max-w-md z-40 md:hidden">
           <button
             type="button"
             onClick={() => {
               triggerHaptic("medium");
               setIsCartOpen(true);
             }}
-            className="flex w-full items-center justify-between rounded-xl bg-[#009B59] hover:bg-[#007D48] px-4 py-2.5 text-white select-none"
+            className="flex w-full items-center justify-between rounded-[20px] bg-[#2C6E40] hover:bg-[#215431] px-4 py-2.5 text-white shadow-[0_10px_28px_rgba(44,110,64,0.28)] select-none transition-colors"
           >
             <div className="flex items-center gap-2.5">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/15 text-xs font-semibold">
+              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-white/15 text-xs font-semibold">
                 <CartIcon className="h-4 w-4" />
               </div>
               <div className="text-start">
@@ -124,76 +138,109 @@ export const MobileBottomNav: React.FC = () => {
               </div>
             </div>
 
-            <span className="rounded-lg bg-white/15 px-3 py-1.5 text-xs font-medium">
+            <span className="rounded-full bg-white/20 px-3 py-1.5 text-xs font-semibold">
               {isEs ? "Ver Cesta" : "View Cart"} →
             </span>
           </button>
         </div>
       )}
 
+      {/* Floating Botanical Frosted Pill Dock */}
       <nav
-        aria-label="Barra de navegación móvil"
-        className="md:hidden fixed bottom-0 inset-x-0 z-40 border-t border-[#E5E9ED] bg-white px-2 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] dark:border-gray-800 dark:bg-gray-900"
+        aria-label={isEs ? "Barra de navegación móvil" : "Mobile navigation bar"}
+        className="md:hidden fixed bottom-[max(0.85rem,env(safe-area-inset-bottom))] inset-x-4 mx-auto max-w-md z-40 rounded-[28px] bg-[#F2F6F2]/92 backdrop-blur-xl sb-glow-dock px-3 py-1.5 dark:bg-gray-900/92"
       >
-        <div className="flex items-center justify-between max-w-md mx-auto">
+        <div className="flex items-center justify-around h-[46px]">
           <button
             type="button"
             onClick={handleHome}
-            className={`flex min-h-[44px] flex-1 flex-col items-center justify-center gap-0.5 rounded-lg px-1 py-1 text-[10px] select-none ${
-              !isCategoryDrawerOpen && activeTab === "home"
-                ? "bg-[#EAF8F1] text-[#009B59] font-semibold dark:bg-emerald-950/60 dark:text-emerald-400"
-                : "text-[#6B7280] font-medium dark:text-gray-400"
-            }`}
+            aria-label={isEs ? "Inicio" : "Home"}
+            title={isEs ? "Inicio" : "Home"}
+            className="relative flex h-11 flex-1 flex-col items-center justify-center rounded-full select-none"
           >
-            <HomeIcon className="h-4.5 w-4.5 stroke-[2]" />
-            <span>{isEs ? "Inicio" : "Home"}</span>
+            <Home
+              strokeWidth={activeTab === "home" ? 2.2 : 1.8}
+              className={`h-[22px] w-[22px] transition-colors ${
+                activeTab === "home"
+                  ? "fill-[#2C6E40] text-[#2C6E40] dark:fill-emerald-400 dark:text-emerald-400"
+                  : "text-[#1B281E]/75 dark:text-gray-300"
+              }`}
+            />
+            {activeTab === "home" && (
+              <span className="mt-1 h-1 w-1 rounded-full bg-[#2C6E40] dark:bg-emerald-400" />
+            )}
           </button>
 
           <button
             type="button"
             onClick={handleCategories}
-            className={`flex min-h-[44px] flex-1 flex-col items-center justify-center gap-0.5 rounded-lg px-1 py-1 text-[10px] select-none ${
-              isCategoryDrawerOpen || activeTab === "categories"
-                ? "bg-[#EAF8F1] text-[#009B59] font-semibold dark:bg-emerald-950/60 dark:text-emerald-400"
-                : "text-[#6B7280] font-medium dark:text-gray-400"
-            }`}
+            aria-label={isEs ? "Categorías" : "Categories"}
+            title={isEs ? "Categorías" : "Categories"}
+            className="relative flex h-11 flex-1 flex-col items-center justify-center rounded-full select-none"
           >
-            <StoreIcon className="h-4.5 w-4.5 stroke-[2]" />
-            <span>{isEs ? "Categorías" : "Categories"}</span>
+            <Sprout
+              strokeWidth={activeTab === "categories" ? 2.2 : 1.8}
+              className={`h-[22px] w-[22px] transition-colors ${
+                activeTab === "categories"
+                  ? "fill-[#2C6E40]/20 text-[#2C6E40] dark:text-emerald-400"
+                  : "text-[#1B281E]/75 dark:text-gray-300"
+              }`}
+            />
+            {activeTab === "categories" && (
+              <span className="mt-1 h-1 w-1 rounded-full bg-[#2C6E40] dark:bg-emerald-400" />
+            )}
           </button>
 
           <button
             type="button"
             onClick={handleOrders}
-            className={`flex min-h-[44px] flex-1 flex-col items-center justify-center gap-0.5 rounded-lg px-1 py-1 text-[10px] select-none ${
-              !isCategoryDrawerOpen && activeTab === "orders"
-                ? "bg-[#EAF8F1] text-[#009B59] font-semibold dark:bg-emerald-950/60 dark:text-emerald-400"
-                : "text-[#6B7280] font-medium dark:text-gray-400"
-            }`}
+            aria-label={isEs ? "Pedidos" : "Orders"}
+            title={isEs ? "Pedidos" : "Orders"}
+            className="relative flex h-11 flex-1 flex-col items-center justify-center rounded-full select-none"
           >
-            <Package className="h-4.5 w-4.5 stroke-[2]" />
-            <span>{isEs ? "Pedidos" : "Orders"}</span>
+            <Package
+              strokeWidth={activeTab === "orders" ? 2.2 : 1.8}
+              className={`h-[22px] w-[22px] transition-colors ${
+                activeTab === "orders"
+                  ? "fill-[#2C6E40]/20 text-[#2C6E40] dark:text-emerald-400"
+                  : "text-[#1B281E]/75 dark:text-gray-300"
+              }`}
+            />
+            {activeTab === "orders" && (
+              <span className="mt-1 h-1 w-1 rounded-full bg-[#2C6E40] dark:bg-emerald-400" />
+            )}
           </button>
 
           <button
             type="button"
             onClick={handleAccount}
-            className={`flex min-h-[44px] flex-1 flex-col items-center justify-center gap-0.5 rounded-lg px-1 py-1 text-[10px] select-none ${
-              !isCategoryDrawerOpen && activeTab === "account"
-                ? "bg-[#EAF8F1] text-[#009B59] font-semibold dark:bg-emerald-950/60 dark:text-emerald-400"
-                : "text-[#6B7280] font-medium dark:text-gray-400"
-            }`}
+            aria-label={isEs ? "Cuenta" : "Account"}
+            title={isEs ? "Cuenta" : "Account"}
+            className="relative flex h-11 flex-1 flex-col items-center justify-center rounded-full select-none"
           >
             {user?.photoURL ? (
               <img
                 src={user.photoURL}
                 alt={user.displayName || "User"}
-                className="h-4.5 w-4.5 rounded-full object-cover border border-[#E5E9ED]"
+                className={`h-6 w-6 rounded-full object-cover border-2 ${
+                  activeTab === "account"
+                    ? "border-[#2C6E40]"
+                    : "border-white/80 dark:border-gray-700"
+                }`}
               />
             ) : (
-              <User className="h-4.5 w-4.5 stroke-[2]" />
+              <User
+                strokeWidth={activeTab === "account" ? 2.2 : 1.8}
+                className={`h-[22px] w-[22px] transition-colors ${
+                  activeTab === "account"
+                    ? "fill-[#2C6E40]/20 text-[#2C6E40] dark:text-emerald-400"
+                    : "text-[#1B281E]/75 dark:text-gray-300"
+                }`}
+              />
             )}
-            <span>{isEs ? "Cuenta" : "Account"}</span>
+            {activeTab === "account" && (
+              <span className="mt-1 h-1 w-1 rounded-full bg-[#2C6E40] dark:bg-emerald-400" />
+            )}
           </button>
         </div>
       </nav>

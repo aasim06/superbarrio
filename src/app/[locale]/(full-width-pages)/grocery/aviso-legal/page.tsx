@@ -14,7 +14,7 @@ export default function AvisoLegalPage() {
       {/* Back button */}
       <Link
         href="/"
-        className="mb-6 inline-flex items-center gap-2 text-xs font-semibold text-[#009B59] hover:text-[#007D48] dark:text-emerald-400"
+        className="mb-6 inline-flex items-center gap-2 text-xs font-semibold text-[#2C6E40] hover:text-[#215431] dark:text-emerald-400"
       >
         <ArrowLeft className="h-4 w-4" />
         <span>{isEs ? "Volver a la tienda" : "Back to grocery store"}</span>
@@ -22,12 +22,12 @@ export default function AvisoLegalPage() {
 
       {/* Header */}
       <div className="rounded-xl border border-[#E5E9ED] bg-white p-6 dark:border-gray-800 dark:bg-gray-900 sm:p-8">
-        <div className="flex items-center gap-3.5 text-[#009B59] dark:text-emerald-400">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EAF8F1] text-[#009B59] dark:bg-emerald-950/60 dark:text-emerald-300">
+        <div className="flex items-center gap-3.5 text-[#2C6E40] dark:text-emerald-400">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#DCE6DC] text-[#2C6E40] dark:bg-emerald-950/60 dark:text-emerald-300">
             <Scale className="h-5 w-5" />
           </div>
           <div>
-            <h1 className="text-xl font-bold tracking-tight text-[#172033] dark:text-white sm:text-2xl">
+            <h1 className="text-xl font-bold tracking-tight text-[#1B281E] dark:text-white sm:text-2xl">
               {isEs ? "Aviso Legal y Datos Identificativos" : "Legal Notice"}
             </h1>
             <p className="mt-0.5 text-xs text-[#6B7280] dark:text-gray-400">
@@ -43,8 +43,8 @@ export default function AvisoLegalPage() {
       <div className="mt-6 space-y-5 text-xs leading-relaxed text-[#475569] dark:text-gray-300">
         {/* Section 1: Datos Identificativos */}
         <section className="space-y-3 rounded-xl border border-[#E5E9ED] bg-white p-6 dark:border-gray-800 dark:bg-gray-900">
-          <h2 className="flex items-center gap-2 text-base font-bold text-[#172033] dark:text-white">
-            <Building2 className="h-4 w-4 text-[#009B59] dark:text-emerald-400" />
+          <h2 className="flex items-center gap-2 text-base font-bold text-[#1B281E] dark:text-white">
+            <Building2 className="h-4 w-4 text-[#2C6E40] dark:text-emerald-400" />
             <span>1. Datos del Titular de la Web</span>
           </h2>
           <p>
@@ -56,15 +56,15 @@ export default function AvisoLegalPage() {
             <p><strong>Domicilio Social:</strong> Calle Gran Vía, 28, 28013 Madrid, España</p>
             <p><strong>Datos Registrales:</strong> Registro Mercantil de Madrid, Tomo 34.567, Folio 89, Sección 8, Hoja M-621840</p>
             <p><strong>Actividad Mercantil:</strong> Comercio al por menor y distribución online de productos de alimentación, bebidas y droguería a domicilio (CNAE 4711 / 4791)</p>
-            <p><strong>Email de contacto:</strong> <a href="mailto:hola@superbarrio.es" className="text-[#009B59] underline">hola@superbarrio.es</a></p>
+            <p><strong>Email de contacto:</strong> <a href="mailto:hola@superbarrio.es" className="text-[#2C6E40] underline">hola@superbarrio.es</a></p>
             <p><strong>Teléfono / WhatsApp de atención:</strong> +34 612 345 678</p>
           </div>
         </section>
 
         {/* Section 2: Objeto y Ámbito */}
         <section className="space-y-3 rounded-xl border border-[#E5E9ED] bg-white p-6 dark:border-gray-800 dark:bg-gray-900">
-          <h2 className="flex items-center gap-2 text-base font-bold text-[#172033] dark:text-white">
-            <FileCheck className="h-4 w-4 text-[#009B59] dark:text-emerald-400" />
+          <h2 className="flex items-center gap-2 text-base font-bold text-[#1B281E] dark:text-white">
+            <FileCheck className="h-4 w-4 text-[#2C6E40] dark:text-emerald-400" />
             <span>2. Condiciones de Acceso y Uso del Servicio</span>
           </h2>
           <p>
@@ -77,8 +77,8 @@ export default function AvisoLegalPage() {
 
         {/* Section 3: Propiedad Intelectual */}
         <section className="space-y-3 rounded-xl border border-[#E5E9ED] bg-white p-6 dark:border-gray-800 dark:bg-gray-900">
-          <h2 className="flex items-center gap-2 text-base font-bold text-[#172033] dark:text-white">
-            <Shield className="h-4 w-4 text-[#009B59] dark:text-emerald-400" />
+          <h2 className="flex items-center gap-2 text-base font-bold text-[#1B281E] dark:text-white">
+            <Shield className="h-4 w-4 text-[#2C6E40] dark:text-emerald-400" />
             <span>3. Propiedad Intelectual e Industrial</span>
           </h2>
           <p>
@@ -87,9 +87,9 @@ export default function AvisoLegalPage() {
         </section>
 
         {/* Section 4: Precios e IVA */}
-        <section className="space-y-3 rounded-xl border border-[#009B59]/25 bg-[#EAF8F1]/60 p-5 dark:border-emerald-900/60 dark:bg-emerald-950/30">
-          <h2 className="flex items-center gap-2 text-base font-bold text-[#172033] dark:text-white">
-            <CheckCircle className="h-4 w-4 text-[#009B59] dark:text-emerald-400" />
+        <section className="space-y-3 rounded-xl border border-[#2C6E40]/25 bg-[#DCE6DC]/60 p-5 dark:border-emerald-900/60 dark:bg-emerald-950/30">
+          <h2 className="flex items-center gap-2 text-base font-bold text-[#1B281E] dark:text-white">
+            <CheckCircle className="h-4 w-4 text-[#2C6E40] dark:text-emerald-400" />
             <span>4. Precios, Impuestos (IVA) y Moneda</span>
           </h2>
           <p className="text-[11px] text-[#475569] dark:text-gray-300">
@@ -99,7 +99,7 @@ export default function AvisoLegalPage() {
 
         {/* Section 5: Legislación y Jurisdicción */}
         <section className="space-y-3 rounded-xl border border-[#E5E9ED] bg-white p-6 dark:border-gray-800 dark:bg-gray-900">
-          <h2 className="text-base font-bold text-[#172033] dark:text-white">
+          <h2 className="text-base font-bold text-[#1B281E] dark:text-white">
             5. Legislación Aplicable y Fuero Judicial
           </h2>
           <p>
