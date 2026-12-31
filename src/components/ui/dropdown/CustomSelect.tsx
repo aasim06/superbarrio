@@ -97,10 +97,10 @@ export default function CustomSelect({
       {isOpen && (
         <div
           className={cn(
-            "absolute top-[calc(100%+4px)] z-50 min-w-full border bg-white p-1 dark:border-gray-700 dark:bg-gray-800",
+            "sb-popover-in absolute top-[calc(100%+4px)] z-50 min-w-full border bg-white p-1 dark:border-gray-700 dark:bg-gray-800",
             minimal
-              ? "rounded-lg border-[#E5E9ED]"
-              : "rounded-2xl border-gray-100 p-1.5 shadow-xl shadow-gray-200/50 dark:shadow-black/40 animate-in fade-in zoom-in-95 duration-100",
+              ? "rounded-lg border-[#E5E9ED] shadow-lg shadow-emerald-950/5"
+              : "rounded-2xl border-gray-100 p-1.5 shadow-xl shadow-gray-200/50 dark:shadow-black/40",
             align === "right" ? "right-0" : "left-0",
             isSmall ? "w-44" : "min-w-[220px]"
           )}

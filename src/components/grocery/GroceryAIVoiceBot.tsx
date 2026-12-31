@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useCallback } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { usePathname } from "@/i18n/navigation";
 import { useGroceryCart } from "@/context/GroceryCartContext";
 import { LeafIcon } from "@/icons";
@@ -505,8 +506,16 @@ export default function GroceryAIVoiceBot() {
         </div>
       )}
 
-      {isOpen && (
-        <div className="fixed inset-x-0 bottom-0 sm:inset-x-auto sm:bottom-6 sm:end-6 z-50 flex w-full sm:w-[400px] max-h-[90vh] h-[560px] flex-col rounded-t-xl sm:rounded-xl border border-[#E5E9ED] bg-white text-[#1B281E] dark:border-gray-800 dark:bg-gray-900 dark:text-white overflow-hidden">
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div
+            key="ai-assistant-dialog"
+            initial={{ opacity: 0, y: 24, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 20, scale: 0.96 }}
+            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+            className="fixed inset-x-0 bottom-0 sm:inset-x-auto sm:bottom-6 sm:end-6 z-50 flex w-full sm:w-[400px] max-h-[90vh] h-[560px] flex-col rounded-t-xl sm:rounded-xl border border-[#E5E9ED] bg-white shadow-2xl text-[#1B281E] will-change-transform dark:border-gray-800 dark:bg-gray-900 dark:text-white overflow-hidden"
+          >
           {/* Header */}
           <div className="flex items-center justify-between border-b border-[#E5E9ED] bg-[#F8FAF9] px-4 py-3 dark:border-gray-800 dark:bg-gray-800/60">
             <div className="flex items-center gap-2.5">
@@ -687,8 +696,9 @@ export default function GroceryAIVoiceBot() {
               </button>
             </form>
           </div>
-        </div>
-      )}
+        </motion.div>
+        )}
+      </AnimatePresence>
     </>
   );
 }

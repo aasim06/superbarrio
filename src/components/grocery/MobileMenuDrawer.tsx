@@ -119,7 +119,7 @@ export const MobileMenuDrawer: React.FC = () => {
       <div
         aria-hidden="true"
         onClick={() => setIsMenuDrawerOpen(false)}
-        className={`fixed inset-0 bg-[#172033]/45 transition-opacity duration-200 ${
+        className={`fixed inset-0 bg-[#172033]/45 backdrop-blur-[2px] transition-opacity duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           isMenuDrawerOpen ? "opacity-100" : "opacity-0"
         }`}
       />
@@ -129,7 +129,7 @@ export const MobileMenuDrawer: React.FC = () => {
         id="mobile-menu-drawer"
         aria-label={isEs ? "Menú principal" : "Main menu"}
         aria-hidden={!isMenuDrawerOpen}
-        className={`fixed inset-y-0 start-0 flex w-[295px] max-w-[85vw] flex-col bg-[#ECF1EC] transition-transform duration-200 ease-out dark:bg-gray-900 ${
+        className={`fixed inset-y-0 start-0 flex w-[295px] max-w-[85vw] flex-col bg-[#ECF1EC] shadow-[10px_0_36px_rgba(27,40,30,0.16)] will-change-transform transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] dark:bg-gray-900 ${
           isMenuDrawerOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
@@ -178,36 +178,42 @@ export const MobileMenuDrawer: React.FC = () => {
             <span className="flex items-center gap-1 shrink-0 text-[#2C6E40]">
               <MapPin className="h-4 w-4" />
               <ChevronDown
-                className={`h-3.5 w-3.5 transition-transform ${
+                className={`h-3.5 w-3.5 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                   showZones ? "rotate-180" : ""
                 }`}
               />
             </span>
           </button>
 
-          {showZones && (
-            <div className="mt-1.5 space-y-1 rounded-[16px] border border-white/85 bg-white/95 p-1.5 dark:border-gray-700 dark:bg-gray-800">
-              {VALENCIA_DELIVERY_ZONES.map((zone) => (
-                <button
-                  key={zone}
-                  type="button"
-                  tabIndex={tabIndex}
-                  onClick={() => {
-                    triggerHaptic("selection");
-                    setDeliveryZone(zone);
-                    setShowZones(false);
-                  }}
-                  className={`block w-full rounded-xl px-2.5 py-1.5 text-start text-xs ${
-                    deliveryZone === zone
-                      ? "bg-[#DCE6DC] font-semibold text-[#2C6E40] dark:bg-emerald-950/60 dark:text-emerald-300"
-                      : "text-[#1B281E] hover:bg-[#ECF1EC] dark:text-gray-200 dark:hover:bg-gray-700"
-                  }`}
-                >
-                  {zone}
-                </button>
-              ))}
+          <div
+            className={`sb-accordion ${showZones ? "" : "pointer-events-none"}`}
+            data-open={showZones}
+            aria-hidden={!showZones}
+          >
+            <div>
+              <div className="mt-1.5 space-y-1 rounded-[16px] border border-white/85 bg-white/95 p-1.5 dark:border-gray-700 dark:bg-gray-800">
+                {VALENCIA_DELIVERY_ZONES.map((zone) => (
+                  <button
+                    key={zone}
+                    type="button"
+                    tabIndex={isMenuDrawerOpen && showZones ? 0 : -1}
+                    onClick={() => {
+                      triggerHaptic("selection");
+                      setDeliveryZone(zone);
+                      setShowZones(false);
+                    }}
+                    className={`block w-full rounded-xl px-2.5 py-1.5 text-start text-xs transition-colors ${
+                      deliveryZone === zone
+                        ? "bg-[#DCE6DC] font-semibold text-[#2C6E40] dark:bg-emerald-950/60 dark:text-emerald-300"
+                        : "text-[#1B281E] hover:bg-[#ECF1EC] dark:text-gray-200 dark:hover:bg-gray-700"
+                    }`}
+                  >
+                    {zone}
+                  </button>
+                ))}
+              </div>
             </div>
-          )}
+          </div>
         </div>
 
         {/* Scrollable Navigation Links */}

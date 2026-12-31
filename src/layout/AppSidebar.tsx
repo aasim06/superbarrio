@@ -216,7 +216,7 @@ const AppSidebar: React.FC = () => {
                     </span>
                     <ChevronDownIcon
                       className={cn(
-                        "h-4 w-4 shrink-0 text-gray-400 transition-transform duration-200",
+                        "h-4 w-4 shrink-0 text-gray-400 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
                         isSubOpen && "rotate-180 text-emerald-600",
                       )}
                     />
@@ -224,36 +224,43 @@ const AppSidebar: React.FC = () => {
                 )}
               </button>
 
-              {/* Collapsible Submenu */}
-              {isSubOpen && (isExpanded || isHovered || isMobileOpen) && (
-                <ul className="mt-1 space-y-1 pl-8 pr-1 py-1 border-l-2 border-emerald-500/30 ms-5 mb-1">
-                  {nav.subItems!.map((sub) => {
-                    const subActive = isActive(sub.path);
-                    return (
-                      <li key={sub.key}>
-                        <Link
-                          href={sub.path}
-                          prefetch={true}
-                          className={cn(
-                            "flex items-center gap-2 rounded-xl px-2.5 py-1.5 text-xs font-semibold transition-all",
-                            subActive
-                              ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300 font-bold"
-                              : "text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white",
-                          )}
-                        >
-                          <span
+              {/* Smooth Accordion Submenu */}
+              <div
+                className="sb-accordion"
+                data-open={Boolean(isSubOpen && (isExpanded || isHovered || isMobileOpen))}
+                aria-hidden={!isSubOpen}
+              >
+                <div>
+                  <ul className="mt-1 space-y-1 pl-8 pr-1 py-1 border-l-2 border-emerald-500/30 ms-5 mb-1">
+                    {nav.subItems!.map((sub) => {
+                      const subActive = isActive(sub.path);
+                      return (
+                        <li key={sub.key}>
+                          <Link
+                            href={sub.path}
+                            prefetch={true}
+                            tabIndex={isSubOpen ? 0 : -1}
                             className={cn(
-                              "h-1.5 w-1.5 rounded-full shrink-0",
-                              subActive ? "bg-emerald-500" : "bg-gray-300 dark:bg-gray-600",
+                              "flex items-center gap-2 rounded-xl px-2.5 py-1.5 text-xs font-semibold transition-all",
+                              subActive
+                                ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300 font-bold"
+                                : "text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white",
                             )}
-                          />
-                          <span className="truncate">{sub.label}</span>
-                        </Link>
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
+                          >
+                            <span
+                              className={cn(
+                                "h-1.5 w-1.5 rounded-full shrink-0",
+                                subActive ? "bg-emerald-500" : "bg-gray-300 dark:bg-gray-600",
+                              )}
+                            />
+                            <span className="truncate">{sub.label}</span>
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              </div>
             </li>
           );
         }
@@ -296,7 +303,7 @@ const AppSidebar: React.FC = () => {
 
   return (
     <aside
-      className={`fixed top-0 left-0 z-50 flex h-full flex-col border-r border-gray-200 bg-white px-5 text-gray-900 transition-all duration-300 ease-in-out xl:mt-0 rtl:right-0 rtl:left-auto rtl:border-r-0 rtl:border-l dark:border-gray-800 dark:bg-gray-900 ${
+      className={`fixed top-0 left-0 z-50 flex h-full flex-col border-r border-gray-200 bg-white px-5 text-gray-900 will-change-transform transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] xl:mt-0 rtl:right-0 rtl:left-auto rtl:border-r-0 rtl:border-l dark:border-gray-800 dark:bg-gray-900 ${
         isExpanded || isMobileOpen ? "w-72.5" : isHovered ? "w-72.5" : "w-22.5"
       } ${
         isMobileOpen

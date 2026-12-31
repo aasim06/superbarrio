@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { useCustomerAuth } from "@/context/CustomerAuthContext";
 import { useLocale } from "next-intl";
 import { X, ShoppingBag, ShieldCheck, ArrowRight, Mail, User as UserIcon } from "lucide-react";
@@ -15,8 +16,6 @@ export const CustomerAuthModal: React.FC = () => {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
 
-  if (!isAuthModalOpen) return null;
-
   const handleManualSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!email.trim()) return;
@@ -24,13 +23,25 @@ export const CustomerAuthModal: React.FC = () => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
-      <div
-        onClick={dismissModal}
-        className="fixed inset-0 bg-[#1B281E]/50"
-      />
+    <AnimatePresence>
+      {isAuthModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.22, ease: "easeOut" }}
+            onClick={dismissModal}
+            className="fixed inset-0 bg-[#1B281E]/50 backdrop-blur-[2px]"
+          />
 
-      <div className="relative z-10 w-full max-w-md overflow-hidden rounded-t-xl sm:rounded-xl border border-[#E5E9ED] bg-white text-[#1B281E] dark:border-gray-800 dark:bg-gray-900 dark:text-white max-h-[92vh] overflow-y-auto">
+          <motion.div
+            initial={{ opacity: 0, y: 28, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 24, scale: 0.97 }}
+            transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
+            className="relative z-10 w-full max-w-md overflow-hidden rounded-t-xl sm:rounded-xl border border-[#E5E9ED] bg-white shadow-2xl text-[#1B281E] will-change-transform dark:border-gray-800 dark:bg-gray-900 dark:text-white max-h-[92vh] overflow-y-auto"
+          >
         <div className="relative border-b border-[#E5E9ED] px-6 py-6 text-center dark:border-gray-800">
           <button
             type="button"
@@ -100,7 +111,7 @@ export const CustomerAuthModal: React.FC = () => {
           )}
 
           {mode === "manual" && (
-            <form onSubmit={handleManualSubmit} className="space-y-3.5">
+            <form onSubmit={handleManualSubmit} className="sb-fade-slide-up space-y-3.5">
               <div>
                 <label className="mb-1.5 block text-xs font-medium text-[#1B281E] dark:text-gray-300">
                   {isEs ? "Tu Nombre" : "Your Name"}
@@ -171,8 +182,10 @@ export const CustomerAuthModal: React.FC = () => {
             </button>
           </div>
         </div>
-      </div>
+      </motion.div>
     </div>
+      )}
+    </AnimatePresence>
   );
 };
 

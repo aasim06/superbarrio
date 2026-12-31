@@ -181,7 +181,7 @@ export const GroceryHeader: React.FC = () => {
                 )}
 
                 {showSuggestions && suggestions.length > 0 && (
-                  <div className="absolute inset-x-0 top-full mt-1.5 z-50 rounded-[20px] border border-white/85 bg-white/95 backdrop-blur-md p-1.5 shadow-[0_12px_32px_rgba(27,40,30,0.12)] dark:border-gray-700 dark:bg-gray-900">
+                  <div className="sb-popover-in absolute inset-x-0 top-full mt-1.5 z-50 rounded-[20px] border border-white/85 bg-white/95 backdrop-blur-md p-1.5 shadow-[0_12px_32px_rgba(27,40,30,0.12)] dark:border-gray-700 dark:bg-gray-900">
                     {suggestions.map((item) => {
                       const loc = getProductLocalized(item, locale);
                       return (
@@ -252,34 +252,41 @@ export const GroceryHeader: React.FC = () => {
                   </strong>
                 </span>
                 <ChevronDown
-                  className={`h-4 w-4 shrink-0 text-[#5A6B5C] transition-transform ${
+                  className={`h-4 w-4 shrink-0 text-[#5A6B5C] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                     showLocationPicker ? "rotate-180" : ""
                   }`}
                 />
               </button>
 
-              {showLocationPicker && (
-                <div className="mt-2 space-y-1 rounded-[20px] border border-white/85 bg-white/95 p-1.5 shadow-[0_8px_24px_rgba(27,40,30,0.08)] dark:border-gray-700 dark:bg-gray-800">
-                  {VALENCIA_DELIVERY_ZONES.map((zone) => (
-                    <button
-                      key={zone}
-                      type="button"
-                      onClick={() => {
-                        triggerHaptic("selection");
-                        setDeliveryZone(zone);
-                        setShowLocationPicker(false);
-                      }}
-                      className={`block w-full rounded-xl px-3 py-2 text-start text-xs ${
-                        deliveryZone === zone
-                          ? "bg-[#DCE7DC] font-semibold text-[#2C6E40] dark:bg-emerald-950/60 dark:text-emerald-300"
-                          : "text-[#1B281E] hover:bg-[#F2F6F2] dark:text-gray-200 dark:hover:bg-gray-700"
-                      }`}
-                    >
-                      {zone}
-                    </button>
-                  ))}
+              <div
+                className={`sb-accordion ${showLocationPicker ? "" : "pointer-events-none"}`}
+                data-open={showLocationPicker}
+                aria-hidden={!showLocationPicker}
+              >
+                <div>
+                  <div className="mt-2 space-y-1 rounded-[20px] border border-white/85 bg-white/95 p-1.5 shadow-[0_8px_24px_rgba(27,40,30,0.08)] dark:border-gray-700 dark:bg-gray-800">
+                    {VALENCIA_DELIVERY_ZONES.map((zone) => (
+                      <button
+                        key={zone}
+                        type="button"
+                        tabIndex={showLocationPicker ? 0 : -1}
+                        onClick={() => {
+                          triggerHaptic("selection");
+                          setDeliveryZone(zone);
+                          setShowLocationPicker(false);
+                        }}
+                        className={`block w-full rounded-xl px-3 py-2 text-start text-xs transition-colors ${
+                          deliveryZone === zone
+                            ? "bg-[#DCE7DC] font-semibold text-[#2C6E40] dark:bg-emerald-950/60 dark:text-emerald-300"
+                            : "text-[#1B281E] hover:bg-[#F2F6F2] dark:text-gray-200 dark:hover:bg-gray-700"
+                        }`}
+                      >
+                        {zone}
+                      </button>
+                    ))}
+                  </div>
                 </div>
-              )}
+              </div>
             </div>
           </>
         )}

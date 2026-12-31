@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { Link } from "@/i18n/navigation";
 import { useLocale } from "next-intl";
 import { ShieldCheck, Cookie, Settings, Check, X, Lock, ExternalLink } from "lucide-react";
@@ -108,17 +109,31 @@ export default function CookieConsentBanner() {
   if (!hasLoaded) return null;
 
   return (
-    <>
+    <AnimatePresence>
       {showBanner && !showModal && (
-        <div className="fixed inset-0 z-[95] bg-[#1B281E]/40 md:hidden" />
+        <motion.div
+          key="cookie-backdrop"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.22, ease: "easeOut" }}
+          className="fixed inset-0 z-[95] bg-[#1B281E]/40 backdrop-blur-[2px] md:hidden"
+        />
       )}
 
       {showBanner && !showModal && (
-        <div className="fixed inset-x-0 bottom-0 z-[100] pointer-events-none flex items-end justify-center p-0 md:p-6">
-          <div
+        <div
+          key="cookie-banner"
+          className="fixed inset-x-0 bottom-0 z-[100] pointer-events-none flex items-end justify-center p-0 md:p-6"
+        >
+          <motion.div
+            initial={{ opacity: 0, y: 28 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 24 }}
+            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
             role="dialog"
             aria-label={isEs ? "Aviso de Cookies y Privacidad" : "Cookie and Privacy Notice"}
-            className="pointer-events-auto cookie-banner-responsive rounded-t-xl md:rounded-xl border border-[#E5E9ED] bg-white p-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] dark:border-gray-800 dark:bg-gray-900 md:p-6"
+            className="pointer-events-auto cookie-banner-responsive rounded-t-xl md:rounded-xl border border-[#E5E9ED] bg-white shadow-2xl p-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] will-change-transform dark:border-gray-800 dark:bg-gray-900 md:p-6"
           >
             <div className="flex items-start gap-3.5 sm:gap-4">
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#DCE6DC] text-[#2C6E40] dark:bg-emerald-950/60 dark:text-emerald-400">
@@ -187,21 +202,29 @@ export default function CookieConsentBanner() {
                 </button>
               </div>
             </div>
-          </div>
+          </motion.div>
         </div>
       )}
 
       {showModal && (
-        <div className="fixed inset-0 z-[1000] flex items-center justify-center p-4">
-          <div
+        <div key="cookie-modal" className="fixed inset-0 z-[1000] flex items-center justify-center p-4">
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2, ease: "easeOut" }}
             onClick={() => setShowModal(false)}
-            className="fixed inset-0 bg-[#1B281E]/50"
+            className="fixed inset-0 bg-[#1B281E]/50 backdrop-blur-[2px]"
           />
 
-          <div
+          <motion.div
+            initial={{ opacity: 0, y: 16, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 12, scale: 0.96 }}
+            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
             role="dialog"
             aria-modal="true"
-            className="relative max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-xl border border-[#E5E9ED] bg-white p-6 dark:border-gray-800 dark:bg-gray-900 sm:p-7"
+            className="relative max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-xl border border-[#E5E9ED] bg-white shadow-2xl p-6 will-change-transform dark:border-gray-800 dark:bg-gray-900 sm:p-7"
           >
             <div className="flex items-center justify-between border-b border-[#E5E9ED] pb-4 dark:border-gray-800">
               <div className="flex items-center gap-3">
@@ -333,9 +356,9 @@ export default function CookieConsentBanner() {
                 </button>
               </div>
             </div>
-          </div>
+          </motion.div>
         </div>
       )}
-    </>
+    </AnimatePresence>
   );
 }

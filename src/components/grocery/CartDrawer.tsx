@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import { Link } from "@/i18n/navigation";
+import { AnimatePresence, motion } from "framer-motion";
 import { useGroceryCart } from "@/context/GroceryCartContext";
 import {
   CartIcon,
@@ -43,8 +44,16 @@ export const CartDrawer: React.FC = () => {
   } = useGroceryCart();
 
   const [inputCoupon, setInputCoupon] = useState("");
+  const [isCompactViewport, setIsCompactViewport] = useState(() =>
+    typeof window !== "undefined" ? window.matchMedia("(max-width: 639px)").matches : false,
+  );
 
-  if (!isCartOpen) return null;
+  useEffect(() => {
+    const mql = window.matchMedia("(max-width: 639px)");
+    const onChange = (e: MediaQueryListEvent) => setIsCompactViewport(e.matches);
+    mql.addEventListener("change", onChange);
+    return () => mql.removeEventListener("change", onChange);
+  }, []);
 
   const cartIds = new Set(cart.map((item) => item.id));
   const quickAddOns = GROCERY_PRODUCTS.filter(
@@ -100,15 +109,27 @@ export const CartDrawer: React.FC = () => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-hidden">
-      {/* Backdrop */}
-      <div
-        className="fixed inset-0 bg-[#172033]/50"
-        onClick={() => setIsCartOpen(false)}
-      />
+    <AnimatePresence>
+      {isCartOpen && (
+        <div className="fixed inset-0 z-50 overflow-hidden">
+          {/* Backdrop */}
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.22, ease: "easeOut" }}
+            className="fixed inset-0 bg-[#172033]/50 backdrop-blur-[2px]"
+            onClick={() => setIsCartOpen(false)}
+          />
 
-      <div className="fixed inset-x-0 bottom-0 top-auto sm:top-0 sm:bottom-0 sm:inset-y-0 sm:end-0 sm:start-auto flex flex-col w-full h-[88dvh] max-h-[90dvh] sm:h-full sm:max-h-full sm:max-w-md z-50 pointer-events-auto">
-        <div className="flex h-full w-full flex-col bg-[#ECF1EC] border-t sm:border-t-0 sm:border-s border-white/80 rounded-t-[24px] sm:rounded-none dark:bg-gray-900 dark:border-gray-800 overflow-hidden">
+          <motion.div
+            initial={isCompactViewport ? { y: "100%" } : { x: "100%" }}
+            animate={{ x: 0, y: 0 }}
+            exit={isCompactViewport ? { y: "100%" } : { x: "100%" }}
+            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+            className="fixed inset-x-0 bottom-0 top-auto sm:top-0 sm:bottom-0 sm:inset-y-0 sm:end-0 sm:start-auto flex flex-col w-full h-[88dvh] max-h-[90dvh] sm:h-full sm:max-h-full sm:max-w-md z-50 pointer-events-auto will-change-transform"
+          >
+            <div className="flex h-full w-full flex-col bg-[#ECF1EC] border-t sm:border-t-0 sm:border-s border-white/80 rounded-t-[24px] sm:rounded-none shadow-2xl dark:bg-gray-900 dark:border-gray-800 overflow-hidden">
           <div className="mx-auto mt-2.5 h-1 w-10 shrink-0 rounded-full bg-[#7E9A80]/40 sm:hidden dark:bg-gray-700" />
           {/* Header */}
           <div className="flex shrink-0 items-center justify-between border-b border-[#7E9A80]/20 px-5 py-3.5 sm:py-4 dark:border-gray-800">
@@ -422,9 +443,11 @@ export const CartDrawer: React.FC = () => {
               </div>
             </div>
           )}
+            </div>
+          </motion.div>
         </div>
-      </div>
-    </div>
+      )}
+    </AnimatePresence>
   );
 };
 

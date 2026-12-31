@@ -203,7 +203,7 @@ export const GroceryCatalog: React.FC = () => {
         <div
           id="grocery-catalog"
           className={`${
-            isMobileBrowsingProducts ? "block mt-3" : "hidden md:block"
+            isMobileBrowsingProducts ? "block mt-3 sb-fade-slide-up" : "hidden md:block"
           } w-full min-w-0 sm:mt-6 scroll-mt-[114px] md:scroll-mt-[130px]`}
         >
           {/* Mobile Back to Categories + Subcategory Quick Tabs */}
