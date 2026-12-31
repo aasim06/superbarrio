@@ -168,7 +168,7 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(function Produ
         <div className="mt-2.5 sm:mt-3 flex-1 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between gap-1.5 text-[11px] text-[#5A6B5C] dark:text-gray-400">
-              <span className="inline-flex items-center gap-1.5 shrink-0 font-medium">
+              <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap font-medium">
                 <span
                   className={`h-1.5 w-1.5 rounded-full ${
                     product.originalPrice && product.originalPrice > product.price
@@ -194,9 +194,9 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(function Produ
 
       {/* Price & Thumb-Friendly Add Control */}
       <div className="mt-2.5 sm:mt-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-t border-[#7E9A80]/15 pt-2.5 sm:pt-3 dark:border-gray-800">
-        <div className="flex items-baseline gap-1.5 sm:flex-col sm:gap-0 min-w-0">
+        <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 sm:flex-col sm:gap-0 min-w-0">
           <span
-            className={`text-sm sm:text-base font-bold truncate ${
+            className={`whitespace-nowrap text-sm sm:text-base font-bold ${
               product.originalPrice && product.originalPrice > product.price
                 ? "text-[#B47A1C] dark:text-amber-400"
                 : "text-[#1B281E] dark:text-white"
@@ -205,7 +205,7 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(function Produ
             {formatPrice(product.price, locale)}
           </span>
           {product.originalPrice && (
-            <span className="text-[11px] sm:text-xs text-[#94A3B8] line-through truncate">
+            <span className="whitespace-nowrap text-[11px] sm:text-xs text-[#94A3B8] line-through">
               {formatPrice(product.originalPrice, locale)}
             </span>
           )}

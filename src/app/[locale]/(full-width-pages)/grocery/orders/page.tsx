@@ -52,7 +52,7 @@ export default function CustomerOrdersPage() {
           }
         }
 
-        let visibleOrders: CustomerOrder[] = [...localOrders];
+        const visibleOrders: CustomerOrder[] = [...localOrders];
 
         if (user && user.email) {
           try {
@@ -111,23 +111,23 @@ export default function CustomerOrdersPage() {
     const st = (status || "placed").toLowerCase();
     if (st === "delivered" || st === "completed" || st === "entregado") {
       return (
-        <span className="inline-flex items-center gap-1 rounded-md border border-[#2C6E40]/20 bg-[#DCE6DC] px-2.5 py-0.5 text-[11px] font-semibold text-[#215431] dark:border-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-300">
-          <CheckCircle2 className="h-3 w-3" />
+        <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-md border border-[#2C6E40]/20 bg-[#DCE6DC] px-2.5 py-0.5 text-[11px] font-semibold text-[#215431] dark:border-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-300">
+          <CheckCircle2 className="h-3 w-3 shrink-0" />
           {isEs ? "Entregado" : "Delivered"}
         </span>
       );
     }
     if (st === "dispatching" || st === "out_for_delivery" || st === "en_camino") {
       return (
-        <span className="inline-flex items-center gap-1 rounded-md border border-blue-200 bg-blue-50 px-2.5 py-0.5 text-[11px] font-semibold text-blue-700 dark:border-blue-900 dark:bg-blue-950/60 dark:text-blue-300">
-          <Truck className="h-3 w-3" />
+        <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-md border border-blue-200 bg-blue-50 px-2.5 py-0.5 text-[11px] font-semibold text-blue-700 dark:border-blue-900 dark:bg-blue-950/60 dark:text-blue-300">
+          <Truck className="h-3 w-3 shrink-0" />
           {isEs ? "En camino" : "Out for Delivery"}
         </span>
       );
     }
     return (
-      <span className="inline-flex items-center gap-1 rounded-md border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800 dark:border-amber-900/60 dark:bg-amber-950/50 dark:text-amber-300">
-        <Clock className="h-3 w-3" />
+      <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-md border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800 dark:border-amber-900/60 dark:bg-amber-950/50 dark:text-amber-300">
+        <Clock className="h-3 w-3 shrink-0" />
         {isEs ? "En preparación" : "Preparing Order"}
       </span>
     );
@@ -282,15 +282,15 @@ export default function CustomerOrdersPage() {
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-mono text-xs font-bold text-[#2C6E40] dark:text-emerald-400">
+                        <span className="shrink-0 whitespace-nowrap font-mono text-xs font-bold text-[#2C6E40] dark:text-emerald-400">
                           #{item.orderId}
                         </span>
                         {getStatusBadge(item.status)}
                       </div>
 
-                      <div className="mt-2.5 flex items-center justify-between text-xs">
-                        <span className="text-[#6B7280] dark:text-gray-400">{dateStr}</span>
-                        <span className="font-bold text-[#1B281E] dark:text-white">
+                      <div className="mt-2.5 flex items-center justify-between gap-2 text-xs">
+                        <span className="truncate text-[#6B7280] dark:text-gray-400">{dateStr}</span>
+                        <span className="shrink-0 whitespace-nowrap font-bold text-[#1B281E] dark:text-white">
                           {formatPrice(item.total, locale)}
                         </span>
                       </div>
@@ -331,9 +331,9 @@ export default function CustomerOrdersPage() {
                     <button
                       type="button"
                       onClick={() => handleReorder(selectedOrder.items || [])}
-                      className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#2C6E40] bg-[#DCE6DC] px-3.5 text-xs font-semibold text-[#215431] hover:bg-[#2C6E40] hover:text-white dark:bg-emerald-950/50 dark:text-emerald-300 cursor-pointer"
+                      className="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#2C6E40] bg-[#DCE6DC] px-3.5 text-xs font-semibold text-[#215431] hover:bg-[#2C6E40] hover:text-white dark:bg-emerald-950/50 dark:text-emerald-300 cursor-pointer"
                     >
-                      <RotateCcw className="h-3.5 w-3.5" />
+                      <RotateCcw className="h-3.5 w-3.5 shrink-0" />
                       <span>{isEs ? "Volver a pedir" : "Re-order Items"}</span>
                     </button>
                   </div>
@@ -381,7 +381,7 @@ export default function CustomerOrdersPage() {
                                   <Icon className="h-3.5 w-3.5" />
                                 </div>
                                 <span
-                                  className={`mt-1.5 text-[10px] font-semibold ${
+                                  className={`mt-1.5 whitespace-nowrap text-[9.5px] sm:text-[10px] font-semibold ${
                                     done
                                       ? "text-[#215431] dark:text-emerald-400"
                                       : "text-[#94A3B8]"
@@ -422,7 +422,7 @@ export default function CustomerOrdersPage() {
                               </p>
                             </div>
                           </div>
-                          <span className="shrink-0 text-xs font-bold text-[#1B281E] dark:text-white">
+                          <span className="shrink-0 whitespace-nowrap text-xs font-bold text-[#1B281E] dark:text-white">
                             {formatPrice(prod.price * prod.quantity, locale)}
                           </span>
                         </div>
@@ -467,22 +467,22 @@ export default function CustomerOrdersPage() {
 
                   {/* Price Summary */}
                   <div className="mt-4 space-y-1.5 text-xs">
-                    <div className="flex justify-between text-[#6B7280] dark:text-gray-400">
+                    <div className="flex items-center justify-between gap-2 text-[#6B7280] dark:text-gray-400">
                       <span>{isEs ? "Subtotal" : "Subtotal"}</span>
-                      <span>{formatPrice(selectedOrder.subtotal, locale)}</span>
+                      <span className="shrink-0 whitespace-nowrap">{formatPrice(selectedOrder.subtotal, locale)}</span>
                     </div>
                     {selectedOrder.discount ? (
-                      <div className="flex justify-between font-medium text-[#2C6E40] dark:text-emerald-400">
+                      <div className="flex items-center justify-between gap-2 font-medium text-[#2C6E40] dark:text-emerald-400">
                         <span>
                           {isEs ? "Descuento" : "Discount"}{" "}
                           {selectedOrder.promoCode ? `(${selectedOrder.promoCode})` : ""}
                         </span>
-                        <span>-{formatPrice(selectedOrder.discount, locale)}</span>
+                        <span className="shrink-0 whitespace-nowrap">-{formatPrice(selectedOrder.discount, locale)}</span>
                       </div>
                     ) : null}
-                    <div className="flex justify-between text-[#6B7280] dark:text-gray-400">
+                    <div className="flex items-center justify-between gap-2 text-[#6B7280] dark:text-gray-400">
                       <span>{isEs ? "Envío" : "Delivery Fee"}</span>
-                      <span>
+                      <span className="shrink-0 whitespace-nowrap">
                         {selectedOrder.deliveryFee
                           ? formatPrice(selectedOrder.deliveryFee, locale)
                           : isEs
@@ -490,9 +490,9 @@ export default function CustomerOrdersPage() {
                           : "Free"}
                       </span>
                     </div>
-                    <div className="flex justify-between border-t border-[#E5E9ED] pt-2.5 text-sm font-bold text-[#1B281E] dark:border-gray-800 dark:text-white">
+                    <div className="flex items-center justify-between gap-2 border-t border-[#E5E9ED] pt-2.5 text-sm font-bold text-[#1B281E] dark:border-gray-800 dark:text-white">
                       <span>{isEs ? "Total pagado" : "Total Paid"}</span>
-                      <span className="text-[#2C6E40] dark:text-emerald-400">
+                      <span className="shrink-0 whitespace-nowrap text-[#2C6E40] dark:text-emerald-400">
                         {formatPrice(selectedOrder.total, locale)}
                       </span>
                     </div>

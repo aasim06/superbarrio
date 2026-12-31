@@ -30,14 +30,14 @@ export const SortFilterBar: React.FC<SortFilterBarProps> = ({ totalCount }) => {
         <button
           type="button"
           onClick={() => setFilterInStockOnly(!filterInStockOnly)}
-          className={`inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors ${
+          className={`inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 text-xs font-medium transition-colors ${
             filterInStockOnly
               ? "border-[#2C6E40] bg-[#2C6E40] text-white"
               : "border-[#7E9A80]/25 bg-white/85 text-[#1B281E] hover:border-[#2C6E40] dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200"
           }`}
         >
           <span
-            className={`h-1.5 w-1.5 rounded-full ${
+            className={`h-1.5 w-1.5 shrink-0 rounded-full ${
               filterInStockOnly ? "bg-white" : "bg-[#2C6E40]"
             }`}
           />
@@ -47,17 +47,17 @@ export const SortFilterBar: React.FC<SortFilterBarProps> = ({ totalCount }) => {
         <button
           type="button"
           onClick={() => setFilterOnSaleOnly(!filterOnSaleOnly)}
-          className={`inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors ${
+          className={`inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 text-xs font-medium transition-colors ${
             filterOnSaleOnly
               ? "border-[#2C6E40] bg-[#2C6E40] text-white"
               : "border-[#7E9A80]/25 bg-white/85 text-[#1B281E] hover:border-[#B47A1C] dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200"
           }`}
         >
-          <TagIcon className={`h-3.5 w-3.5 ${filterOnSaleOnly ? "text-white" : "text-[#B47A1C]"}`} />
+          <TagIcon className={`h-3.5 w-3.5 shrink-0 ${filterOnSaleOnly ? "text-white" : "text-[#B47A1C]"}`} />
           <span>{isEs ? "Ofertas" : "On Sale"}</span>
         </button>
 
-        <span className="hidden sm:inline text-xs text-[#5A6B5C] dark:text-gray-400">
+        <span className="hidden sm:inline whitespace-nowrap text-xs text-[#5A6B5C] dark:text-gray-400">
           ({totalCount} {isEs ? "artículos" : "items"})
         </span>
       </div>

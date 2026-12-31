@@ -345,18 +345,18 @@ export const OrderSuccessView: React.FC = () => {
 
       {/* Horizontal 3-Step Checkout Progress Indicator (Step 3 Active/Done) */}
       <nav aria-label="Checkout progress" className="mx-auto mb-8 max-w-lg">
-        <div className="relative flex items-start justify-between">
+        <div className="relative grid grid-cols-3 items-start">
           <div
             aria-hidden="true"
-            className="absolute top-4 start-8 end-8 h-[1px] bg-[#2C6E40]"
+            className="absolute top-4 start-[16.67%] end-[16.67%] h-[1px] bg-[#2C6E40]"
           />
           {checkoutSteps.map((step) => (
-            <div key={step.number} className="relative z-10 flex w-28 sm:w-36 flex-col items-center text-center">
+            <div key={step.number} className="relative z-10 flex flex-col items-center px-1 text-center">
               <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#2C6E40] text-xs font-semibold text-white">
                 <Check className="h-4 w-4 stroke-[2.5]" />
               </div>
               <span
-                className={`mt-2 text-xs leading-tight ${
+                className={`mt-2 whitespace-nowrap text-xs leading-tight ${
                   step.number === 3
                     ? "font-semibold text-[#1B281E] dark:text-white"
                     : "font-medium text-[#2C6E40] dark:text-emerald-400"
@@ -372,12 +372,12 @@ export const OrderSuccessView: React.FC = () => {
       {/* Main Confirmation Card */}
       <div className="overflow-hidden rounded-xl border border-[#E5E9ED] bg-white dark:border-gray-800 dark:bg-gray-900">
         {/* Top Confirmation Header */}
-        <div className="border-b border-[#E5E9ED] px-6 py-8 text-center sm:px-10 sm:py-10 dark:border-gray-800">
+        <div className="border-b border-[#E5E9ED] px-4 py-7 text-center sm:px-10 sm:py-10 dark:border-gray-800">
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#DCE6DC] text-[#2C6E40] dark:bg-emerald-950/60 dark:text-emerald-400">
             <Check className="h-7 w-7 stroke-[2.2]" />
           </div>
 
-          <h1 className="mt-4 text-2xl sm:text-3xl font-bold tracking-tight text-[#1B281E] dark:text-white">
+          <h1 className="mt-4 text-balance text-2xl sm:text-3xl font-bold tracking-tight text-[#1B281E] dark:text-white">
             {t("title")}
           </h1>
           <p className="mx-auto mt-2 max-w-lg text-xs sm:text-sm leading-relaxed text-[#6B7280] dark:text-gray-400">
@@ -385,49 +385,50 @@ export const OrderSuccessView: React.FC = () => {
           </p>
 
           {/* Order ID Badge */}
-          <div className="mx-auto mt-5 inline-flex items-center gap-2 rounded-lg border border-[#E5E9ED] bg-[#F8FAF9] px-4 py-2 text-xs dark:border-gray-700 dark:bg-gray-800">
-            <span className="text-[#6B7280] dark:text-gray-400">
+          <div className="mx-auto mt-5 inline-flex max-w-full flex-wrap items-center justify-center gap-x-2 gap-y-1.5 rounded-lg border border-[#E5E9ED] bg-[#F8FAF9] px-3.5 py-2 text-xs dark:border-gray-700 dark:bg-gray-800 sm:px-4">
+            <span className="shrink-0 whitespace-nowrap text-[#6B7280] dark:text-gray-400">
               {t("orderNumber")}:
             </span>
-            <span className="text-sm font-bold text-[#1B281E] dark:text-white">
+            <span className="shrink-0 whitespace-nowrap text-sm font-bold text-[#1B281E] dark:text-white">
               #{orderId}
             </span>
             <button
               type="button"
               onClick={handleCopyOrderId}
-              className="ms-1 inline-flex items-center gap-1 rounded border border-[#E5E9ED] bg-white px-2 py-0.5 text-xs font-medium text-[#2C6E40] hover:border-[#2C6E40] dark:border-gray-600 dark:bg-gray-900"
+              className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded border border-[#E5E9ED] bg-white px-2.5 py-0.5 text-xs font-medium text-[#2C6E40] hover:border-[#2C6E40] dark:border-gray-600 dark:bg-gray-900"
             >
-              <Copy className="h-3 w-3" />
+              <Copy className="h-3 w-3 shrink-0" />
               <span>{hasCopied ? t("copied") : t("copy")}</span>
             </button>
           </div>
         </div>
 
         {/* Clean Tab Bar */}
-        <div className="border-b border-[#E5E9ED] bg-[#F8FAF9] px-6 py-2.5 dark:border-gray-800 dark:bg-gray-800/40 sm:px-10">
-          <div className="flex items-center justify-center gap-2">
+        <div className="border-b border-[#E5E9ED] bg-[#F8FAF9] px-3 py-2.5 dark:border-gray-800 dark:bg-gray-800/40 sm:px-10">
+          <div className="flex flex-wrap items-center justify-center gap-2">
             <button
               type="button"
               onClick={() => setActiveTab("current")}
-              className={`h-9 rounded-lg px-4 text-xs font-medium ${
+              className={`h-9 shrink-0 whitespace-nowrap rounded-lg px-3.5 text-xs font-medium sm:px-4 ${
                 activeTab === "current"
                   ? "bg-[#2C6E40] text-white"
                   : "border border-[#E5E9ED] bg-white text-[#6B7280] hover:text-[#1B281E] dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300"
               }`}
             >
-              {t("tabCurrent")}
+              <span className="sm:hidden">{isEs ? "Pedido Actual" : "Current Order"}</span>
+              <span className="hidden sm:inline">{t("tabCurrent")}</span>
             </button>
 
             <button
               type="button"
               onClick={() => setActiveTab("history")}
-              className={`inline-flex h-9 items-center gap-1.5 rounded-lg px-4 text-xs font-medium ${
+              className={`inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-3.5 text-xs font-medium sm:px-4 ${
                 activeTab === "history"
                   ? "bg-[#2C6E40] text-white"
                   : "border border-[#E5E9ED] bg-white text-[#6B7280] hover:text-[#1B281E] dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300"
               }`}
             >
-              <Package className="h-3.5 w-3.5" />
+              <Package className="h-3.5 w-3.5 shrink-0" />
               <span>{t("tabHistory", { count: pastOrders.length || 1 })}</span>
             </button>
           </div>
@@ -531,12 +532,12 @@ export const OrderSuccessView: React.FC = () => {
             </div>
 
             {/* Items & Breakdown */}
-            <div className="rounded-lg border border-[#E5E9ED] bg-white p-5 dark:border-gray-800 dark:bg-gray-900">
-              <div className="flex items-center justify-between border-b border-[#E5E9ED] pb-3 dark:border-gray-800">
-                <h3 className="text-sm font-bold text-[#1B281E] dark:text-white">
+            <div className="rounded-lg border border-[#E5E9ED] bg-white p-4 sm:p-5 dark:border-gray-800 dark:bg-gray-900">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E9ED] pb-3 dark:border-gray-800">
+                <h3 className="whitespace-nowrap text-xs sm:text-sm font-bold text-[#1B281E] dark:text-white">
                   {t("summaryTitle")} ({items.length})
                 </h3>
-                <span className="text-xs font-medium text-[#2C6E40]">
+                <span className="shrink-0 whitespace-nowrap text-[11px] sm:text-xs font-medium text-[#2C6E40]">
                   SuperBarrio España
                 </span>
               </div>
@@ -547,9 +548,9 @@ export const OrderSuccessView: React.FC = () => {
                   return (
                     <div
                       key={item.id}
-                      className="flex items-center justify-between py-3 text-sm"
+                      className="flex items-center justify-between gap-3 py-3 text-sm"
                     >
-                      <div className="flex items-center gap-3 min-w-0">
+                      <div className="flex min-w-0 flex-1 items-center gap-3">
                         <div className="h-11 w-11 shrink-0 overflow-hidden rounded-lg border border-[#E5E9ED] bg-[#F8FAF9] dark:border-gray-700">
                           <img
                             src={item.imageUrl}
@@ -558,17 +559,17 @@ export const OrderSuccessView: React.FC = () => {
                             loading="lazy"
                           />
                         </div>
-                        <div className="min-w-0">
+                        <div className="min-w-0 flex-1">
                           <h5 className="truncate text-sm font-medium text-[#1B281E] dark:text-white">
                             {loc.name}
                           </h5>
-                          <span className="text-xs text-[#6B7280] dark:text-gray-400">
+                          <span className="block truncate text-xs text-[#6B7280] dark:text-gray-400">
                             {item.quantity} × {formatPrice(item.price, locale)} ({loc.unit})
                           </span>
                         </div>
                       </div>
 
-                      <span className="font-semibold text-[#1B281E] dark:text-white ms-3">
+                      <span className="shrink-0 whitespace-nowrap font-semibold text-[#1B281E] dark:text-white">
                         {formatPrice(item.price * item.quantity, locale)}
                       </span>
                     </div>
@@ -577,23 +578,23 @@ export const OrderSuccessView: React.FC = () => {
               </div>
 
               <div className="mt-4 space-y-2 border-t border-[#E5E9ED] pt-4 text-sm text-[#6B7280] dark:border-gray-800 dark:text-gray-400">
-                <div className="flex justify-between">
+                <div className="flex items-center justify-between gap-3">
                   <span>{t("subtotal")}</span>
-                  <span className="font-medium text-[#1B281E] dark:text-white">
+                  <span className="shrink-0 whitespace-nowrap font-medium text-[#1B281E] dark:text-white">
                     {formatPrice(subtotal, locale)}
                   </span>
                 </div>
 
                 {discount > 0 && (
-                  <div className="flex justify-between font-medium text-[#2C6E40]">
+                  <div className="flex items-center justify-between gap-3 font-medium text-[#2C6E40]">
                     <span>{t("discount")}</span>
-                    <span>-{formatPrice(discount, locale)}</span>
+                    <span className="shrink-0 whitespace-nowrap">-{formatPrice(discount, locale)}</span>
                   </div>
                 )}
 
-                <div className="flex justify-between">
+                <div className="flex items-center justify-between gap-3">
                   <span>{t("delivery")}</span>
-                  <span className="font-medium text-[#1B281E] dark:text-white">
+                  <span className="shrink-0 whitespace-nowrap font-medium text-[#1B281E] dark:text-white">
                     {deliveryFee === 0 ? (
                       <span className="text-[#2C6E40]">{t("free")}</span>
                     ) : (
@@ -602,16 +603,16 @@ export const OrderSuccessView: React.FC = () => {
                   </span>
                 </div>
 
-                <div className="flex justify-between text-xs text-[#6B7280] dark:text-gray-400">
+                <div className="flex items-center justify-between gap-3 text-xs text-[#6B7280] dark:text-gray-400">
                   <span>{t("vatIncluded")}</span>
-                  <span>{formatPrice(vatAmount, locale)}</span>
+                  <span className="shrink-0 whitespace-nowrap">{formatPrice(vatAmount, locale)}</span>
                 </div>
 
-                <div className="flex items-baseline justify-between border-t border-[#E5E9ED] pt-3 dark:border-gray-800">
+                <div className="flex items-baseline justify-between gap-3 border-t border-[#E5E9ED] pt-3 dark:border-gray-800">
                   <span className="text-base font-bold text-[#1B281E] dark:text-white">
                     {t("total")}
                   </span>
-                  <span className="text-xl font-bold text-[#2C6E40] dark:text-emerald-400">
+                  <span className="shrink-0 whitespace-nowrap text-xl font-bold text-[#2C6E40] dark:text-emerald-400">
                     {formatPrice(total, locale)}
                   </span>
                 </div>
@@ -658,7 +659,7 @@ export const OrderSuccessView: React.FC = () => {
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3 border-t border-[#E5E9ED] pt-5 dark:border-gray-800">
               <Link
                 href="/"
-                className="inline-flex h-11 w-full sm:w-auto items-center justify-center rounded-lg bg-[#2C6E40] hover:bg-[#215431] px-6 text-sm font-medium text-white"
+                className="inline-flex h-11 w-full sm:w-auto shrink-0 items-center justify-center whitespace-nowrap rounded-lg bg-[#2C6E40] hover:bg-[#215431] px-6 text-sm font-medium text-white"
               >
                 {t("continueShopping")}
               </Link>
@@ -667,18 +668,18 @@ export const OrderSuccessView: React.FC = () => {
                 href={getShareWhatsAppUrl()}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-11 w-full sm:w-auto items-center justify-center gap-2 rounded-lg border border-[#E5E9ED] bg-white hover:border-[#2C6E40] hover:text-[#2C6E40] px-5 text-sm font-medium text-[#1B281E] dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200"
+                className="inline-flex h-11 w-full sm:w-auto shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-[#E5E9ED] bg-white hover:border-[#2C6E40] hover:text-[#2C6E40] px-5 text-sm font-medium text-[#1B281E] dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200"
               >
-                <WhatsAppIcon className="h-4 w-4 fill-current text-[#2C6E40]" />
+                <WhatsAppIcon className="h-4 w-4 shrink-0 fill-current text-[#2C6E40]" />
                 <span>{t("shareWhatsApp")}</span>
               </a>
 
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="inline-flex h-11 w-full sm:w-auto items-center justify-center gap-2 rounded-lg border border-[#E5E9ED] bg-white hover:border-[#2C6E40] px-5 text-sm font-medium text-[#1B281E] dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200"
+                className="inline-flex h-11 w-full sm:w-auto shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-[#E5E9ED] bg-white hover:border-[#2C6E40] px-5 text-sm font-medium text-[#1B281E] dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200"
               >
-                <Printer className="h-4 w-4" />
+                <Printer className="h-4 w-4 shrink-0" />
                 <span>{t("printReceipt")}</span>
               </button>
             </div>
@@ -687,8 +688,8 @@ export const OrderSuccessView: React.FC = () => {
 
         {/* TAB 2: PAST ORDERS HISTORY */}
         {activeTab === "history" && (
-          <div className="p-5 sm:p-8 space-y-4">
-            <div className="flex items-center justify-between border-b border-[#E5E9ED] pb-4 dark:border-gray-800">
+          <div className="p-4 sm:p-8 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E9ED] pb-4 dark:border-gray-800">
               <div>
                 <h3 className="text-base font-bold text-[#1B281E] dark:text-white">
                   {isEs ? "Historial de Compras" : "Order History"}
@@ -697,7 +698,7 @@ export const OrderSuccessView: React.FC = () => {
                   {isEs ? "Pedidos guardados en tu dispositivo" : "Orders saved on this browser"}
                 </p>
               </div>
-              <span className="rounded bg-[#DCE6DC] px-2.5 py-1 text-xs font-medium text-[#215431] dark:bg-emerald-950/60 dark:text-emerald-300">
+              <span className="shrink-0 whitespace-nowrap rounded bg-[#DCE6DC] px-2.5 py-1 text-xs font-medium text-[#215431] dark:bg-emerald-950/60 dark:text-emerald-300">
                 {pastOrders.length} {pastOrders.length === 1 ? "pedido" : "pedidos"}
               </span>
             </div>
@@ -728,11 +729,11 @@ export const OrderSuccessView: React.FC = () => {
                     >
                       <div className="flex flex-wrap items-center justify-between gap-3">
                         <div className="space-y-1">
-                          <div className="flex items-center gap-2">
-                            <span className="text-sm font-bold text-[#2C6E40]">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="shrink-0 whitespace-nowrap text-sm font-bold text-[#2C6E40]">
                               #{pOrder.orderId}
                             </span>
-                            <span className="rounded bg-[#DCE6DC] px-2 py-0.5 text-[11px] font-medium text-[#215431] dark:bg-emerald-950 dark:text-emerald-300">
+                            <span className="shrink-0 whitespace-nowrap rounded bg-[#DCE6DC] px-2 py-0.5 text-[11px] font-medium text-[#215431] dark:bg-emerald-950 dark:text-emerald-300">
                               {pOrder.status === "placed"
                                 ? "Recibido"
                                 : pOrder.status === "packing"
@@ -747,8 +748,8 @@ export const OrderSuccessView: React.FC = () => {
                           </p>
                         </div>
 
-                        <div className="flex items-center gap-2.5">
-                          <span className="text-sm font-bold text-[#1B281E] dark:text-white">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="shrink-0 whitespace-nowrap text-sm font-bold text-[#1B281E] dark:text-white">
                             {formatPrice(pOrder.total, locale)}
                           </span>
 
@@ -759,7 +760,7 @@ export const OrderSuccessView: React.FC = () => {
                                 isExpanded ? null : pOrder.orderId,
                               )
                             }
-                            className="h-9 rounded-lg border border-[#E5E9ED] bg-white px-3 text-xs font-medium text-[#1B281E] hover:border-[#2C6E40] dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+                            className="h-9 shrink-0 whitespace-nowrap rounded-lg border border-[#E5E9ED] bg-white px-3 text-xs font-medium text-[#1B281E] hover:border-[#2C6E40] dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
                           >
                             {isExpanded ? t("hideDetails") : t("viewDetails")}
                           </button>
@@ -767,9 +768,9 @@ export const OrderSuccessView: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => handleReorder(pOrder)}
-                            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#2C6E40] hover:bg-[#215431] px-3.5 text-xs font-medium text-white"
+                            className="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-[#2C6E40] hover:bg-[#215431] px-3.5 text-xs font-medium text-white"
                           >
-                            <RefreshCw className="h-3.5 w-3.5" />
+                            <RefreshCw className="h-3.5 w-3.5 shrink-0" />
                             <span>{t("reorder")}</span>
                           </button>
                         </div>
@@ -781,21 +782,21 @@ export const OrderSuccessView: React.FC = () => {
                             {pOrder.items?.map((it) => (
                               <div
                                 key={it.id}
-                                className="flex items-center justify-between py-2 text-xs"
+                                className="flex items-center justify-between gap-2 py-2 text-xs"
                               >
-                                <div className="flex items-center gap-2">
+                                <div className="flex min-w-0 flex-1 items-center gap-2">
                                   {it.imageUrl && (
                                     <img
                                       src={it.imageUrl}
                                       alt={it.name}
-                                      className="h-7 w-7 rounded border border-[#E5E9ED] object-cover"
+                                      className="h-7 w-7 shrink-0 rounded border border-[#E5E9ED] object-cover"
                                     />
                                   )}
-                                  <span className="font-medium text-[#1B281E] dark:text-gray-200">
+                                  <span className="truncate font-medium text-[#1B281E] dark:text-gray-200">
                                     {it.name} ({it.unit})
                                   </span>
                                 </div>
-                                <span className="text-[#6B7280]">
+                                <span className="shrink-0 whitespace-nowrap text-[#6B7280]">
                                   {it.quantity} × {formatPrice(it.price, locale)}
                                 </span>
                               </div>

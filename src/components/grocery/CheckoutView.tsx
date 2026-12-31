@@ -690,7 +690,7 @@ export const CheckoutView: React.FC = () => {
 
               <div className="flex flex-col items-end gap-1.5 shrink-0">
                 <div className="flex items-center gap-2">
-                  <span className="text-sm font-semibold text-[#1B281E] dark:text-white">
+                  <span className="whitespace-nowrap text-sm font-semibold text-[#1B281E] dark:text-white">
                     {formatPrice(item.price * item.quantity, locale)}
                   </span>
                   <button
@@ -782,23 +782,23 @@ export const CheckoutView: React.FC = () => {
 
       {/* Price Breakdown */}
       <div className="mt-4 space-y-2.5 border-t border-[#E5E9ED] pt-4 text-sm text-[#6B7280] dark:border-gray-800 dark:text-gray-400">
-        <div className="flex justify-between">
+        <div className="flex items-center justify-between gap-3">
           <span>{t("summary.subtotal")}</span>
-          <span className="font-medium text-[#1B281E] dark:text-white">
+          <span className="shrink-0 whitespace-nowrap font-medium text-[#1B281E] dark:text-white">
             {formatPrice(subtotal, locale)}
           </span>
         </div>
 
         {discountAmount > 0 && (
-          <div className="flex justify-between font-medium text-[#2C6E40]">
+          <div className="flex items-center justify-between gap-3 font-medium text-[#2C6E40]">
             <span>{t("summary.discount")} (20%)</span>
-            <span>-{formatPrice(discountAmount, locale)}</span>
+            <span className="shrink-0 whitespace-nowrap">-{formatPrice(discountAmount, locale)}</span>
           </div>
         )}
 
-        <div className="flex justify-between">
+        <div className="flex items-center justify-between gap-3">
           <span>{t("summary.delivery")}</span>
-          <span className="font-medium text-[#1B281E] dark:text-white">
+          <span className="shrink-0 whitespace-nowrap font-medium text-[#1B281E] dark:text-white">
             {deliveryFee === 0 ? (
               <span className="text-[#2C6E40]">{t("summary.free")}</span>
             ) : (
@@ -807,16 +807,16 @@ export const CheckoutView: React.FC = () => {
           </span>
         </div>
 
-        <div className="flex justify-between text-xs text-[#6B7280] dark:text-gray-400">
+        <div className="flex items-center justify-between gap-3 text-xs text-[#6B7280] dark:text-gray-400">
           <span>{t("summary.vatIncluded")}</span>
-          <span>{formatPrice(vatAmount, locale)}</span>
+          <span className="shrink-0 whitespace-nowrap">{formatPrice(vatAmount, locale)}</span>
         </div>
 
-        <div className="flex items-baseline justify-between border-t border-[#E5E9ED] pt-4 dark:border-gray-800">
+        <div className="flex items-baseline justify-between gap-3 border-t border-[#E5E9ED] pt-4 dark:border-gray-800">
           <span className="text-base font-bold text-[#1B281E] dark:text-white">
             {t("summary.total")}
           </span>
-          <span className="text-2xl font-bold text-[#2C6E40] dark:text-emerald-400">
+          <span className="shrink-0 whitespace-nowrap text-2xl font-bold text-[#2C6E40] dark:text-emerald-400">
             {formatPrice(total, locale)}
           </span>
         </div>
@@ -827,35 +827,35 @@ export const CheckoutView: React.FC = () => {
   return (
     <div className="mx-auto max-w-[1160px] px-4 py-6 sm:px-6 md:py-8 pb-24 lg:pb-12">
       {/* Top Return Navigation */}
-      <div className="mb-4 flex items-center justify-between print:hidden">
+      <div className="mb-4 flex items-center justify-between gap-2 print:hidden">
         <Link
           href="/"
-          className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-[#6B7280] hover:text-[#2C6E40] dark:text-gray-400 dark:hover:text-emerald-400"
+          className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-xs sm:text-sm font-medium text-[#6B7280] hover:text-[#2C6E40] dark:text-gray-400 dark:hover:text-emerald-400"
         >
-          <ArrowLeft className="h-4 w-4 rtl:rotate-180" />
+          <ArrowLeft className="h-4 w-4 shrink-0 rtl:rotate-180" />
           <span>{t("backToStore")}</span>
         </Link>
         {checkoutStep === 2 && (
-          <span className="text-xs font-medium text-[#6B7280] dark:text-gray-400">
-            {isEs ? `Envío gratis desde ${freeDeliveryThreshold} €` : `Free delivery from €${freeDeliveryThreshold}`}
+          <span className="shrink-0 whitespace-nowrap text-[11px] sm:text-xs font-medium text-[#6B7280] dark:text-gray-400">
+            {isEs ? `Envío gratis desde ${freeDeliveryThreshold}\u00A0€` : `Free delivery from €${freeDeliveryThreshold}`}
           </span>
         )}
       </div>
 
       {/* Horizontal 3-Step Checkout Progress Indicator */}
       <nav aria-label="Checkout progress" className="mx-auto mb-8 max-w-lg print:hidden">
-        <div className="relative flex items-start justify-between">
+        <div className="relative grid grid-cols-3 items-start">
           {/* Background horizontal connector */}
           <div
             aria-hidden="true"
-            className="absolute top-4 start-8 end-8 h-[1px] bg-[#E5E9ED] dark:bg-gray-700"
+            className="absolute top-4 start-[16.67%] end-[16.67%] h-[1px] bg-[#E5E9ED] dark:bg-gray-700"
           />
           {/* Active horizontal connector */}
           <div
             aria-hidden="true"
-            className="absolute top-4 start-8 h-[1px] bg-[#2C6E40]"
+            className="absolute top-4 start-[16.67%] h-[1px] bg-[#2C6E40]"
             style={{
-              width: checkoutStep === 1 ? "0%" : "calc(50% - 1rem)",
+              width: checkoutStep === 1 ? "0%" : "33.333%",
             }}
           />
 
@@ -871,7 +871,7 @@ export const CheckoutView: React.FC = () => {
             );
 
             return (
-              <div key={step.number} className="relative z-10 flex flex-col items-center text-center w-28 sm:w-36">
+              <div key={step.number} className="relative z-10 flex flex-col items-center px-1 text-center">
                 {canClick ? (
                   <button
                     type="button"
@@ -894,7 +894,7 @@ export const CheckoutView: React.FC = () => {
                 )}
 
                 <span
-                  className={`mt-2 text-xs leading-tight ${
+                  className={`mt-2 whitespace-nowrap text-xs leading-tight ${
                     isActive
                       ? "font-semibold text-[#1B281E] dark:text-white"
                       : isCompleted
@@ -916,17 +916,17 @@ export const CheckoutView: React.FC = () => {
           <button
             type="button"
             onClick={() => setIsMobileSummaryOpen((prev) => !prev)}
-            className="flex w-full items-center justify-between px-4 py-3.5 text-sm font-medium text-[#1B281E] dark:text-white"
+            className="flex w-full items-center justify-between gap-2 px-4 py-3.5 text-sm font-medium text-[#1B281E] dark:text-white"
             aria-expanded={isMobileSummaryOpen}
           >
-            <div className="flex items-center gap-2">
-              <CartIcon className="h-4 w-4 text-[#2C6E40]" />
-              <span>
+            <div className="flex min-w-0 items-center gap-2">
+              <CartIcon className="h-4 w-4 shrink-0 text-[#2C6E40]" />
+              <span className="truncate">
                 {t("summary.title")} ({totalProductUnits})
               </span>
             </div>
-            <div className="flex items-center gap-2">
-              <span className="font-bold text-[#2C6E40]">
+            <div className="flex shrink-0 items-center gap-2">
+              <span className="whitespace-nowrap font-bold text-[#2C6E40]">
                 {formatPrice(total, locale)}
               </span>
               {isMobileSummaryOpen ? (
@@ -1321,28 +1321,28 @@ export const CheckoutView: React.FC = () => {
 
                 {/* Delivery Slot Quick Chips */}
                 <div className="rounded-xl border border-[#E5E9ED] bg-white p-4 sm:p-5 dark:border-gray-800 dark:bg-gray-900">
-                  <div className="flex items-center justify-between gap-2 mb-3">
-                    <h2 className="text-sm font-bold text-[#1B281E] dark:text-white">
-                      {t("slotSection.title")}
-                    </h2>
-                    <span className="text-[11px] font-medium text-[#2C6E40]">
-                      Valencia · {isEs ? "Envío refrigerado" : "Cold delivery"}
-                    </span>
-                  </div>
-                  <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-0.5">
-                    {[
-                      { id: "express", label: isEs ? "Ahora 25 min" : "Now 25 min" },
-                      { id: "afternoon", label: isEs ? "17:00 - 19:00" : "17:00 - 19:00" },
-                      { id: "evening", label: isEs ? "20:00 - 22:00" : "20:00 - 22:00" },
-                      { id: "tomorrow", label: isEs ? "Mañana 10-13h" : "Tomorrow 10-13h" },
-                    ].map((slot) => {
-                      const active = selectedDeliverySlot === slot.id;
-                      return (
-                        <button
-                          key={slot.id}
-                          type="button"
-                          onClick={() => setSelectedDeliverySlot(slot.id)}
-                          className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-xs font-medium ${
+                      <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <h2 className="text-sm font-bold text-[#1B281E] dark:text-white">
+                          {t("slotSection.title")}
+                        </h2>
+                        <span className="whitespace-nowrap text-[11px] font-medium text-[#2C6E40]">
+                          Valencia · {isEs ? "Envío refrigerado" : "Cold delivery"}
+                        </span>
+                      </div>
+                      <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-0.5">
+                        {[
+                          { id: "express", label: isEs ? "Ahora 25 min" : "Now 25 min" },
+                          { id: "afternoon", label: isEs ? "17:00 - 19:00" : "17:00 - 19:00" },
+                          { id: "evening", label: isEs ? "20:00 - 22:00" : "20:00 - 22:00" },
+                          { id: "tomorrow", label: isEs ? "Mañana 10-13h" : "Tomorrow 10-13h" },
+                        ].map((slot) => {
+                          const active = selectedDeliverySlot === slot.id;
+                          return (
+                            <button
+                              key={slot.id}
+                              type="button"
+                              onClick={() => setSelectedDeliverySlot(slot.id)}
+                              className={`inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 text-xs font-medium ${
                             active
                               ? "border-[#2C6E40] bg-[#2C6E40] text-white"
                               : "border-[#E5E9ED] bg-[#F8FAF9] text-[#1B281E] hover:border-[#2C6E40] dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
@@ -1764,13 +1764,13 @@ export const CheckoutView: React.FC = () => {
       </div>
 
       {/* Mobile Sticky Bottom Bar synced with Active Step */}
-      <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 border-t border-[#E5E9ED] bg-white px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] dark:border-gray-800 dark:bg-gray-900 print:hidden">
-        <div className="flex items-center justify-between gap-4">
-          <div>
-            <span className="block text-[11px] font-medium text-[#6B7280] dark:text-gray-400">
+      <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 border-t border-[#E5E9ED] bg-white px-3.5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] dark:border-gray-800 dark:bg-gray-900 print:hidden">
+        <div className="flex items-center justify-between gap-3">
+          <div className="shrink-0">
+            <span className="block whitespace-nowrap text-[11px] font-medium text-[#6B7280] dark:text-gray-400">
               {t("summary.total")}
             </span>
-            <span className="text-lg font-bold text-[#2C6E40] dark:text-emerald-400">
+            <span className="whitespace-nowrap text-lg font-bold text-[#2C6E40] dark:text-emerald-400">
               {formatPrice(total, locale)}
             </span>
           </div>
@@ -1779,17 +1779,18 @@ export const CheckoutView: React.FC = () => {
             <button
               type="button"
               onClick={handleContinueToPayment}
-              className="flex-1 inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-[#2C6E40] hover:bg-[#215431] px-4 text-sm font-medium text-white"
+              className="flex-1 inline-flex h-11 min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-[#2C6E40] hover:bg-[#215431] px-3.5 text-xs sm:text-sm font-medium text-white"
             >
-              <span>{t("summary.continueToPayment")}</span>
-              <ArrowRight className="h-4 w-4 rtl:rotate-180" />
+              <span className="sm:hidden">{isEs ? "Continuar al pago" : "Continue to Payment"}</span>
+              <span className="hidden sm:inline">{t("summary.continueToPayment")}</span>
+              <ArrowRight className="h-4 w-4 shrink-0 rtl:rotate-180" />
             </button>
           ) : (
             <button
               type="button"
               disabled={isSubmitting || isSuccess}
               onClick={() => submitOrder()}
-              className="flex-1 inline-flex h-11 items-center justify-center rounded-lg bg-[#2C6E40] hover:bg-[#215431] px-4 text-sm font-medium text-white disabled:opacity-50"
+              className="flex-1 inline-flex h-11 min-w-0 items-center justify-center whitespace-nowrap rounded-lg bg-[#2C6E40] hover:bg-[#215431] px-3.5 text-xs sm:text-sm font-medium text-white disabled:opacity-50"
             >
               {isSubmitting ? (
                 <span>{t("summary.processing")}</span>

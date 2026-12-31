@@ -124,21 +124,21 @@ export const MobileBottomNav: React.FC = () => {
             }}
             className="flex w-full items-center justify-between rounded-[20px] bg-[#2C6E40] hover:bg-[#215431] px-4 py-2.5 text-white shadow-[0_10px_28px_rgba(44,110,64,0.28)] select-none transition-colors"
           >
-            <div className="flex items-center gap-2.5">
-              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-white/15 text-xs font-semibold">
+            <div className="flex min-w-0 flex-1 items-center gap-2.5">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white/15 text-xs font-semibold">
                 <CartIcon className="h-4 w-4" />
               </div>
-              <div className="text-start">
-                <p className="text-xs font-semibold leading-tight">
+              <div className="min-w-0 text-start">
+                <p className="truncate text-xs font-semibold leading-tight">
                   {totalItems} {totalItems === 1 ? (isEs ? "artículo" : "item") : (isEs ? "artículos" : "items")} · {formatPrice(basketAmount, locale)}
                 </p>
-                <p className="text-[10px] text-white/85">
+                <p className="truncate text-[10px] text-white/85">
                   {isEs ? "Subtotal cesta · Reparto 25 Min" : "Basket subtotal · 25-Min Delivery"}
                 </p>
               </div>
             </div>
 
-            <span className="rounded-full bg-white/20 px-3 py-1.5 text-xs font-semibold">
+            <span className="shrink-0 whitespace-nowrap rounded-full bg-white/20 px-3 py-1.5 text-xs font-semibold">
               {isEs ? "Ver Cesta" : "View Cart"} →
             </span>
           </button>

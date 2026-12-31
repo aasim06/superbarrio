@@ -160,9 +160,9 @@ export default function CustomerProfilePage() {
 
           <Link
             href="/grocery/orders"
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#2C6E40] bg-[#DCE6DC] px-3.5 text-xs font-semibold text-[#215431] hover:bg-[#2C6E40] hover:text-white dark:bg-emerald-950/50 dark:text-emerald-300"
+            className="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#2C6E40] bg-[#DCE6DC] px-3.5 text-xs font-semibold text-[#215431] hover:bg-[#2C6E40] hover:text-white dark:bg-emerald-950/50 dark:text-emerald-300"
           >
-            <ShoppingBag className="h-3.5 w-3.5" />
+            <ShoppingBag className="h-3.5 w-3.5 shrink-0" />
             <span>
               {isEs ? `Mis Pedidos (${orderCount})` : `My Orders (${orderCount})`}
             </span>
@@ -210,8 +210,8 @@ export default function CustomerProfilePage() {
                       <h2 className="text-lg font-bold text-[#1B281E] dark:text-white">
                         {user.displayName}
                       </h2>
-                      <span className="inline-flex items-center gap-1 rounded-md border border-[#2C6E40]/20 bg-[#DCE6DC] px-2 py-0.5 text-[10px] font-semibold text-[#215431] dark:border-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-300">
-                        <ShieldCheck className="h-3 w-3" />
+                      <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-md border border-[#2C6E40]/20 bg-[#DCE6DC] px-2 py-0.5 text-[10px] font-semibold text-[#215431] dark:border-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-300">
+                        <ShieldCheck className="h-3 w-3 shrink-0" />
                         {isEs ? "Cliente Verificado" : "Verified Customer"}
                       </span>
                     </div>
@@ -233,28 +233,28 @@ export default function CustomerProfilePage() {
               </div>
 
               {/* Stats Grid */}
-              <div className="mt-5 grid grid-cols-3 gap-3 rounded-lg border border-[#E5E9ED] bg-[#F8FAF9] p-3.5 text-center dark:border-gray-800 dark:bg-gray-800/50">
-                <div>
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-[#6B7280] dark:text-gray-400">
-                    {isEs ? "Pedidos" : "Total Orders"}
+              <div className="mt-5 grid grid-cols-3 gap-2 sm:gap-3 rounded-lg border border-[#E5E9ED] bg-[#F8FAF9] p-3 sm:p-3.5 text-center dark:border-gray-800 dark:bg-gray-800/50">
+                <div className="min-w-0">
+                  <p className="whitespace-nowrap text-[9.5px] sm:text-[10px] font-bold uppercase tracking-wider text-[#6B7280] dark:text-gray-400">
+                    {isEs ? "Pedidos" : "Orders"}
                   </p>
-                  <p className="mt-0.5 text-lg font-bold text-[#2C6E40] dark:text-emerald-400">
+                  <p className="mt-0.5 whitespace-nowrap text-base sm:text-lg font-bold text-[#2C6E40] dark:text-emerald-400">
                     {orderCount}
                   </p>
                 </div>
-                <div>
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-[#6B7280] dark:text-gray-400">
-                    {isEs ? "Puntos" : "Reward Points"}
+                <div className="min-w-0">
+                  <p className="whitespace-nowrap text-[9.5px] sm:text-[10px] font-bold uppercase tracking-wider text-[#6B7280] dark:text-gray-400">
+                    {isEs ? "Puntos" : "Points"}
                   </p>
-                  <p className="mt-0.5 text-lg font-bold text-amber-600 dark:text-amber-400">
+                  <p className="mt-0.5 whitespace-nowrap text-base sm:text-lg font-bold text-amber-600 dark:text-amber-400">
                     {user.points || 250} pts
                   </p>
                 </div>
-                <div>
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-[#6B7280] dark:text-gray-400">
-                    {isEs ? "Total Comprado" : "Total Spent"}
+                <div className="min-w-0">
+                  <p className="whitespace-nowrap text-[9.5px] sm:text-[10px] font-bold uppercase tracking-wider text-[#6B7280] dark:text-gray-400">
+                    {isEs ? "Gastado" : "Spent"}
                   </p>
-                  <p className="mt-0.5 text-lg font-bold text-[#1B281E] dark:text-white">
+                  <p className="mt-0.5 whitespace-nowrap text-base sm:text-lg font-bold text-[#1B281E] dark:text-white">
                     {formatPrice(totalSpent, locale)}
                   </p>
                 </div>
@@ -279,7 +279,7 @@ export default function CustomerProfilePage() {
                     </p>
                   </div>
                 </div>
-                <span className="text-sm font-bold text-[#215431] dark:text-emerald-300">
+                <span className="shrink-0 whitespace-nowrap text-sm font-bold text-[#215431] dark:text-emerald-300">
                   {user.points || 250} / 500 pts
                 </span>
               </div>
@@ -312,7 +312,7 @@ export default function CustomerProfilePage() {
                 <button
                   type="button"
                   onClick={() => setIsEditingAddress((prev) => !prev)}
-                  className="inline-flex h-8.5 items-center gap-1.5 rounded-lg border border-[#E5E9ED] bg-[#F8FAF9] px-3 text-xs font-semibold text-[#1B281E] hover:border-[#2C6E40] hover:text-[#2C6E40] dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 cursor-pointer"
+                  className="inline-flex h-8.5 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#E5E9ED] bg-[#F8FAF9] px-3 text-xs font-semibold text-[#1B281E] hover:border-[#2C6E40] hover:text-[#2C6E40] dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 cursor-pointer"
                 >
                   <Edit2 className="h-3.5 w-3.5" />
                   <span>

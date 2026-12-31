@@ -85,9 +85,9 @@ export const QuickViewModal: React.FC = () => {
             id="mobile-product-back-btn"
             type="button"
             onClick={() => setQuickViewProduct(null)}
-            className="inline-flex items-center gap-1.5 rounded-full border border-white/85 bg-white/90 px-3.5 py-1.5 text-xs font-semibold text-[#1B281E] shadow-[0_2px_8px_rgba(44,110,64,0.06)] dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+            className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-white/85 bg-white/90 px-3.5 py-1.5 text-xs font-semibold text-[#1B281E] shadow-[0_2px_8px_rgba(44,110,64,0.06)] dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
           >
-            <ArrowLeft className="h-3.5 w-3.5 text-[#2C6E40]" />
+            <ArrowLeft className="h-3.5 w-3.5 shrink-0 text-[#2C6E40]" />
             <span>{isEs ? "Atrás" : "Back"}</span>
           </button>
 
@@ -95,7 +95,7 @@ export const QuickViewModal: React.FC = () => {
             id="mobile-product-to-categories-btn"
             type="button"
             onClick={handleBackToCategories}
-            className="rounded-full bg-[#DCE6DC] px-3.5 py-1.5 text-xs font-semibold text-[#2C6E40] dark:bg-emerald-950/60 dark:text-emerald-300"
+            className="shrink-0 whitespace-nowrap rounded-full bg-[#DCE6DC] px-3.5 py-1.5 text-xs font-semibold text-[#2C6E40] dark:bg-emerald-950/60 dark:text-emerald-300"
           >
             {isEs ? "Categorías" : "Categories"}
           </button>
@@ -156,12 +156,12 @@ export const QuickViewModal: React.FC = () => {
           {/* Details */}
           <div className="flex flex-col justify-between">
             <div>
-              <div className="flex items-center justify-between text-xs font-medium text-[#2C6E40] pe-8">
-                <span className="uppercase tracking-wider">
+              <div className="flex items-center justify-between gap-2 text-xs font-medium text-[#2C6E40] md:pe-8">
+                <span className="truncate uppercase tracking-wider">
                   {quickViewProduct.category.replace("-", " ")}
                 </span>
-                <span className="flex items-center gap-1 rounded-full border border-[#7E9A80]/20 bg-[#ECF1EC] px-2.5 py-0.5 text-[#1B281E] dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200">
-                  <StarIcon className="h-3 w-3 text-[#B47A1C] fill-[#B47A1C]" />
+                <span className="flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-[#7E9A80]/20 bg-[#ECF1EC] px-2.5 py-0.5 text-[#1B281E] dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200">
+                  <StarIcon className="h-3 w-3 shrink-0 text-[#B47A1C] fill-[#B47A1C]" />
                   <span>{quickViewProduct.rating} ({quickViewProduct.reviewsCount})</span>
                 </span>
               </div>
@@ -178,17 +178,17 @@ export const QuickViewModal: React.FC = () => {
                 {localized.description}
               </p>
 
-              <div className="mt-4 flex items-baseline gap-2.5">
-                <span className="text-2xl font-bold text-[#1B281E] dark:text-white">
+              <div className="mt-4 flex flex-wrap items-baseline gap-x-2.5 gap-y-1.5">
+                <span className="whitespace-nowrap text-2xl font-bold text-[#1B281E] dark:text-white">
                   {formatPrice(quickViewProduct.price, locale)}
                 </span>
                 {quickViewProduct.originalPrice && (
-                  <span className="text-sm text-[#94A3B8] line-through">
+                  <span className="whitespace-nowrap text-sm text-[#94A3B8] line-through">
                     {formatPrice(quickViewProduct.originalPrice, locale)}
                   </span>
                 )}
                 {quickViewProduct.originalPrice && (
-                  <span className="rounded-full border border-[#B47A1C]/20 bg-[#F5ECD9] px-2.5 py-0.5 text-xs font-semibold text-[#B47A1C]">
+                  <span className="whitespace-nowrap rounded-full border border-[#B47A1C]/20 bg-[#F5ECD9] px-2.5 py-0.5 text-xs font-semibold text-[#B47A1C]">
                     {isEs ? "Ahorras " : "Save "}
                     {formatPrice(
                       quickViewProduct.originalPrice - quickViewProduct.price,
@@ -219,8 +219,8 @@ export const QuickViewModal: React.FC = () => {
                   <span>{t("addToCart")}</span>
                 </button>
               ) : (
-                <div className="flex h-11 flex-1 items-center justify-between rounded-[16px] bg-[#2C6E40] px-4 text-white">
-                  <span className="text-xs font-medium">{isEs ? "En la Cesta" : "In Basket"}</span>
+                <div className="flex h-11 flex-1 items-center justify-between gap-2 rounded-[16px] bg-[#2C6E40] px-4 text-white">
+                  <span className="whitespace-nowrap text-xs font-medium">{isEs ? "En la Cesta" : "In Basket"}</span>
                   <div className="flex items-center gap-2">
                     <button
                       type="button"

@@ -126,7 +126,7 @@ export const CartDrawer: React.FC = () => {
               </div>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex shrink-0 items-center gap-2">
               {cart.length > 0 && (
                 <button
                   type="button"
@@ -134,7 +134,7 @@ export const CartDrawer: React.FC = () => {
                     clearCart();
                     toast.info(isEs ? "Cesta vaciada." : "Basket cleared.");
                   }}
-                  className="rounded-full px-2.5 py-1 text-xs font-medium text-[#5A6B5C] hover:text-[#DC2626]"
+                  className="shrink-0 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-medium text-[#5A6B5C] hover:text-[#DC2626]"
                 >
                   {t("clearAll")}
                 </button>
@@ -167,7 +167,7 @@ export const CartDrawer: React.FC = () => {
                   {isEs ? "para envío GRATIS" : "more for FREE delivery"}
                 </span>
               )}
-              <span className="text-xs font-semibold text-[#2C6E40]">
+              <span className="ms-2 shrink-0 whitespace-nowrap text-xs font-semibold text-[#2C6E40]">
                 {progressPercent}%
               </span>
             </div>
@@ -230,7 +230,7 @@ export const CartDrawer: React.FC = () => {
                         <p className="text-xs text-[#5A6B5C] dark:text-gray-400 truncate">
                           {loc.unit} · {formatPrice(item.price, locale)}
                         </p>
-                        <span className="text-xs font-semibold text-[#2C6E40]">
+                        <span className="inline-block whitespace-nowrap text-xs font-semibold text-[#2C6E40]">
                           {formatPrice(item.price * item.quantity, locale)}
                         </span>
                       </div>
@@ -367,23 +367,23 @@ export const CartDrawer: React.FC = () => {
               </div>
 
               <div className="space-y-1.5 text-xs text-[#5A6B5C] dark:text-gray-400">
-                <div className="flex justify-between">
+                <div className="flex items-center justify-between gap-2">
                   <span>{t("subtotal")}</span>
-                  <span className="font-medium text-[#1B281E] dark:text-white">
+                  <span className="shrink-0 whitespace-nowrap font-medium text-[#1B281E] dark:text-white">
                     {formatPrice(subtotal, locale)}
                   </span>
                 </div>
 
                 {discountAmount > 0 && (
-                  <div className="flex justify-between font-medium text-[#2C6E40]">
+                  <div className="flex items-center justify-between gap-2 font-medium text-[#2C6E40]">
                     <span>{isEs ? "Descuento (20%)" : "Discount (20%)"}</span>
-                    <span>-{formatPrice(discountAmount, locale)}</span>
+                    <span className="shrink-0 whitespace-nowrap">-{formatPrice(discountAmount, locale)}</span>
                   </div>
                 )}
 
-                <div className="flex justify-between">
+                <div className="flex items-center justify-between gap-2">
                   <span>{t("deliveryFee")}</span>
-                  <span className="font-medium text-[#1B281E] dark:text-white">
+                  <span className="shrink-0 whitespace-nowrap font-medium text-[#1B281E] dark:text-white">
                     {deliveryFee === 0 ? (
                       <span className="text-[#2C6E40]">{t("free")}</span>
                     ) : (
@@ -392,9 +392,9 @@ export const CartDrawer: React.FC = () => {
                   </span>
                 </div>
 
-                <div className="flex items-center justify-between border-t border-[#7E9A80]/20 pt-2 text-sm font-bold text-[#1B281E] dark:border-gray-800 dark:text-white">
+                <div className="flex items-center justify-between gap-2 border-t border-[#7E9A80]/20 pt-2 text-sm font-bold text-[#1B281E] dark:border-gray-800 dark:text-white">
                   <span>{t("total")}</span>
-                  <span className="text-lg font-bold text-[#2C6E40]">
+                  <span className="shrink-0 whitespace-nowrap text-lg font-bold text-[#2C6E40]">
                     {formatPrice(total, locale)}
                   </span>
                 </div>
@@ -404,10 +404,10 @@ export const CartDrawer: React.FC = () => {
                 <Link
                   href="/grocery/checkout"
                   onClick={() => setIsCartOpen(false)}
-                  className="flex h-11 w-full items-center justify-between rounded-[16px] bg-[#2C6E40] hover:bg-[#215431] px-4 text-sm font-semibold text-white transition-colors"
+                  className="flex h-11 w-full items-center justify-between gap-2 rounded-[16px] bg-[#2C6E40] hover:bg-[#215431] px-4 text-sm font-semibold text-white transition-colors"
                 >
-                  <span>{t("proceedToCheckout")}</span>
-                  <span className="font-bold">{formatPrice(total, locale)} →</span>
+                  <span className="truncate whitespace-nowrap">{t("proceedToCheckout")}</span>
+                  <span className="shrink-0 whitespace-nowrap font-bold">{formatPrice(total, locale)} →</span>
                 </Link>
 
                 <a

@@ -214,12 +214,12 @@ export const GroceryCatalog: React.FC = () => {
                   id="mobile-back-to-categories-btn"
                   type="button"
                   onClick={handleBackToCategories}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-white/85 bg-white/90 px-3.5 py-1.5 text-xs font-semibold text-[#1B281E] shadow-[0_2px_10px_rgba(44,110,64,0.06)] hover:border-[#2C6E40] hover:text-[#2C6E40] dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200"
+                  className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-white/85 bg-white/90 px-3.5 py-1.5 text-xs font-semibold text-[#1B281E] shadow-[0_2px_10px_rgba(44,110,64,0.06)] hover:border-[#2C6E40] hover:text-[#2C6E40] dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200"
                 >
-                  <ArrowLeft className="h-3.5 w-3.5 text-[#2C6E40]" />
+                  <ArrowLeft className="h-3.5 w-3.5 shrink-0 text-[#2C6E40]" />
                   <span>{isEs ? "Categorías" : "Categories"}</span>
                 </button>
-                <span className="truncate text-xs font-semibold text-[#2C6E40] dark:text-emerald-400">
+                <span className="min-w-0 truncate text-xs font-semibold text-[#2C6E40] dark:text-emerald-400">
                   {searchQuery.trim()
                     ? isEs
                       ? "Resultados"
@@ -239,7 +239,7 @@ export const GroceryCatalog: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => setActiveSubcategory(null)}
-                        className={`shrink-0 rounded-full border px-3.5 py-1.5 text-[11px] font-semibold transition-colors ${
+                        className={`shrink-0 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-[11px] font-semibold transition-colors ${
                           activeSubcategory === null
                             ? "border-[#2C6E40] bg-[#2C6E40] text-white"
                             : "border-white/85 bg-white/90 text-[#1B281E] dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200"
@@ -252,7 +252,7 @@ export const GroceryCatalog: React.FC = () => {
                           key={sub.id}
                           type="button"
                           onClick={() => setActiveSubcategory(sub.id)}
-                          className={`shrink-0 rounded-full border px-3.5 py-1.5 text-[11px] font-semibold transition-colors ${
+                          className={`shrink-0 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-[11px] font-semibold transition-colors ${
                             activeSubcategory === sub.id
                               ? "border-[#2C6E40] bg-[#2C6E40] text-white"
                               : "border-white/85 bg-white/90 text-[#1B281E] dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200"
@@ -297,7 +297,7 @@ export const GroceryCatalog: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setSearchQuery("")}
-                className="h-9 rounded-full border border-white/85 bg-white/90 px-3.5 text-xs font-medium text-[#1B281E] hover:border-[#2C6E40] hover:text-[#2C6E40] dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200"
+                className="h-9 shrink-0 whitespace-nowrap rounded-full border border-white/85 bg-white/90 px-3.5 text-xs font-medium text-[#1B281E] hover:border-[#2C6E40] hover:text-[#2C6E40] dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200"
               >
                 {t("clearSearch")}
               </button>
@@ -321,7 +321,7 @@ export const GroceryCatalog: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setSearchQuery(autoCorrection)}
-                className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#009B59] hover:bg-[#007D48] px-3 text-xs font-medium text-white"
+                className="inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-[#009B59] hover:bg-[#007D48] px-3 text-xs font-medium text-white"
               >
                 <span>✓</span>
                 <span>{isEs ? `Aplicar "${autoCorrection}"` : `Apply "${autoCorrection}"`}</span>
