@@ -4,7 +4,7 @@ import { isRtl } from "@/i18n/languages";
 import { type Locale, routing } from "@/i18n/routing";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages, setRequestLocale } from "next-intl/server";
-import { Hanken_Grotesk, Onest, Outfit } from "next/font/google";
+import { Fraunces, Hanken_Grotesk, Onest, Outfit } from "next/font/google";
 import { notFound } from "next/navigation";
 import { cookies } from "next/headers";
 import "../globals.css";
@@ -31,6 +31,14 @@ const hankenGrotesk = Hanken_Grotesk({
   variable: "--font-hanken-grotesk",
   display: "swap",
   fallback: ["system-ui", "-apple-system", "sans-serif"],
+});
+
+const fraunces = Fraunces({
+  subsets: ["latin"],
+  weight: ["600", "700"],
+  variable: "--font-fraunces",
+  display: "swap",
+  fallback: ["Georgia", "serif"],
 });
 
 export const viewport: Viewport = {
@@ -126,7 +134,7 @@ export default async function RootLayout({
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
       </head>
-      <body className={`${outfit.className} ${hankenGrotesk.variable} ${onest.variable} dark:bg-gray-900`} suppressHydrationWarning>
+      <body className={`${outfit.className} ${hankenGrotesk.variable} ${onest.variable} ${fraunces.variable} dark:bg-gray-900`} suppressHydrationWarning>
         <NextIntlClientProvider locale={locale} messages={messages}>
           <ThemeProvider>
             <SidebarProvider>{children}</SidebarProvider>

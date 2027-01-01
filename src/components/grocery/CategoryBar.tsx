@@ -12,6 +12,7 @@ import {
   useVisibleCategories,
 } from "@/hooks/useVisibleCategories";
 import CategoryAccordionMobile from "@/components/grocery/CategoryAccordionMobile";
+import MobileEditorialHero from "@/components/grocery/MobileEditorialHero";
 
 export const CategoryBar: React.FC = () => {
   const {
@@ -43,8 +44,9 @@ export const CategoryBar: React.FC = () => {
         id="category-bar-section"
         className="scroll-mt-[106px] md:scroll-mt-[76px]"
       >
-        {/* Mobile GrocerApp-Style Expandable Category Accordion (shown as Mobile Home Page) */}
+        {/* Mobile Editorial Hero Carousel + GrocerApp Accordion Home (hides when browsing products) */}
         <div className={isMobileBrowsingProducts ? "hidden" : "md:hidden"}>
+          <MobileEditorialHero />
           <CategoryAccordionMobile />
         </div>
 
