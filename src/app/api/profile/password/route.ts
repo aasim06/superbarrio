@@ -29,7 +29,7 @@ export async function POST(request: NextRequest) {
     const { currentPassword, newPassword } = parseResult.data;
     const profile = await getAdminProfile();
     const existingPassword = String(
-      process.env.ADMIN_PASSWORD || profile.password || "admin",
+      process.env.ADMIN_PASSWORD || profile.password || "ChangeMeNow!2027",
     ).trim();
 
     if (String(currentPassword).trim() !== existingPassword) {

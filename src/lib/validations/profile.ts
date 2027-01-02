@@ -28,7 +28,7 @@ export const DEFAULT_ADMIN_PROFILE: AdminProfileData = {
   firstName: "Aasim",
   lastName: "Ameer",
   username: "admin",
-  password: "admin",
+  password: "ChangeMeNow!2027",
   role: "Store Manager & Owner",
   email: "pedidos@superbarrio.es",
   phone: "+34 962 455 939",

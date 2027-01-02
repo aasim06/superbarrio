@@ -1,11 +1,17 @@
 import fs from "fs";
 import path from "path";
-import { adminDb, isFirebaseAdminConfigured } from "./admin";
+import { getAdminDb, isFirebaseAdminConfigured } from "./admin";
 import { GROCERY_PRODUCTS, GROCERY_CATEGORIES } from "@/data/groceryData";
+import adminProfileSeed from "@/data/admin_profile.json";
 import { GroceryProduct, CustomerOrder, CartItem, GroceryCategory } from "@/types/grocery";
 import { CustomerRecord } from "@/types/customer";
 import { CreateOrderInput } from "../validations/grocery";
 import { DEFAULT_ADMIN_PROFILE, AdminProfileData } from "../validations/profile";
+
+async function tryGetAdminDb() {
+  if (!isFirebaseAdminConfigured()) return null;
+  return getAdminDb();
+}
 
 const PRODUCTS_COLLECTION = "products";
 const ORDERS_COLLECTION = "orders";
@@ -77,7 +83,8 @@ export async function getProducts(
   const includeHidden = Boolean(options?.includeHidden);
   let result: GroceryProduct[] | null = null;
 
-  if (isFirebaseAdminConfigured() && adminDb) {
+  const adminDb = await tryGetAdminDb();
+  if (adminDb) {
     try {
       let queryRef: FirebaseFirestore.Query =
         adminDb.collection(PRODUCTS_COLLECTION);
@@ -110,7 +117,8 @@ export async function getProducts(
  * Fetch a single product by ID
  */
 export async function getProductById(id: string): Promise<GroceryProduct | null> {
-  if (isFirebaseAdminConfigured() && adminDb) {
+  const adminDb = await tryGetAdminDb();
+  if (adminDb) {
     try {
       const doc = await adminDb.collection(PRODUCTS_COLLECTION).doc(id).get();
       if (doc.exists) {
@@ -175,7 +183,8 @@ export async function saveProduct(
   writeJsonFile(LOCAL_CUSTOM_PRODUCTS_FILE, custom);
   writeJsonFile(LOCAL_DELETED_PRODUCTS_FILE, deleted);
 
-  if (isFirebaseAdminConfigured() && adminDb) {
+  const adminDb = await tryGetAdminDb();
+  if (adminDb) {
     try {
       await adminDb
         .collection(PRODUCTS_COLLECTION)
@@ -224,7 +233,8 @@ export async function deleteProduct(id: string): Promise<boolean> {
   writeJsonFile(LOCAL_CUSTOM_PRODUCTS_FILE, custom);
   writeJsonFile(LOCAL_DELETED_PRODUCTS_FILE, deleted);
 
-  if (isFirebaseAdminConfigured() && adminDb) {
+  const adminDb = await tryGetAdminDb();
+  if (adminDb) {
     try {
       await adminDb.collection(PRODUCTS_COLLECTION).doc(id).delete();
     } catch (error) {
@@ -239,7 +249,8 @@ export async function deleteProduct(id: string): Promise<boolean> {
  * Fetch all orders
  */
 export async function getOrders(): Promise<CustomerOrder[]> {
-  if (isFirebaseAdminConfigured() && adminDb) {
+  const adminDb = await tryGetAdminDb();
+  if (adminDb) {
     try {
       const snapshot = await adminDb
         .collection(ORDERS_COLLECTION)
@@ -366,7 +377,8 @@ export async function createOrder(
   writeJsonFile(LOCAL_CUSTOM_PRODUCTS_FILE, custom);
 
   // 2. Persist to Firestore & decrement stock
-  if (isFirebaseAdminConfigured() && adminDb) {
+  const adminDb = await tryGetAdminDb();
+  if (adminDb) {
     try {
       const batch = adminDb.batch();
       const orderRef = adminDb
@@ -420,7 +432,8 @@ export async function updateOrderStatus(
     writeJsonFile(LOCAL_ORDERS_FILE, nextLocal);
   }
 
-  if (isFirebaseAdminConfigured() && adminDb) {
+  const adminDb = await tryGetAdminDb();
+  if (adminDb) {
     try {
       const orderRef = adminDb.collection(ORDERS_COLLECTION).doc(orderId);
       const snap = await orderRef.get();
@@ -450,7 +463,8 @@ export async function seedInitialData(): Promise<{
   let seededProducts = 0;
   let seededCategories = 0;
 
-  if (!isFirebaseAdminConfigured() || !adminDb) {
+  const adminDb = await tryGetAdminDb();
+  if (!adminDb) {
     return { productsCount: 0, categoriesCount: 0 };
   }
 
@@ -493,7 +507,8 @@ const SETTINGS_COLLECTION = "settings";
 const ADMIN_PROFILE_DOC = "admin_profile";
 
 export async function getAdminProfile(): Promise<AdminProfileData> {
-  if (isFirebaseAdminConfigured() && adminDb) {
+  const adminDb = await tryGetAdminDb();
+  if (adminDb) {
     try {
       const doc = await adminDb
         .collection(SETTINGS_COLLECTION)
@@ -511,7 +526,11 @@ export async function getAdminProfile(): Promise<AdminProfileData> {
     LOCAL_PROFILE_FILE,
     {},
   );
-  return { ...DEFAULT_ADMIN_PROFILE, ...localProfile };
+  return {
+    ...DEFAULT_ADMIN_PROFILE,
+    ...(adminProfileSeed as Partial<AdminProfileData>),
+    ...localProfile,
+  };
 }
 
 export async function updateAdminProfile(
@@ -522,7 +541,8 @@ export async function updateAdminProfile(
 
   writeJsonFile(LOCAL_PROFILE_FILE, merged);
 
-  if (isFirebaseAdminConfigured() && adminDb) {
+  const adminDb = await tryGetAdminDb();
+  if (adminDb) {
     try {
       await adminDb
         .collection(SETTINGS_COLLECTION)
@@ -537,7 +557,8 @@ export async function updateAdminProfile(
 }
 
 export async function getCategories(): Promise<GroceryCategory[]> {
-  if (isFirebaseAdminConfigured() && adminDb) {
+  const adminDb = await tryGetAdminDb();
+  if (adminDb) {
     try {
       const snapshot = await adminDb.collection(CATEGORIES_COLLECTION).get();
       if (!snapshot.empty) {
@@ -581,7 +602,8 @@ export async function saveCategory(
 
   writeJsonFile(LOCAL_CATEGORIES_FILE, newList);
 
-  if (isFirebaseAdminConfigured() && adminDb) {
+  const adminDb = await tryGetAdminDb();
+  if (adminDb) {
     try {
       await adminDb
         .collection(CATEGORIES_COLLECTION)
@@ -600,7 +622,8 @@ export async function deleteCategory(id: string): Promise<boolean> {
   const filtered = currentList.filter((c) => c.id !== id);
   writeJsonFile(LOCAL_CATEGORIES_FILE, filtered);
 
-  if (isFirebaseAdminConfigured() && adminDb) {
+  const adminDb = await tryGetAdminDb();
+  if (adminDb) {
     try {
       await adminDb.collection(CATEGORIES_COLLECTION).doc(id).delete();
     } catch (error) {
@@ -617,7 +640,8 @@ const CUSTOMERS_COLLECTION = "customers";
  * Fetch all registered / logged-in customers
  */
 export async function getCustomers(): Promise<CustomerRecord[]> {
-  if (isFirebaseAdminConfigured() && adminDb) {
+  const adminDb = await tryGetAdminDb();
+  if (adminDb) {
     try {
       const snapshot = await adminDb
         .collection(CUSTOMERS_COLLECTION)
@@ -707,7 +731,8 @@ export async function saveCustomerLogin(data: {
 
   writeJsonFile(LOCAL_CUSTOMERS_FILE, currentList);
 
-  if (isFirebaseAdminConfigured() && adminDb) {
+  const adminDb = await tryGetAdminDb();
+  if (adminDb) {
     try {
       await adminDb
         .collection(CUSTOMERS_COLLECTION)
@@ -768,7 +793,8 @@ export async function recordCustomerOrder(order: CustomerOrder): Promise<void> {
 
       writeJsonFile(LOCAL_CUSTOMERS_FILE, currentList);
 
-      if (isFirebaseAdminConfigured() && adminDb) {
+      const adminDb = await tryGetAdminDb();
+      if (adminDb) {
         try {
           await adminDb
             .collection(CUSTOMERS_COLLECTION)

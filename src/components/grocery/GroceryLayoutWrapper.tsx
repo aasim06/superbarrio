@@ -9,7 +9,6 @@ import GroceryHeader from "@/components/grocery/GroceryHeader";
 import GroceryFooter from "@/components/grocery/GroceryFooter";
 import SmoothScrollProvider from "@/components/grocery/SmoothScrollProvider";
 import GroceryOverlays from "@/components/grocery/GroceryOverlays";
-import { Toaster } from "sonner";
 
 export default function GroceryLayoutWrapper({
   children,
@@ -59,19 +58,6 @@ export default function GroceryLayoutWrapper({
             <main className="relative z-10 flex-1 w-full min-w-0">{children}</main>
             <div className="print:hidden">
               <GroceryOverlays />
-              <Toaster
-                richColors
-                position="top-right"
-                closeButton
-                toastOptions={{
-                  style: {
-                    boxShadow: "none",
-                    border: "1px solid #E5E9ED",
-                    borderRadius: "8px",
-                    fontFamily: "var(--font-hanken-grotesk), system-ui, sans-serif",
-                  },
-                }}
-              />
             </div>
             <GroceryFooter />
           </div>

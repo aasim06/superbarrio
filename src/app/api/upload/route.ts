@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { adminStorage, isFirebaseAdminConfigured } from "@/lib/firebase/admin";
+import { getAdminStorage, isFirebaseAdminConfigured } from "@/lib/firebase/admin";
 import { getAdminSessionFromRequest } from "@/lib/auth/adminSession";
 import fs from "fs";
 import path from "path";
@@ -52,24 +52,27 @@ export async function POST(request: NextRequest) {
     const uniqueFilename = `${Date.now()}-${sanitizedName}`;
 
     // 1. If Firebase Storage is connected, upload to cloud bucket first
-    if (isFirebaseAdminConfigured() && adminStorage) {
-      try {
-        const bucket = adminStorage.bucket();
-        const cloudFilename = `uploads/${uniqueFilename}`;
-        const fileRef = bucket.file(cloudFilename);
+    if (isFirebaseAdminConfigured()) {
+      const adminStorage = await getAdminStorage();
+      if (adminStorage) {
+        try {
+          const bucket = adminStorage.bucket();
+          const cloudFilename = `uploads/${uniqueFilename}`;
+          const fileRef = bucket.file(cloudFilename);
 
-        await fileRef.save(buffer, {
-          metadata: { contentType: file.type || "image/jpeg" },
-          public: true,
-        });
+          await fileRef.save(buffer, {
+            metadata: { contentType: file.type || "image/jpeg" },
+            public: true,
+          });
 
-        const cloudUrl = `https://storage.googleapis.com/${bucket.name}/${cloudFilename}`;
-        return NextResponse.json({ success: true, url: cloudUrl });
-      } catch (storageErr) {
-        console.warn(
-          "Firebase storage upload failed, falling back to local disk:",
-          storageErr,
-        );
+          const cloudUrl = `https://storage.googleapis.com/${bucket.name}/${cloudFilename}`;
+          return NextResponse.json({ success: true, url: cloudUrl });
+        } catch (storageErr) {
+          console.warn(
+            "Firebase storage upload failed, falling back to local disk:",
+            storageErr,
+          );
+        }
       }
     }
 

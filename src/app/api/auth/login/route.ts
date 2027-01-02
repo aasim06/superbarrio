@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAdminProfile } from "@/lib/firebase/db";
-import { adminAuth } from "@/lib/firebase/admin";
+import { getAdminAuth, isFirebaseAdminConfigured } from "@/lib/firebase/admin";
 import {
   ADMIN_SESSION_COOKIE,
   adminCookieOptions,
@@ -52,18 +52,14 @@ export async function POST(request: NextRequest) {
       .toLowerCase()
       .trim();
     const adminPassword = String(
-      process.env.ADMIN_PASSWORD || profile.password || "admin",
+      process.env.ADMIN_PASSWORD || profile.password || "ChangeMeNow!2027",
     ).trim();
 
     // 1. Google Auth check (verified via Firebase Admin ID Token)
     if (isGoogle) {
-      const hasAdminCreds = Boolean(
-        process.env.FIREBASE_PROJECT_ID &&
-          process.env.FIREBASE_CLIENT_EMAIL &&
-          process.env.FIREBASE_PRIVATE_KEY,
-      );
+      const adminAuth = isFirebaseAdminConfigured() ? await getAdminAuth() : null;
 
-      if (!hasAdminCreds) {
+      if (!adminAuth) {
         return NextResponse.json(
           {
             success: false,

@@ -11,6 +11,30 @@ import { toast } from "sonner";
 import { signInWithPopup, GoogleAuthProvider } from "firebase/auth";
 import { auth, isFirebaseConfigured } from "@/lib/firebase/config";
 
+async function parseAuthJson(
+  res: Response,
+): Promise<{ success?: boolean; error?: string }> {
+  const rawText = await res.text();
+  if (!rawText) return {};
+  try {
+    return JSON.parse(rawText) as { success?: boolean; error?: string };
+  } catch {
+    return {};
+  }
+}
+
+function redirectToAdminCallback() {
+  const callback =
+    typeof window !== "undefined"
+      ? new URLSearchParams(window.location.search).get("callbackUrl") ||
+        "/dashboard"
+      : "/dashboard";
+
+  setTimeout(() => {
+    window.location.href = callback;
+  }, 150);
+}
+
 export default function SignInForm() {
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
@@ -18,16 +42,22 @@ export default function SignInForm() {
   const [rememberMe, setRememberMe] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    setErrorMsg(null);
 
     if (!identifier.trim()) {
-      toast.error("Por favor introduzca su usuario o email.");
+      const msg = "Por favor introduzca su usuario o email.";
+      setErrorMsg(msg);
+      toast.error(msg);
       return;
     }
     if (!password) {
-      toast.error("Por favor introduzca su contraseña.");
+      const msg = "Por favor introduzca su contraseña.";
+      setErrorMsg(msg);
+      toast.error(msg);
       return;
     }
 
@@ -39,32 +69,35 @@ export default function SignInForm() {
         body: JSON.stringify({ identifier: identifier.trim(), password }),
       });
 
-      const data = await res.json();
+      const data = await parseAuthJson(res);
 
-      if (data.success) {
+      if (res.ok && data.success) {
         toast.success("¡Bienvenido! Sesión iniciada correctamente.");
-
-        const callback =
-          typeof window !== "undefined"
-            ? new URLSearchParams(window.location.search).get("callbackUrl") || "/dashboard"
-            : "/dashboard";
-
-        setTimeout(() => {
-          window.location.href = callback;
-        }, 150);
+        redirectToAdminCallback();
       } else {
-        toast.error(data.error || "Usuario o contraseña incorrectos.");
+        const msg =
+          data.error ||
+          (res.status >= 500
+            ? `Error interno del servidor (${res.status}). Inténtalo de nuevo.`
+            : "Usuario o contraseña incorrectos.");
+        setErrorMsg(msg);
+        toast.error(msg);
       }
     } catch {
-      toast.error("Error de conexión al iniciar sesión.");
+      const msg = "Error de conexión al iniciar sesión.";
+      setErrorMsg(msg);
+      toast.error(msg);
     } finally {
       setIsLoading(false);
     }
   };
 
   const handleGoogleLogin = async () => {
+    setErrorMsg(null);
     if (!isFirebaseConfigured || !auth) {
-      toast.error("Google Firebase no está configurado.");
+      const msg = "Google Firebase no está configurado.";
+      setErrorMsg(msg);
+      toast.error(msg);
       return;
     }
 
@@ -76,7 +109,9 @@ export default function SignInForm() {
       const idToken = await result.user.getIdToken();
 
       if (!googleEmail || !idToken) {
-        toast.error("No se pudo obtener el email de Google.");
+        const msg = "No se pudo obtener el email de Google.";
+        setErrorMsg(msg);
+        toast.error(msg);
         return;
       }
 
@@ -86,24 +121,26 @@ export default function SignInForm() {
         body: JSON.stringify({ isGoogle: true, googleEmail, idToken }),
       });
 
-      const data = await res.json();
+      const data = await parseAuthJson(res);
 
-      if (data.success) {
+      if (res.ok && data.success) {
         toast.success(`¡Bienvenido ${result.user?.displayName || "Admin"}!`);
-        const callback =
-          typeof window !== "undefined"
-            ? new URLSearchParams(window.location.search).get("callbackUrl") || "/dashboard"
-            : "/dashboard";
-
-        setTimeout(() => {
-          window.location.href = callback;
-        }, 150);
+        redirectToAdminCallback();
       } else {
-        toast.error(data.error || "Esta cuenta de Google no tiene acceso de administrador.");
+        const msg =
+          data.error ||
+          (res.status >= 500
+            ? `Error interno del servidor (${res.status}). Inténtalo de nuevo.`
+            : "Esta cuenta de Google no tiene acceso de administrador.");
+        setErrorMsg(msg);
+        toast.error(msg);
       }
-    } catch (err: any) {
-      if (err?.code !== "auth/popup-closed-by-user") {
-        toast.error("Error al iniciar sesión con Google.");
+    } catch (err: unknown) {
+      const firebaseErr = err as { code?: string };
+      if (firebaseErr?.code !== "auth/popup-closed-by-user") {
+        const msg = "Error al iniciar sesión con Google.";
+        setErrorMsg(msg);
+        toast.error(msg);
       }
     } finally {
       setIsGoogleLoading(false);
@@ -226,6 +263,15 @@ export default function SignInForm() {
                   </span>
                 </div>
               </div>
+
+              {errorMsg && (
+                <div
+                  role="alert"
+                  className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-700 dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-300"
+                >
+                  {errorMsg}
+                </div>
+              )}
 
               <div className="pt-2">
                 <Button

@@ -7,6 +7,7 @@ import { getMessages, setRequestLocale } from "next-intl/server";
 import { Fraunces, Hanken_Grotesk, Onest, Outfit } from "next/font/google";
 import { notFound } from "next/navigation";
 import { cookies } from "next/headers";
+import { Toaster } from "sonner";
 import "../globals.css";
 import type { Metadata, Viewport } from "next";
 
@@ -142,7 +143,22 @@ export default async function RootLayout({
       <body className={`${outfit.className} ${hankenGrotesk.variable} ${onest.variable} ${fraunces.variable} dark:bg-gray-900`} suppressHydrationWarning>
         <NextIntlClientProvider locale={locale} messages={messages}>
           <ThemeProvider>
-            <SidebarProvider>{children}</SidebarProvider>
+            <SidebarProvider>
+              {children}
+              <Toaster
+                richColors
+                position="top-right"
+                closeButton
+                toastOptions={{
+                  style: {
+                    boxShadow: "none",
+                    border: "1px solid #E5E9ED",
+                    borderRadius: "8px",
+                    fontFamily: "var(--font-hanken-grotesk), system-ui, sans-serif",
+                  },
+                }}
+              />
+            </SidebarProvider>
           </ThemeProvider>
         </NextIntlClientProvider>
       </body>
