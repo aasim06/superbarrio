@@ -59,7 +59,8 @@ export const MobileMenuDrawer: React.FC = () => {
   const { user, setIsAuthModalOpen, logout } = useCustomerAuth();
   const { onSaleCount } = useVisibleCategories();
   const [showZones, setShowZones] = useState(false);
-  const { isStandalone, triggerInstall } = usePWAInstall();
+  const { isStandalone, canPromptNatively, platform, triggerInstall } =
+    usePWAInstall();
 
   useEffect(() => {
     if (!isMenuDrawerOpen) return;
@@ -385,7 +386,15 @@ export const MobileMenuDrawer: React.FC = () => {
                   {isEs ? "Instalar App" : "Install App"}
                 </span>
                 <span className="rounded-full bg-[#DCE6DC] px-2 py-0.5 text-[10px] font-bold text-[#2C6E40] dark:bg-emerald-950/60 dark:text-emerald-300">
-                  iOS / App
+                  {canPromptNatively
+                    ? isEs
+                      ? "1 toque"
+                      : "1 tap"
+                    : platform === "ios"
+                      ? "iPhone"
+                      : platform === "android"
+                        ? "Android"
+                        : "App"}
                 </span>
               </button>
             )}

@@ -7,6 +7,57 @@ export interface BeforeInstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
 }
 
+export type InstallPlatform = "ios" | "android" | "desktop";
+export type InstallBrowser = "safari" | "chrome" | "other";
+
+export interface InstallEnvironment {
+  platform: InstallPlatform;
+  browser: InstallBrowser;
+  isInAppBrowser: boolean;
+}
+
+const DEFAULT_ENV: InstallEnvironment = {
+  platform: "desktop",
+  browser: "other",
+  isInAppBrowser: false,
+};
+
+function detectInstallEnvironment(): InstallEnvironment {
+  if (typeof window === "undefined") return DEFAULT_ENV;
+  const ua = window.navigator.userAgent || "";
+  const isTouchMac =
+    window.navigator.platform === "MacIntel" &&
+    window.navigator.maxTouchPoints > 1;
+  const isIos = /iphone|ipad|ipod/i.test(ua) || isTouchMac;
+  const isAndroid = /android/i.test(ua);
+
+  const platform: InstallPlatform = isIos
+    ? "ios"
+    : isAndroid
+      ? "android"
+      : "desktop";
+
+  const isInAppBrowser =
+    /WhatsApp|Instagram|FBAN|FBAV|FBSN|BytedanceWebview|musical_ly|LinkedInApp|Snapchat|Line\/|MicroMessenger|Twitter/i.test(
+      ua,
+    );
+
+  let browser: InstallBrowser = "other";
+  if (isIos) {
+    if (/CriOS/i.test(ua)) {
+      browser = "chrome";
+    } else if (!/FxiOS|EdgiOS|OPiOS/i.test(ua) && /Safari/i.test(ua)) {
+      browser = "safari";
+    }
+  } else if (/Chrome|Chromium/i.test(ua) && !/Edg|OPR|SamsungBrowser/i.test(ua)) {
+    browser = "chrome";
+  } else if (/Safari/i.test(ua) && !/Chrome|Chromium|Edg|OPR/i.test(ua)) {
+    browser = "safari";
+  }
+
+  return { platform, browser, isInAppBrowser };
+}
+
 declare global {
   interface Window {
     __sbDeferredInstallPrompt?: BeforeInstallPromptEvent | null;
@@ -20,7 +71,7 @@ export function openPwaInstallGuide() {
 }
 
 /**
- * Shared PWA installation hook for Android native prompt and iOS Home Screen instructions.
+ * Shared PWA installation hook for Android/Desktop native prompt and platform-smart install guidance.
  */
 export function usePWAInstall() {
   const [deferredPrompt, setDeferredPrompt] =
@@ -29,6 +80,8 @@ export function usePWAInstall() {
         ? window.__sbDeferredInstallPrompt || null
         : null,
     );
+
+  const [env, setEnv] = useState<InstallEnvironment>(DEFAULT_ENV);
 
   const [isStandalone, setIsStandalone] = useState(() => {
     if (typeof window === "undefined") return false;
@@ -40,6 +93,8 @@ export function usePWAInstall() {
   });
 
   useEffect(() => {
+    setEnv(detectInstallEnvironment());
+
     const syncPrompt = () => {
       if (window.__sbDeferredInstallPrompt) {
         setDeferredPrompt(window.__sbDeferredInstallPrompt);
@@ -107,6 +162,9 @@ export function usePWAInstall() {
   return {
     isStandalone,
     canPromptNatively: Boolean(deferredPrompt),
+    platform: env.platform,
+    browser: env.browser,
+    isInAppBrowser: env.isInAppBrowser,
     triggerInstall,
     openInstallGuide: openPwaInstallGuide,
   };
