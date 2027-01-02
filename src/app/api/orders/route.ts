@@ -6,6 +6,7 @@ import { getAdminSessionFromRequest } from "@/lib/auth/adminSession";
 import {
   formatClientToCompanyOrderMessage,
   formatCompanyToClientThanksMessage,
+  formatOrderStatusUpdateMessage,
   SUPERBARRIO_WHATSAPP_NUMBER,
 } from "@/utils/whatsappMessages";
 import { z } from "zod";
@@ -143,7 +144,29 @@ export async function PATCH(request: NextRequest) {
       );
     }
 
-    return NextResponse.json({ success: true, data: updated });
+    let whatsappNotified = false;
+    if (
+      updated.phone &&
+      (parseResult.data.status === "packing" ||
+        parseResult.data.status === "on_the_way" ||
+        parseResult.data.status === "delivered")
+    ) {
+      try {
+        const waRes = await sendWhatsAppMessage(
+          updated.phone,
+          formatOrderStatusUpdateMessage(updated, parseResult.data.status, "es"),
+        );
+        whatsappNotified = waRes.success;
+      } catch (waErr) {
+        console.warn("Order status WhatsApp notification note:", waErr);
+      }
+    }
+
+    return NextResponse.json({
+      success: true,
+      data: updated,
+      whatsappNotified,
+    });
   } catch (error) {
     console.error("PATCH /api/orders error:", error);
     return NextResponse.json(

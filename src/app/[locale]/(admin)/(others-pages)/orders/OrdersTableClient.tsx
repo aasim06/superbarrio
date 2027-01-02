@@ -156,7 +156,9 @@ export default function OrdersTableClient({ initialOrders }: OrdersTableClientPr
         throw new Error(json?.error || "Failed to persist status");
       }
       toast.success(
-        `Order ${orderId} status updated to "${newStatus.replace(/_/g, " ")}"`,
+        json?.whatsappNotified
+          ? `Order ${orderId} updated to "${newStatus.replace(/_/g, " ")}" · WhatsApp alert sent!`
+          : `Order ${orderId} status updated to "${newStatus.replace(/_/g, " ")}"`,
       );
     } catch {
       setOrders(previousOrders);

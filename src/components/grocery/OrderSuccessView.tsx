@@ -49,21 +49,155 @@ export const OrderSuccessView: React.FC = () => {
   const [hasCopied, setHasCopied] = useState(false);
 
   useEffect(() => {
+    let active = true;
+    let currentOrderId: string | undefined;
+    let allOrderIds: string[] = [];
+
     try {
-      const storedLast = localStorage.getItem("tailgrocery_last_order");
-      if (storedLast) {
-        setOrder(JSON.parse(storedLast));
-      }
+      const urlOrderId =
+        typeof window !== "undefined"
+          ? new URLSearchParams(window.location.search).get("orderId")?.trim()
+          : undefined;
 
       const storedAll = localStorage.getItem("tailgrocery_orders");
-      if (storedAll) {
-        const list = JSON.parse(storedAll);
-        setPastOrders(list);
+      const parsedAll: CustomerOrder[] = storedAll ? JSON.parse(storedAll) : [];
+      if (Array.isArray(parsedAll)) {
+        setPastOrders(parsedAll);
+        allOrderIds = parsedAll.map((o) => o.orderId).filter(Boolean);
+      }
+
+      const storedLast = localStorage.getItem("tailgrocery_last_order");
+      const parsedLast: CustomerOrder | null = storedLast
+        ? JSON.parse(storedLast)
+        : null;
+
+      const initialOrder =
+        (urlOrderId && parsedAll.find((o) => o.orderId === urlOrderId)) ||
+        parsedLast ||
+        null;
+
+      if (initialOrder) {
+        setOrder(initialOrder);
+        currentOrderId = initialOrder.orderId;
+      } else if (urlOrderId) {
+        currentOrderId = urlOrderId;
       }
     } catch {
-      // Ignore
+      // Ignore storage parse errors
     }
+
+    const idsToFetch = Array.from(
+      new Set([
+        ...(currentOrderId ? [currentOrderId] : []),
+        ...allOrderIds.slice(0, 20),
+      ]),
+    );
+
+    const fetchLiveStatuses = async () => {
+      if (idsToFetch.length === 0) return;
+      try {
+        const res = await fetch(
+          `/api/orders?orderIds=${encodeURIComponent(idsToFetch.join(","))}`,
+          { cache: "no-store" },
+        );
+        if (!res.ok) return;
+        const json = await res.json();
+        if (!active || !json?.success || !Array.isArray(json.data)) return;
+
+        const serverOrders = json.data as CustomerOrder[];
+        const byId = new Map<string, CustomerOrder>(
+          serverOrders.map((o) => [o.orderId, o]),
+        );
+
+        if (currentOrderId && byId.has(currentOrderId)) {
+          const freshCurrent = byId.get(currentOrderId)!;
+          setOrder(freshCurrent);
+          try {
+            localStorage.setItem(
+              "tailgrocery_last_order",
+              JSON.stringify(freshCurrent),
+            );
+          } catch {
+            // ignore
+          }
+        }
+
+        setPastOrders((prev) => {
+          const updated = prev.map((o) => byId.get(o.orderId) || o);
+          try {
+            localStorage.setItem("tailgrocery_orders", JSON.stringify(updated));
+          } catch {
+            // ignore
+          }
+          return updated;
+        });
+      } catch {
+        // Ignore network interruption and retain local copy
+      }
+    };
+
+    void fetchLiveStatuses();
+    const interval = window.setInterval(() => {
+      void fetchLiveStatuses();
+    }, 15_000);
+
+    return () => {
+      active = false;
+      window.clearInterval(interval);
+    };
   }, []);
+
+  const orderStatus = order?.status || "placed";
+
+  const activeStepIndex =
+    orderStatus === "delivered"
+      ? 3
+      : orderStatus === "on_the_way"
+        ? 2
+        : orderStatus === "packing"
+          ? 1
+          : 0;
+
+  const liveStatusLabel = (() => {
+    switch (orderStatus) {
+      case "packing":
+        return isEs ? "Preparando en Almacén" : "Packing in Warehouse";
+      case "on_the_way":
+        return isEs ? "En Camino" : "On the Way";
+      case "delivered":
+        return isEs ? "Entregado" : "Delivered";
+      case "placed":
+      default:
+        return isEs ? "Confirmado" : "Confirmed";
+    }
+  })();
+
+  const timelineStages = [
+    {
+      idx: 0,
+      title: t("step1Title"),
+      desc: t("step1Desc"),
+      Icon: Check,
+    },
+    {
+      idx: 1,
+      title: t("step2Title"),
+      desc: t("step2Desc"),
+      Icon: Package,
+    },
+    {
+      idx: 2,
+      title: t("step3Title"),
+      desc: t("step3Desc"),
+      Icon: Truck,
+    },
+    {
+      idx: 3,
+      title: t("step4Title"),
+      desc: t("step4Desc"),
+      Icon: Home,
+    },
+  ];
 
   const orderId = order?.orderId || "ES-583921";
   const items = order?.items || [];
@@ -203,7 +337,7 @@ export const OrderSuccessView: React.FC = () => {
                 : new Date().toLocaleDateString(isEs ? "es-ES" : "en-US")}
             </p>
             <span className="mt-1 inline-block rounded border border-[#2C6E40]/30 bg-[#DCE6DC] px-2 py-0.5 text-[10px] font-semibold text-[#215431]">
-              {isEs ? "Pedido Confirmado" : "Order Confirmed"}
+              {liveStatusLabel}
             </span>
           </div>
         </div>
@@ -233,7 +367,7 @@ export const OrderSuccessView: React.FC = () => {
             </p>
             <p className="mt-1 text-xs font-bold text-[#1B281E]">{paymentInfo.label}</p>
             <p className="mt-0.5 text-[11px] text-[#2C6E40] font-medium">
-              {isEs ? "Estado: Confirmado" : "Status: Confirmed"}
+              {isEs ? "Estado:" : "Status:"} {liveStatusLabel}
             </p>
             <p className="mt-1 text-[11px] text-[#6B7280]">
               {slot} · 25–35 min
@@ -467,68 +601,70 @@ export const OrderSuccessView: React.FC = () => {
               </div>
             </div>
 
-            {/* Order Status Stages */}
+            {/* Order Status Stages (Live Synced with Admin Panel) */}
             <div className="rounded-lg border border-[#E5E9ED] bg-[#F8FAF9] p-5 dark:border-gray-800 dark:bg-gray-800/40">
-              <h3 className="text-sm font-semibold text-[#1B281E] dark:text-white">
-                {t("timelineTitle")}
-              </h3>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="text-sm font-semibold text-[#1B281E] dark:text-white">
+                  {t("timelineTitle")}
+                </h3>
+                <span className="rounded-full bg-[#DCE6DC] px-2.5 py-0.5 text-[11px] font-semibold text-[#215431] dark:bg-emerald-950/60 dark:text-emerald-300">
+                  {liveStatusLabel}
+                </span>
+              </div>
 
               <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-4">
-                <div className="flex items-start gap-3 sm:flex-col sm:gap-2">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#2C6E40] text-white">
-                    <Check className="h-4 w-4" />
-                  </div>
-                  <div>
-                    <h4 className="text-xs font-semibold text-[#1B281E] dark:text-white">
-                      {t("step1Title")}
-                    </h4>
-                    <p className="text-[11px] text-[#6B7280] dark:text-gray-400">
-                      {t("step1Desc")}
-                    </p>
-                  </div>
-                </div>
+                {timelineStages.map(({ idx, title, desc, Icon }) => {
+                  const isCompleted =
+                    idx < activeStepIndex ||
+                    (idx === 0 && activeStepIndex === 0) ||
+                    activeStepIndex === 3;
+                  const isCurrentStage =
+                    idx === activeStepIndex && activeStepIndex > 0 && activeStepIndex < 3;
+                  const isPending = idx > activeStepIndex;
 
-                <div className="flex items-start gap-3 sm:flex-col sm:gap-2">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#2C6E40] bg-[#DCE6DC] text-[#2C6E40] dark:bg-emerald-950/60 dark:text-emerald-400">
-                    <Package className="h-4 w-4" />
-                  </div>
-                  <div>
-                    <h4 className="text-xs font-semibold text-[#2C6E40] dark:text-emerald-400">
-                      {t("step2Title")}
-                    </h4>
-                    <p className="text-[11px] text-[#6B7280] dark:text-gray-400">
-                      {t("step2Desc")}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3 sm:flex-col sm:gap-2 opacity-60">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#E5E9ED] bg-white text-[#94A3B8] dark:border-gray-700 dark:bg-gray-900">
-                    <Truck className="h-4 w-4" />
-                  </div>
-                  <div>
-                    <h4 className="text-xs font-medium text-[#1B281E] dark:text-white">
-                      {t("step3Title")}
-                    </h4>
-                    <p className="text-[11px] text-[#6B7280] dark:text-gray-400">
-                      {t("step3Desc")}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3 sm:flex-col sm:gap-2 opacity-60">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#E5E9ED] bg-white text-[#94A3B8] dark:border-gray-700 dark:bg-gray-900">
-                    <Home className="h-4 w-4" />
-                  </div>
-                  <div>
-                    <h4 className="text-xs font-medium text-[#1B281E] dark:text-white">
-                      {t("step4Title")}
-                    </h4>
-                    <p className="text-[11px] text-[#6B7280] dark:text-gray-400">
-                      {t("step4Desc")}
-                    </p>
-                  </div>
-                </div>
+                  return (
+                    <div
+                      key={title}
+                      className={`flex items-start gap-3 sm:flex-col sm:gap-2 transition-opacity ${
+                        isPending ? "opacity-55" : "opacity-100"
+                      }`}
+                    >
+                      <div
+                        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${
+                          isCompleted
+                            ? "bg-[#2C6E40] text-white"
+                            : isCurrentStage
+                              ? "border border-[#2C6E40] bg-[#DCE6DC] text-[#2C6E40] dark:bg-emerald-950/60 dark:text-emerald-400"
+                              : "border border-[#E5E9ED] bg-white text-[#94A3B8] dark:border-gray-700 dark:bg-gray-900"
+                        }`}
+                      >
+                        {isCompleted && idx < activeStepIndex ? (
+                          <Check className="h-4 w-4" />
+                        ) : (
+                          <Icon className="h-4 w-4" />
+                        )}
+                      </div>
+                      <div>
+                        <h4
+                          className={`text-xs ${
+                            isCurrentStage || isCompleted
+                              ? "font-semibold"
+                              : "font-medium"
+                          } ${
+                            isCurrentStage
+                              ? "text-[#2C6E40] dark:text-emerald-400"
+                              : "text-[#1B281E] dark:text-white"
+                          }`}
+                        >
+                          {title}
+                        </h4>
+                        <p className="text-[11px] text-[#6B7280] dark:text-gray-400">
+                          {desc}
+                        </p>
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             </div>
 
@@ -650,7 +786,7 @@ export const OrderSuccessView: React.FC = () => {
                 <p className="mt-1 text-[#6B7280] dark:text-gray-400">
                   {isEs ? "Estado:" : "Status:"}{" "}
                   <span className="font-medium text-[#2C6E40]">
-                    {isEs ? "Confirmado" : "Confirmed"}
+                    {liveStatusLabel}
                   </span>
                 </p>
               </div>

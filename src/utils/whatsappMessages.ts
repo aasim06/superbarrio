@@ -134,3 +134,37 @@ export function getCompanyToClientWhatsAppUrl(
   const msg = formatCompanyToClientThanksMessage(order, locale);
   return cleanPhone ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}` : "";
 }
+
+/**
+ * Automated WhatsApp status notification sent to customer when Admin updates order fulfillment stage.
+ */
+export function formatOrderStatusUpdateMessage(
+  order: CustomerOrder,
+  status: CustomerOrder["status"],
+  locale = "es",
+): string {
+  const isEs = locale === "es";
+  const trackingUrl = `${COMPANY_INFO.siteUrl}/es/grocery/order-success?orderId=${encodeURIComponent(order.orderId)}`;
+  const customer = order.customerName || (isEs ? "cliente" : "customer");
+
+  switch (status) {
+    case "packing":
+      return isEs
+        ? `📦 *SuperBarrio Valencia — Pedido #${order.orderId}*\n\n¡Hola *${customer}*! Tu compra ya se está *preparando en nuestro almacén* con control de frescura y cadena de frío.\n\n🔎 Sigue tu pedido en vivo:\n${trackingUrl}`
+        : `📦 *SuperBarrio Valencia — Order #${order.orderId}*\n\nHi *${customer}*! Your groceries are now *packing in our warehouse* with active cold-chain care.\n\n🔎 Track live status:\n${trackingUrl}`;
+
+    case "on_the_way":
+      return isEs
+        ? `🛵 *SuperBarrio Valencia — ¡Pedido #${order.orderId} en camino!*\n\n¡Hola *${customer}*! Nuestro repartidor ya va en furgoneta refrigerada hacia *${order.address}*.\n💳 Método de pago: ${formatPaymentMethodLabel(order.paymentMethod, "es")} (*${formatPrice(order.total, "es")}*).\n\n🔎 Ver estado en vivo:\n${trackingUrl}`
+        : `🛵 *SuperBarrio Valencia — Order #${order.orderId} is On the Way!*\n\nHi *${customer}*! Our courier is on the way to *${order.address}*.\n💳 Payment: ${formatPaymentMethodLabel(order.paymentMethod, "en")} (*${formatPrice(order.total, "en")}*).\n\n🔎 Live tracking:\n${trackingUrl}`;
+
+    case "delivered":
+      return isEs
+        ? `✅ *SuperBarrio Valencia — Pedido #${order.orderId} entregado*\n\n¡Muchas gracias por tu compra, *${customer}*! Esperamos que disfrutes tus productos frescos.\n📞 Atención al cliente: ${COMPANY_INFO.whatsappDisplay}`
+        : `✅ *SuperBarrio Valencia — Order #${order.orderId} Delivered*\n\nThank you for shopping with SuperBarrio Valencia, *${customer}*! Enjoy your fresh groceries.\n📞 Support: ${COMPANY_INFO.whatsappDisplay}`;
+
+    case "placed":
+    default:
+      return formatCompanyToClientThanksMessage(order, locale);
+  }
+}
