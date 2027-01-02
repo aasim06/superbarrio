@@ -17,6 +17,7 @@ import {
   getCustomProducts,
   getAllProducts,
   deleteProduct,
+  syncProductsFromServer,
 } from "@/data/groceryData";
 import { GroceryProduct } from "@/types/grocery";
 import {
@@ -138,6 +139,18 @@ export default function AddProductView() {
   // Load custom products on mount and check for ?edit= query
   useEffect(() => {
     setCustomProducts(getCustomProducts());
+    void syncProductsFromServer(true).then((serverList) => {
+      if (typeof window !== "undefined") {
+        const params = new URLSearchParams(window.location.search);
+        const editId = params.get("edit");
+        if (editId) {
+          const target = serverList.find((p) => p.id === editId);
+          if (target) {
+            handleEdit(target);
+          }
+        }
+      }
+    });
 
     if (typeof window !== "undefined") {
       const params = new URLSearchParams(window.location.search);
@@ -253,7 +266,7 @@ export default function AddProductView() {
   );
 
   // Form Submit (Create or Update)
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim()) return;
 
@@ -278,18 +291,25 @@ export default function AddProductView() {
       emoji: "",
       imageUrl: imageUrl.trim(),
       description: description.trim(),
-      origin: origin.trim() || "SuperBarrio",
+      origin: origin.trim() || "Valencia, España",
     };
 
     saveProduct(productData);
     setCustomProducts(getCustomProducts());
 
-    // Sync with Firebase Database
-    fetch("/api/products", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(productData),
-    }).catch((err) => console.warn("Firebase products sync fallback:", err));
+    // Sync with server DB (Firestore / persistent catalog)
+    try {
+      const res = await fetch("/api/products", {
+        method: editingId ? "PUT" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(productData),
+      });
+      if (res.ok) {
+        await syncProductsFromServer(true);
+      }
+    } catch (err) {
+      console.warn("Server products sync fallback:", err);
+    }
 
     setToastMessage(
       editingId
@@ -351,12 +371,22 @@ export default function AddProductView() {
   };
 
   // Handle Delete
-  const handleDelete = (id: string) => {
+  const handleDelete = async (id: string) => {
     if (editingId === id) {
       handleClear();
     }
     deleteProduct(id);
     setCustomProducts(getCustomProducts());
+    try {
+      const res = await fetch(`/api/products?id=${encodeURIComponent(id)}`, {
+        method: "DELETE",
+      });
+      if (res.ok) {
+        await syncProductsFromServer(true);
+      }
+    } catch {
+      // ignore
+    }
   };
 
   // Export Custom Products to CSV
@@ -578,6 +608,17 @@ export default function AddProductView() {
         if (importedProducts.length > 0) {
           saveBulkProducts(importedProducts);
           setCustomProducts(getCustomProducts());
+          Promise.all(
+            importedProducts.map((item) =>
+              fetch("/api/products", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(item),
+              }).catch(() => {}),
+            ),
+          )
+            .then(() => syncProductsFromServer(true))
+            .catch(() => {});
           setToastMessage(
             `Successfully imported ${importedProducts.length} products from CSV!`
           );

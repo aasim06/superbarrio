@@ -49000,8 +49000,43 @@ export function getDeletedProductIds(): string[] {
   }
 }
 
-// Get all products (custom products + default seed catalog, excluding deleted)
+let serverProductsCache: GroceryProduct[] | null = null;
+let serverSyncPromise: Promise<GroceryProduct[]> | null = null;
+
+/**
+ * Fetch and cache authoritative catalog products from /api/products (Firestore / server store),
+ * broadcasting an update event so storefront & admin stay synchronized across devices.
+ */
+export async function syncProductsFromServer(
+  force = false,
+): Promise<GroceryProduct[]> {
+  if (typeof window === "undefined") return GROCERY_PRODUCTS;
+  if (!force && serverProductsCache) return serverProductsCache;
+  if (!force && serverSyncPromise) return serverSyncPromise;
+
+  serverSyncPromise = fetch("/api/products", { cache: "no-store" })
+    .then((res) => (res.ok ? res.json() : null))
+    .then((json) => {
+      if (json?.success && Array.isArray(json.data) && json.data.length > 0) {
+        serverProductsCache = json.data as GroceryProduct[];
+        window.dispatchEvent(new CustomEvent("grocery-products-updated"));
+        return serverProductsCache;
+      }
+      return getAllProducts();
+    })
+    .catch(() => getAllProducts())
+    .finally(() => {
+      serverSyncPromise = null;
+    });
+
+  return serverSyncPromise;
+}
+
+// Get all products (server synced cache -> custom overrides + default seed catalog, excluding deleted)
 export function getAllProducts(): GroceryProduct[] {
+  if (serverProductsCache && serverProductsCache.length > 0) {
+    return serverProductsCache;
+  }
   const deletedIds = getDeletedProductIds();
   const custom = getCustomProducts();
   if (deletedIds.length === 0 && custom.length === 0) {
@@ -49029,6 +49064,13 @@ export function saveProduct(product: GroceryProduct): GroceryProduct[] {
   } else {
     updated = [product, ...custom];
   }
+  if (serverProductsCache) {
+    const cacheIdx = serverProductsCache.findIndex((p) => p.id === product.id);
+    serverProductsCache =
+      cacheIdx >= 0
+        ? serverProductsCache.map((p, idx) => (idx === cacheIdx ? product : p))
+        : [product, ...serverProductsCache];
+  }
   try {
     localStorage.setItem("tailgrocery_deleted_products", JSON.stringify(deleted));
     localStorage.setItem("tailgrocery_custom_products", JSON.stringify(updated));
@@ -49048,6 +49090,12 @@ export function saveBulkProducts(newProducts: GroceryProduct[]): GroceryProduct[
   const custom = getCustomProducts();
   const remaining = custom.filter((p) => !newProductIds.has(p.id));
   const updated = [...newProducts, ...remaining];
+  if (serverProductsCache) {
+    const remainingServer = serverProductsCache.filter(
+      (p) => !newProductIds.has(p.id),
+    );
+    serverProductsCache = [...newProducts, ...remainingServer];
+  }
   try {
     localStorage.setItem("tailgrocery_deleted_products", JSON.stringify(cleanedDeleted));
     localStorage.setItem("tailgrocery_custom_products", JSON.stringify(updated));
@@ -49063,6 +49111,9 @@ export function deleteProduct(productId: string): GroceryProduct[] {
   if (typeof window === "undefined") return GROCERY_PRODUCTS;
   const custom = getCustomProducts().filter((p) => p.id !== productId);
   const deleted = Array.from(new Set([...getDeletedProductIds(), productId]));
+  if (serverProductsCache) {
+    serverProductsCache = serverProductsCache.filter((p) => p.id !== productId);
+  }
   try {
     localStorage.setItem("tailgrocery_custom_products", JSON.stringify(custom));
     localStorage.setItem("tailgrocery_deleted_products", JSON.stringify(deleted));

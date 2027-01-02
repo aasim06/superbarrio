@@ -1,58 +1,74 @@
 /**
  * WhatsApp SSE API Route
  *
- * GET  → Server-Sent Events stream for real-time QR/status updates
- * POST → Control actions (connect / disconnect / logout)
+ * GET  → Server-Sent Events stream for real-time QR/status updates (Admin only)
+ * POST → Control actions: connect / disconnect / logout / status / send (Admin only)
  */
 
-import { connect, disconnect, subscribe, getState, sendWhatsAppMessage } from "@/lib/whatsapp";
+import { NextRequest, NextResponse } from "next/server";
+import {
+  connect,
+  disconnect,
+  subscribe,
+  getState,
+  sendWhatsAppMessage,
+} from "@/lib/whatsapp";
+import { getAdminSessionFromRequest } from "@/lib/auth/adminSession";
 
-// Force dynamic — this route must never be cached
 export const dynamic = "force-dynamic";
 
-// ─── GET: SSE stream ─────────────────────────────────────────────────
-export async function GET() {
+export async function GET(request: NextRequest) {
+  const session = await getAdminSessionFromRequest(request);
+  if (!session) {
+    return NextResponse.json(
+      { ok: false, error: "Unauthorized" },
+      { status: 401 },
+    );
+  }
+
   const encoder = new TextEncoder();
+  let cleanupStream: (() => void) | null = null;
 
   const stream = new ReadableStream({
     start(controller) {
-      // Helper to push an SSE event
+      let closed = false;
+
+      const teardown = () => {
+        if (closed) return;
+        closed = true;
+        unsubscribe();
+        clearInterval(keepAlive);
+      };
+
       const send = (data: unknown) => {
+        if (closed) return;
         try {
           controller.enqueue(
             encoder.encode(`data: ${JSON.stringify(data)}\n\n`),
           );
         } catch {
-          /* stream closed */
+          teardown();
         }
       };
 
-      // Subscribe — immediately receives current state, then updates
       const unsubscribe = subscribe((state) => {
         send(state);
       });
 
-      // Keep-alive ping every 25 s so proxies don't close the conn
       const keepAlive = setInterval(() => {
+        if (closed) return;
         try {
           controller.enqueue(encoder.encode(": ping\n\n"));
         } catch {
-          clearInterval(keepAlive);
+          teardown();
         }
       }, 25_000);
 
-      // Clean up when the client disconnects
-      const cancel = () => {
-        unsubscribe();
-        clearInterval(keepAlive);
-      };
-
-      // The ReadableStream cancel callback
-      (controller as unknown as { _cancel: () => void })._cancel = cancel;
+      cleanupStream = teardown;
     },
 
     cancel() {
-      // Triggered when the client closes the connection
+      cleanupStream?.();
     },
   });
 
@@ -61,13 +77,20 @@ export async function GET() {
       "Content-Type": "text/event-stream",
       "Cache-Control": "no-cache, no-transform",
       Connection: "keep-alive",
-      "X-Accel-Buffering": "no", // for nginx proxies
+      "X-Accel-Buffering": "no",
     },
   });
 }
 
-// ─── POST: actions ───────────────────────────────────────────────────
-export async function POST(request: Request) {
+export async function POST(request: NextRequest) {
+  const session = await getAdminSessionFromRequest(request);
+  if (!session) {
+    return NextResponse.json(
+      { ok: false, error: "Unauthorized" },
+      { status: 401 },
+    );
+  }
+
   try {
     const body = await request.json();
     const action = body?.action as string;
@@ -126,10 +149,9 @@ export async function POST(request: Request) {
     return Response.json(
       {
         ok: false,
-        error: err instanceof Error ? err.message : "Unknown error",
+        error: err instanceof Error ? err.message : "Invalid request",
       },
-      { status: 500 },
+      { status: 400 },
     );
   }
 }
-

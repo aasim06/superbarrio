@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useMemo, useEffect } from "react";
-import { CustomerOrder, CartItem } from "@/types/grocery";
+import { CustomerOrder } from "@/types/grocery";
 import Badge from "@/components/ui/badge/Badge";
 import { formatPrice } from "@/utils/currency";
 import { EyeIcon, TimeIcon } from "@/icons";
@@ -118,14 +118,50 @@ export default function OrdersTableClient({ initialOrders }: OrdersTableClientPr
     }
   };
 
-  const handleStatusUpdate = (orderId: string, newStatus: CustomerOrder["status"]) => {
+  useEffect(() => {
+    let active = true;
+    fetch("/api/orders", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json) => {
+        if (active && json?.success && Array.isArray(json.data)) {
+          setOrders(json.data);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const handleStatusUpdate = async (
+    orderId: string,
+    newStatus: CustomerOrder["status"],
+  ) => {
+    const previousOrders = orders;
     setOrders((prev) =>
-      prev.map((o) => (o.orderId === orderId ? { ...o, status: newStatus } : o))
+      prev.map((o) => (o.orderId === orderId ? { ...o, status: newStatus } : o)),
     );
     if (selectedOrder && selectedOrder.orderId === orderId) {
       setSelectedOrder((prev) => (prev ? { ...prev, status: newStatus } : null));
     }
-    toast.success(`Order ${orderId} status updated to "${newStatus.replace(/_/g, " ")}"`);
+
+    try {
+      const res = await fetch("/api/orders", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ orderId, status: newStatus }),
+      });
+      const json = await res.json();
+      if (!res.ok || !json?.success) {
+        throw new Error(json?.error || "Failed to persist status");
+      }
+      toast.success(
+        `Order ${orderId} status updated to "${newStatus.replace(/_/g, " ")}"`,
+      );
+    } catch {
+      setOrders(previousOrders);
+      toast.error(`Could not save status for order ${orderId}`);
+    }
   };
 
   return (
@@ -387,7 +423,7 @@ export default function OrdersTableClient({ initialOrders }: OrdersTableClientPr
                 </p>
                 {selectedOrder.notes && (
                   <p className="text-gray-400 italic mt-1 bg-gray-50 dark:bg-gray-800/60 p-1.5 rounded">
-                    Note: "{selectedOrder.notes}"
+                    Note: &ldquo;{selectedOrder.notes}&rdquo;
                   </p>
                 )}
               </div>

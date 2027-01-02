@@ -17,7 +17,7 @@ interface Testimonial {
 const TESTIMONIALS_ES: Testimonial[] = [
   {
     id: 1,
-    name: "Elena Vance (Madrid)",
+    name: "Elena Navarro (Ruzafa, Valencia)",
     role: "Cliente Verificada SuperBarrio",
     avatar:
       "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80",
@@ -53,7 +53,7 @@ const TESTIMONIALS_ES: Testimonial[] = [
 const TESTIMONIALS_EN: Testimonial[] = [
   {
     id: 1,
-    name: "Elena Vance (Madrid)",
+    name: "Elena Navarro (Ruzafa, Valencia)",
     role: "Verified SuperBarrio Member",
     avatar:
       "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80",

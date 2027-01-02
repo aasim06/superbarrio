@@ -3,7 +3,10 @@
 import { ApexOptions } from "apexcharts";
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
-import { getAllGroceryOrders } from "@/data/groceryAdminStore";
+import {
+  getAllGroceryOrders,
+  syncOrdersFromServer,
+} from "@/data/groceryAdminStore";
 import { CustomerOrder } from "@/types/grocery";
 
 // Dynamically import the ReactApexChart component
@@ -15,8 +18,9 @@ export default function LineChartOne() {
   const [orders, setOrders] = useState<CustomerOrder[]>([]);
 
   useEffect(() => {
-    // Load real customer orders from storage
+    // Load real customer orders from storage & server
     setOrders(getAllGroceryOrders());
+    void syncOrdersFromServer();
 
     const handleUpdate = () => {
       setOrders(getAllGroceryOrders());

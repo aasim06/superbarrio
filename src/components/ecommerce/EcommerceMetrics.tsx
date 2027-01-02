@@ -12,6 +12,7 @@ import Badge from "../ui/badge/Badge";
 import {
   getAllGroceryOrders,
   computeGroceryDashboardMetrics,
+  syncOrdersFromServer,
 } from "@/data/groceryAdminStore";
 import { useLocale, useTranslations } from "next-intl";
 import { formatPrice } from "@/utils/currency";
@@ -26,6 +27,7 @@ export const EcommerceMetrics = () => {
 
   useEffect(() => {
     setMetrics(computeGroceryDashboardMetrics(getAllGroceryOrders()));
+    void syncOrdersFromServer();
 
     const handleUpdate = () => {
       setMetrics(computeGroceryDashboardMetrics(getAllGroceryOrders()));

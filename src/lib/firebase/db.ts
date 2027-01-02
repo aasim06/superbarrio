@@ -1,8 +1,7 @@
 import fs from "fs";
 import path from "path";
-import { adminDb } from "./admin";
+import { adminDb, isFirebaseAdminConfigured } from "./admin";
 import { GROCERY_PRODUCTS, GROCERY_CATEGORIES } from "@/data/groceryData";
-import { SEEDED_ORDERS } from "@/data/groceryAdminStore";
 import { GroceryProduct, CustomerOrder, CartItem, GroceryCategory } from "@/types/grocery";
 import { CustomerRecord } from "@/types/customer";
 import { CreateOrderInput } from "../validations/grocery";
@@ -12,59 +11,115 @@ const PRODUCTS_COLLECTION = "products";
 const ORDERS_COLLECTION = "orders";
 const COUPONS_COLLECTION = "coupons";
 const CATEGORIES_COLLECTION = "categories";
-const LOCAL_ORDERS_FILE = path.join(process.cwd(), "src", "data", "orders.json");
 
-// Seeded active coupons (clean slate for live production)
-const SEEDED_COUPONS: { code: string; discountPercent: number; minOrderAmount: number; active: boolean }[] = [];
+const DATA_DIR = path.join(process.cwd(), "src", "data");
+const LOCAL_ORDERS_FILE = path.join(DATA_DIR, "orders.json");
+const LOCAL_CUSTOM_PRODUCTS_FILE = path.join(DATA_DIR, "products_custom.json");
+const LOCAL_DELETED_PRODUCTS_FILE = path.join(DATA_DIR, "products_deleted.json");
+const LOCAL_PROFILE_FILE = path.join(DATA_DIR, "admin_profile.json");
+const LOCAL_CATEGORIES_FILE = path.join(DATA_DIR, "categories.json");
+const LOCAL_CUSTOMERS_FILE = path.join(DATA_DIR, "customers.json");
+
+const SEEDED_COUPONS: {
+  code: string;
+  discountPercent: number;
+  minOrderAmount: number;
+  active: boolean;
+}[] = [];
+
+function readJsonFile<T>(filePath: string, fallback: T): T {
+  try {
+    if (fs.existsSync(filePath)) {
+      const content = fs.readFileSync(filePath, "utf-8");
+      return JSON.parse(content) as T;
+    }
+  } catch (err) {
+    console.warn(`Local JSON read error (${path.basename(filePath)}):`, err);
+  }
+  return fallback;
+}
+
+function writeJsonFile(filePath: string, data: unknown): void {
+  try {
+    if (!fs.existsSync(DATA_DIR)) {
+      fs.mkdirSync(DATA_DIR, { recursive: true });
+    }
+    fs.writeFileSync(filePath, JSON.stringify(data, null, 2), "utf-8");
+  } catch (err) {
+    console.warn(`Local JSON write error (${path.basename(filePath)}):`, err);
+  }
+}
+
+function getMergedLocalProducts(): GroceryProduct[] {
+  const custom = readJsonFile<GroceryProduct[]>(LOCAL_CUSTOM_PRODUCTS_FILE, []);
+  const deleted = readJsonFile<string[]>(LOCAL_DELETED_PRODUCTS_FILE, []);
+  if (custom.length === 0 && deleted.length === 0) {
+    return GROCERY_PRODUCTS;
+  }
+  const deletedSet = new Set(deleted);
+  const validCustom = custom.filter((p) => p && !deletedSet.has(p.id));
+  const customIds = new Set(validCustom.map((p) => p.id));
+  return [
+    ...validCustom,
+    ...GROCERY_PRODUCTS.filter(
+      (p) => !customIds.has(p.id) && !deletedSet.has(p.id),
+    ),
+  ];
+}
 
 /**
- * Fetch all products from Firestore (or fallback to seeded data)
+ * Fetch all products from Firestore (or persistent local catalog overrides + seed fallback)
  */
 export async function getProducts(category?: string): Promise<GroceryProduct[]> {
-  try {
-    if (adminDb && process.env.FIREBASE_PROJECT_ID) {
-      let queryRef: FirebaseFirestore.Query = adminDb.collection(PRODUCTS_COLLECTION);
+  if (isFirebaseAdminConfigured() && adminDb) {
+    try {
+      let queryRef: FirebaseFirestore.Query =
+        adminDb.collection(PRODUCTS_COLLECTION);
       if (category && category !== "all") {
         queryRef = queryRef.where("category", "==", category);
       }
       const snapshot = await queryRef.get();
       if (!snapshot.empty) {
-        return snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() } as GroceryProduct));
+        return snapshot.docs.map(
+          (doc) => ({ id: doc.id, ...doc.data() }) as GroceryProduct,
+        );
       }
+    } catch (error) {
+      console.warn("Firestore getProducts failed, using local fallback:", error);
     }
-  } catch (error) {
-    console.warn("Firestore query failed, using seeded products fallback:", error);
   }
 
-  // Fallback to static seed
+  const allLocal = getMergedLocalProducts();
   if (category && category !== "all") {
-    return GROCERY_PRODUCTS.filter((p) => p.category === category);
+    return allLocal.filter((p) => p.category === category);
   }
-  return GROCERY_PRODUCTS;
+  return allLocal;
 }
 
 /**
  * Fetch a single product by ID
  */
 export async function getProductById(id: string): Promise<GroceryProduct | null> {
-  try {
-    if (adminDb && process.env.FIREBASE_PROJECT_ID) {
+  if (isFirebaseAdminConfigured() && adminDb) {
+    try {
       const doc = await adminDb.collection(PRODUCTS_COLLECTION).doc(id).get();
       if (doc.exists) {
         return { id: doc.id, ...doc.data() } as GroceryProduct;
       }
+    } catch (error) {
+      console.warn("Firestore getProductById error:", error);
     }
-  } catch (error) {
-    console.warn("Firestore getProductById error:", error);
   }
 
-  return GROCERY_PRODUCTS.find((p) => p.id === id) || null;
+  return getMergedLocalProducts().find((p) => p.id === id) || null;
 }
 
 /**
- * Save or update a product in Firestore
+ * Save or update a product (local disk + Firestore)
  */
-export async function saveProduct(product: Partial<GroceryProduct> & { name: string; price: number }): Promise<GroceryProduct> {
+export async function saveProduct(
+  product: Partial<GroceryProduct> & { name: string; price: number },
+): Promise<GroceryProduct> {
   const productId = product.id || `prod-${Date.now()}`;
   const fullProduct: GroceryProduct = {
     id: productId,
@@ -72,12 +127,14 @@ export async function saveProduct(product: Partial<GroceryProduct> & { name: str
     nameEn: product.nameEn || product.name,
     category: product.category || "fruits-vegetables",
     price: Number(product.price),
-    originalPrice: product.originalPrice ? Number(product.originalPrice) : undefined,
+    originalPrice: product.originalPrice
+      ? Number(product.originalPrice)
+      : undefined,
     costPrice: product.costPrice ? Number(product.costPrice) : undefined,
     unit: product.unit || "1 unit",
-    unitEn: product.unitEn || "1 unit",
-    rating: product.rating || 5,
-    reviewsCount: product.reviewsCount || 0,
+    unitEn: product.unitEn || product.unit || "1 unit",
+    rating: product.rating ?? 5,
+    reviewsCount: product.reviewsCount ?? 0,
     inStock: product.inStock !== false,
     stockQuantity: product.stockQuantity ?? 50,
     lowStockThreshold: product.lowStockThreshold ?? 10,
@@ -89,33 +146,60 @@ export async function saveProduct(product: Partial<GroceryProduct> & { name: str
     imageUrl: product.imageUrl || "",
     description: product.description || "",
     descriptionEn: product.descriptionEn,
-    origin: product.origin || "SuperBarrio",
+    origin: product.origin || "Valencia, España",
     originEn: product.originEn,
   };
 
-  try {
-    if (adminDb && process.env.FIREBASE_PROJECT_ID) {
-      await adminDb.collection(PRODUCTS_COLLECTION).doc(productId).set(fullProduct, { merge: true });
+  // Persist to local disk overrides
+  const custom = readJsonFile<GroceryProduct[]>(LOCAL_CUSTOM_PRODUCTS_FILE, []);
+  const deleted = readJsonFile<string[]>(LOCAL_DELETED_PRODUCTS_FILE, []).filter(
+    (id) => id !== productId,
+  );
+  const existingIdx = custom.findIndex((p) => p.id === productId);
+  if (existingIdx >= 0) {
+    custom[existingIdx] = fullProduct;
+  } else {
+    custom.unshift(fullProduct);
+  }
+  writeJsonFile(LOCAL_CUSTOM_PRODUCTS_FILE, custom);
+  writeJsonFile(LOCAL_DELETED_PRODUCTS_FILE, deleted);
+
+  if (isFirebaseAdminConfigured() && adminDb) {
+    try {
+      await adminDb
+        .collection(PRODUCTS_COLLECTION)
+        .doc(productId)
+        .set(fullProduct, { merge: true });
+    } catch (error) {
+      console.warn("Firestore saveProduct error:", error);
     }
-  } catch (error) {
-    console.warn("Firestore saveProduct error:", error);
   }
 
   return fullProduct;
 }
 
 /**
- * Delete a product
+ * Delete a product (local disk + Firestore)
  */
 export async function deleteProduct(id: string): Promise<boolean> {
-  try {
-    if (adminDb && process.env.FIREBASE_PROJECT_ID) {
+  const custom = readJsonFile<GroceryProduct[]>(
+    LOCAL_CUSTOM_PRODUCTS_FILE,
+    [],
+  ).filter((p) => p.id !== id);
+  const deleted = Array.from(
+    new Set([...readJsonFile<string[]>(LOCAL_DELETED_PRODUCTS_FILE, []), id]),
+  );
+  writeJsonFile(LOCAL_CUSTOM_PRODUCTS_FILE, custom);
+  writeJsonFile(LOCAL_DELETED_PRODUCTS_FILE, deleted);
+
+  if (isFirebaseAdminConfigured() && adminDb) {
+    try {
       await adminDb.collection(PRODUCTS_COLLECTION).doc(id).delete();
-      return true;
+    } catch (error) {
+      console.warn("Firestore deleteProduct error:", error);
     }
-  } catch (error) {
-    console.warn("Firestore deleteProduct error:", error);
   }
+
   return true;
 }
 
@@ -123,46 +207,44 @@ export async function deleteProduct(id: string): Promise<boolean> {
  * Fetch all orders
  */
 export async function getOrders(): Promise<CustomerOrder[]> {
-  try {
-    if (adminDb && process.env.FIREBASE_PROJECT_ID) {
-      const snapshot = await adminDb.collection(ORDERS_COLLECTION).orderBy("createdAt", "desc").get();
-      if (!snapshot.empty) {
-        return snapshot.docs.map((doc) => ({ orderId: doc.id, ...doc.data() } as CustomerOrder));
-      }
+  if (isFirebaseAdminConfigured() && adminDb) {
+    try {
+      const snapshot = await adminDb
+        .collection(ORDERS_COLLECTION)
+        .orderBy("createdAt", "desc")
+        .get();
+      return snapshot.docs.map(
+        (doc) => ({ orderId: doc.id, ...doc.data() }) as CustomerOrder,
+      );
+    } catch (error) {
+      console.warn("Firestore getOrders error:", error);
     }
-  } catch (error) {
-    console.warn("Firestore getOrders error:", error);
   }
 
-  // Persistent local orders fallback
-  try {
-    if (fs.existsSync(LOCAL_ORDERS_FILE)) {
-      const content = fs.readFileSync(LOCAL_ORDERS_FILE, "utf-8");
-      return JSON.parse(content) as CustomerOrder[];
-    }
-  } catch (err) {
-    console.warn("Local orders read error:", err);
-  }
-
-  return [];
+  return readJsonFile<CustomerOrder[]>(LOCAL_ORDERS_FILE, []);
 }
 
 /**
  * SERVER-SIDE ORDER CALCULATION & CREATION
  * Strict Rule: Never trust client-sent prices, totals or discounts.
  */
-export async function createOrder(input: CreateOrderInput): Promise<CustomerOrder> {
+export async function createOrder(
+  input: CreateOrderInput,
+): Promise<CustomerOrder> {
   const verifiedItems: CartItem[] = [];
   let calculatedSubtotal = 0;
 
-  // Verify each item against real DB price and stock
   for (const itemInput of input.items) {
     const product = await getProductById(itemInput.id);
     if (!product) {
       throw new Error(`Product with ID ${itemInput.id} not found.`);
     }
 
-    if (!product.inStock || (product.stockQuantity !== undefined && product.stockQuantity < itemInput.quantity)) {
+    if (
+      !product.inStock ||
+      (product.stockQuantity !== undefined &&
+        product.stockQuantity < itemInput.quantity)
+    ) {
       throw new Error(`Product "${product.name}" has insufficient stock.`);
     }
 
@@ -177,26 +259,30 @@ export async function createOrder(input: CreateOrderInput): Promise<CustomerOrde
 
   calculatedSubtotal = Number(calculatedSubtotal.toFixed(2));
 
-  // Server-side coupon verification
   let discountAmount = 0;
   let appliedPromo: string | undefined = undefined;
 
   if (input.couponCode) {
     const coupon = SEEDED_COUPONS.find(
-      (c) => c.active && c.code.toUpperCase() === input.couponCode?.toUpperCase().trim()
+      (c) =>
+        c.active &&
+        c.code.toUpperCase() === input.couponCode?.toUpperCase().trim(),
     );
     if (coupon && calculatedSubtotal >= (coupon.minOrderAmount || 0)) {
-      discountAmount = Number(((calculatedSubtotal * coupon.discountPercent) / 100).toFixed(2));
+      discountAmount = Number(
+        ((calculatedSubtotal * coupon.discountPercent) / 100).toFixed(2),
+      );
       appliedPromo = coupon.code;
     }
   }
 
-  // Delivery fee rule: Free over €25, else €2.50
   const deliveryFee = calculatedSubtotal >= 25 ? 0 : 2.5;
-  const calculatedTotal = Number((calculatedSubtotal - discountAmount + deliveryFee).toFixed(2));
+  const calculatedTotal = Number(
+    (calculatedSubtotal - discountAmount + deliveryFee).toFixed(2),
+  );
 
   const newOrder: CustomerOrder = {
-    orderId: `SB-${Math.floor(1000 + Math.random() * 9000)}`,
+    orderId: `SB-${Math.floor(100000 + Math.random() * 900000)}`,
     customerName: input.customerName.trim(),
     email: input.email?.trim() || undefined,
     customerUid: input.customerUid?.trim() || undefined,
@@ -220,80 +306,144 @@ export async function createOrder(input: CreateOrderInput): Promise<CustomerOrde
     createdAt: new Date().toISOString(),
   };
 
-  // 1. Persist to local disk for 100% reliable local/offline storage
-  try {
-    let localOrders: CustomerOrder[] = [];
-    if (fs.existsSync(LOCAL_ORDERS_FILE)) {
-      try {
-        localOrders = JSON.parse(fs.readFileSync(LOCAL_ORDERS_FILE, "utf-8"));
-      } catch {
-        localOrders = [];
-      }
-    }
-    localOrders.unshift(newOrder);
-    fs.writeFileSync(LOCAL_ORDERS_FILE, JSON.stringify(localOrders, null, 2), "utf-8");
-  } catch (err) {
-    console.warn("Failed to persist order locally:", err);
-  }
+  // 1. Persist to local disk
+  const localOrders = readJsonFile<CustomerOrder[]>(LOCAL_ORDERS_FILE, []);
+  localOrders.unshift(newOrder);
+  writeJsonFile(LOCAL_ORDERS_FILE, localOrders);
 
-  // 2. Persist to Firestore and decrement inventory
-  try {
-    if (adminDb && process.env.FIREBASE_PROJECT_ID) {
+  // Decrement stock in local custom overrides too
+  const custom = readJsonFile<GroceryProduct[]>(LOCAL_CUSTOM_PRODUCTS_FILE, []);
+  for (const item of verifiedItems) {
+    const newStock = Math.max(0, (item.stockQuantity ?? 50) - item.quantity);
+    const updatedItem: GroceryProduct = {
+      ...item,
+      stockQuantity: newStock,
+      inStock: newStock > 0,
+    };
+    const idx = custom.findIndex((p) => p.id === item.id);
+    if (idx >= 0) {
+      custom[idx] = updatedItem;
+    } else {
+      custom.push(updatedItem);
+    }
+  }
+  writeJsonFile(LOCAL_CUSTOM_PRODUCTS_FILE, custom);
+
+  // 2. Persist to Firestore & decrement stock
+  if (isFirebaseAdminConfigured() && adminDb) {
+    try {
       const batch = adminDb.batch();
-      const orderRef = adminDb.collection(ORDERS_COLLECTION).doc(newOrder.orderId);
+      const orderRef = adminDb
+        .collection(ORDERS_COLLECTION)
+        .doc(newOrder.orderId);
       batch.set(orderRef, newOrder);
 
-      // Decrement stock for purchased items
       for (const item of verifiedItems) {
         const prodRef = adminDb.collection(PRODUCTS_COLLECTION).doc(item.id);
-        const newStock = Math.max(0, (item.stockQuantity || 50) - item.quantity);
-        batch.update(prodRef, {
-          stockQuantity: newStock,
-          inStock: newStock > 0,
-        });
+        const newStock = Math.max(0, (item.stockQuantity ?? 50) - item.quantity);
+        batch.set(
+          prodRef,
+          {
+            ...item,
+            stockQuantity: newStock,
+            inStock: newStock > 0,
+          },
+          { merge: true },
+        );
       }
 
       await batch.commit();
+    } catch (error) {
+      console.warn("Firestore order persistence error:", error);
     }
-  } catch (error) {
-    console.warn("Firestore order persistence error:", error);
   }
 
-  // Update customer record with this new order
   await recordCustomerOrder(newOrder);
-
   return newOrder;
+}
+
+/**
+ * Update an order's fulfillment status across local disk and Firestore
+ */
+export async function updateOrderStatus(
+  orderId: string,
+  status: CustomerOrder["status"],
+): Promise<CustomerOrder | null> {
+  const localOrders = readJsonFile<CustomerOrder[]>(LOCAL_ORDERS_FILE, []);
+  let updatedOrder: CustomerOrder | null = null;
+
+  const nextLocal = localOrders.map((o) => {
+    if (o.orderId === orderId) {
+      updatedOrder = { ...o, status };
+      return updatedOrder;
+    }
+    return o;
+  });
+
+  if (updatedOrder) {
+    writeJsonFile(LOCAL_ORDERS_FILE, nextLocal);
+  }
+
+  if (isFirebaseAdminConfigured() && adminDb) {
+    try {
+      const orderRef = adminDb.collection(ORDERS_COLLECTION).doc(orderId);
+      const snap = await orderRef.get();
+      if (snap.exists) {
+        await orderRef.set({ status }, { merge: true });
+        updatedOrder = {
+          ...(snap.data() as CustomerOrder),
+          orderId: snap.id,
+          status,
+        };
+      }
+    } catch (error) {
+      console.warn("Firestore updateOrderStatus error:", error);
+    }
+  }
+
+  return updatedOrder;
 }
 
 /**
  * Seed initial catalog to Firestore
  */
-export async function seedInitialData(): Promise<{ productsCount: number; categoriesCount: number }> {
+export async function seedInitialData(): Promise<{
+  productsCount: number;
+  categoriesCount: number;
+}> {
   let seededProducts = 0;
   let seededCategories = 0;
 
+  if (!isFirebaseAdminConfigured() || !adminDb) {
+    return { productsCount: 0, categoriesCount: 0 };
+  }
+
   try {
-    if (adminDb && process.env.FIREBASE_PROJECT_ID) {
+    const CHUNK = 400;
+    for (const cat of GROCERY_CATEGORIES) {
+      await adminDb
+        .collection(CATEGORIES_COLLECTION)
+        .doc(cat.id)
+        .set(cat, { merge: true });
+      seededCategories++;
+    }
+
+    for (let i = 0; i < GROCERY_PRODUCTS.length; i += CHUNK) {
       const batch = adminDb.batch();
-
-      for (const cat of GROCERY_CATEGORIES) {
-        const catRef = adminDb.collection(CATEGORIES_COLLECTION).doc(cat.id);
-        batch.set(catRef, cat, { merge: true });
-        seededCategories++;
-      }
-
-      for (const prod of GROCERY_PRODUCTS) {
+      const slice = GROCERY_PRODUCTS.slice(i, i + CHUNK);
+      for (const prod of slice) {
         const prodRef = adminDb.collection(PRODUCTS_COLLECTION).doc(prod.id);
         batch.set(prodRef, prod, { merge: true });
         seededProducts++;
       }
-
-      for (const coup of SEEDED_COUPONS) {
-        const coupRef = adminDb.collection(COUPONS_COLLECTION).doc(coup.code);
-        batch.set(coupRef, coup, { merge: true });
-      }
-
       await batch.commit();
+    }
+
+    for (const coup of SEEDED_COUPONS) {
+      await adminDb
+        .collection(COUPONS_COLLECTION)
+        .doc(coup.code)
+        .set(coup, { merge: true });
     }
   } catch (error) {
     console.error("Firestore seeding error:", error);
@@ -305,78 +455,68 @@ export async function seedInitialData(): Promise<{ productsCount: number; catego
 
 const SETTINGS_COLLECTION = "settings";
 const ADMIN_PROFILE_DOC = "admin_profile";
-const LOCAL_PROFILE_FILE = path.join(process.cwd(), "src", "data", "admin_profile.json");
 
 export async function getAdminProfile(): Promise<AdminProfileData> {
-  try {
-    if (adminDb && process.env.FIREBASE_PROJECT_ID) {
-      const doc = await adminDb.collection(SETTINGS_COLLECTION).doc(ADMIN_PROFILE_DOC).get();
+  if (isFirebaseAdminConfigured() && adminDb) {
+    try {
+      const doc = await adminDb
+        .collection(SETTINGS_COLLECTION)
+        .doc(ADMIN_PROFILE_DOC)
+        .get();
       if (doc.exists) {
         return { ...DEFAULT_ADMIN_PROFILE, ...doc.data() };
       }
+    } catch (error) {
+      console.warn("Firestore getAdminProfile error:", error);
     }
-  } catch (error) {
-    console.warn("Firestore getAdminProfile error:", error);
   }
 
-  // Persistent local file fallback
-  try {
-    if (fs.existsSync(LOCAL_PROFILE_FILE)) {
-      const content = fs.readFileSync(LOCAL_PROFILE_FILE, "utf-8");
-      return { ...DEFAULT_ADMIN_PROFILE, ...JSON.parse(content) };
-    }
-  } catch (err) {
-    console.warn("Local profile read error:", err);
-  }
-
-  return DEFAULT_ADMIN_PROFILE;
+  const localProfile = readJsonFile<Partial<AdminProfileData>>(
+    LOCAL_PROFILE_FILE,
+    {},
+  );
+  return { ...DEFAULT_ADMIN_PROFILE, ...localProfile };
 }
 
-export async function updateAdminProfile(data: Partial<AdminProfileData>): Promise<AdminProfileData> {
+export async function updateAdminProfile(
+  data: Partial<AdminProfileData>,
+): Promise<AdminProfileData> {
   const current = await getAdminProfile();
   const merged: AdminProfileData = { ...current, ...data };
 
-  // 1. Save to local persistent file on disk
-  try {
-    fs.writeFileSync(LOCAL_PROFILE_FILE, JSON.stringify(merged, null, 2), "utf-8");
-  } catch (err) {
-    console.warn("Local profile write error:", err);
-  }
+  writeJsonFile(LOCAL_PROFILE_FILE, merged);
 
-  // 2. Mirror to Firestore if available
-  try {
-    if (adminDb && process.env.FIREBASE_PROJECT_ID) {
-      await adminDb.collection(SETTINGS_COLLECTION).doc(ADMIN_PROFILE_DOC).set(merged, { merge: true });
+  if (isFirebaseAdminConfigured() && adminDb) {
+    try {
+      await adminDb
+        .collection(SETTINGS_COLLECTION)
+        .doc(ADMIN_PROFILE_DOC)
+        .set(merged, { merge: true });
+    } catch (error) {
+      console.warn("Firestore updateAdminProfile error:", error);
     }
-  } catch (error) {
-    console.warn("Firestore updateAdminProfile error:", error);
   }
 
   return merged;
 }
 
-const LOCAL_CATEGORIES_FILE = path.join(process.cwd(), "src", "data", "categories.json");
-
 export async function getCategories(): Promise<GroceryCategory[]> {
-  try {
-    if (adminDb && process.env.FIREBASE_PROJECT_ID) {
+  if (isFirebaseAdminConfigured() && adminDb) {
+    try {
       const snapshot = await adminDb.collection(CATEGORIES_COLLECTION).get();
       if (!snapshot.empty) {
-        return snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() } as GroceryCategory));
+        return snapshot.docs.map(
+          (doc) => ({ id: doc.id, ...doc.data() }) as GroceryCategory,
+        );
       }
+    } catch (error) {
+      console.warn("Firestore getCategories error:", error);
     }
-  } catch (error) {
-    console.warn("Firestore getCategories error:", error);
   }
 
-  // Persistent local file fallback
-  try {
-    if (fs.existsSync(LOCAL_CATEGORIES_FILE)) {
-      const content = fs.readFileSync(LOCAL_CATEGORIES_FILE, "utf-8");
-      return JSON.parse(content);
-    }
-  } catch (err) {
-    console.warn("Local categories read error:", err);
+  const localCats = readJsonFile<GroceryCategory[]>(LOCAL_CATEGORIES_FILE, []);
+  if (localCats.length > 0) {
+    return localCats;
   }
 
   return GROCERY_CATEGORIES.filter((c) => c.id !== "all").map((c) => ({
@@ -385,7 +525,9 @@ export async function getCategories(): Promise<GroceryCategory[]> {
   }));
 }
 
-export async function saveCategory(category: GroceryCategory): Promise<GroceryCategory> {
+export async function saveCategory(
+  category: GroceryCategory,
+): Promise<GroceryCategory> {
   const currentList = await getCategories();
   const existingIndex = currentList.findIndex((c) => c.id === category.id);
   const updatedCategory: GroceryCategory = {
@@ -401,20 +543,17 @@ export async function saveCategory(category: GroceryCategory): Promise<GroceryCa
     newList = [...currentList, updatedCategory];
   }
 
-  // 1. Write to local file on disk
-  try {
-    fs.writeFileSync(LOCAL_CATEGORIES_FILE, JSON.stringify(newList, null, 2), "utf-8");
-  } catch (err) {
-    console.warn("Local categories write error:", err);
-  }
+  writeJsonFile(LOCAL_CATEGORIES_FILE, newList);
 
-  // 2. Mirror to Firestore if available
-  try {
-    if (adminDb && process.env.FIREBASE_PROJECT_ID) {
-      await adminDb.collection(CATEGORIES_COLLECTION).doc(updatedCategory.id).set(updatedCategory, { merge: true });
+  if (isFirebaseAdminConfigured() && adminDb) {
+    try {
+      await adminDb
+        .collection(CATEGORIES_COLLECTION)
+        .doc(updatedCategory.id)
+        .set(updatedCategory, { merge: true });
+    } catch (error) {
+      console.warn("Firestore saveCategory error:", error);
     }
-  } catch (error) {
-    console.warn("Firestore saveCategory error:", error);
   }
 
   return updatedCategory;
@@ -423,57 +562,45 @@ export async function saveCategory(category: GroceryCategory): Promise<GroceryCa
 export async function deleteCategory(id: string): Promise<boolean> {
   const currentList = await getCategories();
   const filtered = currentList.filter((c) => c.id !== id);
+  writeJsonFile(LOCAL_CATEGORIES_FILE, filtered);
 
-  // 1. Remove from local file on disk
-  try {
-    fs.writeFileSync(LOCAL_CATEGORIES_FILE, JSON.stringify(filtered, null, 2), "utf-8");
-  } catch (err) {
-    console.warn("Local categories delete error:", err);
-  }
-
-  // 2. Remove from Firestore if available
-  try {
-    if (adminDb && process.env.FIREBASE_PROJECT_ID) {
+  if (isFirebaseAdminConfigured() && adminDb) {
+    try {
       await adminDb.collection(CATEGORIES_COLLECTION).doc(id).delete();
+    } catch (error) {
+      console.warn("Firestore deleteCategory error:", error);
     }
-  } catch (error) {
-    console.warn("Firestore deleteCategory error:", error);
   }
 
   return true;
 }
 
 const CUSTOMERS_COLLECTION = "customers";
-const LOCAL_CUSTOMERS_FILE = path.join(process.cwd(), "src", "data", "customers.json");
 
 /**
  * Fetch all registered / logged-in customers
  */
 export async function getCustomers(): Promise<CustomerRecord[]> {
-  try {
-    if (adminDb && process.env.FIREBASE_PROJECT_ID) {
-      const snapshot = await adminDb.collection(CUSTOMERS_COLLECTION).orderBy("lastLoginAt", "desc").get();
-      if (!snapshot.empty) {
-        return snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() } as CustomerRecord));
-      }
+  if (isFirebaseAdminConfigured() && adminDb) {
+    try {
+      const snapshot = await adminDb
+        .collection(CUSTOMERS_COLLECTION)
+        .orderBy("lastLoginAt", "desc")
+        .get();
+      return snapshot.docs.map(
+        (doc) => ({ id: doc.id, ...doc.data() }) as CustomerRecord,
+      );
+    } catch (error) {
+      console.warn("Firestore getCustomers error:", error);
     }
-  } catch (error) {
-    console.warn("Firestore getCustomers error:", error);
   }
 
-  // Persistent local file fallback
-  try {
-    if (fs.existsSync(LOCAL_CUSTOMERS_FILE)) {
-      const content = fs.readFileSync(LOCAL_CUSTOMERS_FILE, "utf-8");
-      const list = JSON.parse(content) as CustomerRecord[];
-      // Sort by lastLoginAt desc
-      return list.sort((a, b) => new Date(b.lastLoginAt || 0).getTime() - new Date(a.lastLoginAt || 0).getTime());
-    }
-  } catch (err) {
-    console.warn("Local customers read error:", err);
-  }
-
-  return [];
+  const list = readJsonFile<CustomerRecord[]>(LOCAL_CUSTOMERS_FILE, []);
+  return list.sort(
+    (a, b) =>
+      new Date(b.lastLoginAt || 0).getTime() -
+      new Date(a.lastLoginAt || 0).getTime(),
+  );
 }
 
 /**
@@ -493,7 +620,9 @@ export async function saveCustomerLogin(data: {
   const normalizedEmail = (data.email || "").toLowerCase().trim();
 
   const existingIndex = currentList.findIndex(
-    (c) => (c.uid && c.uid === data.uid) || (c.email && c.email.toLowerCase() === normalizedEmail)
+    (c) =>
+      (c.uid && c.uid === data.uid) ||
+      (c.email && c.email.toLowerCase() === normalizedEmail),
   );
 
   let updatedCustomer: CustomerRecord;
@@ -505,25 +634,31 @@ export async function saveCustomerLogin(data: {
       uid: data.uid || existing.uid,
       name: data.name?.trim() || existing.name,
       photoURL: data.photoURL || existing.photoURL,
-      provider: (data.provider as any) || existing.provider || "google",
+      provider:
+        (data.provider as CustomerRecord["provider"]) ||
+        existing.provider ||
+        "google",
       lastLoginAt: new Date().toISOString(),
       phone: data.phone || existing.phone,
       address: data.address || existing.address,
       city: data.city || existing.city,
-      status: (existing.ordersCount || 0) >= 2 ? "vip" : existing.status || "active",
+      status:
+        (existing.ordersCount || 0) >= 2 ? "vip" : existing.status || "active",
     };
     currentList[existingIndex] = updatedCustomer;
   } else {
     updatedCustomer = {
       id: data.uid || `cust-${Date.now()}`,
       uid: data.uid,
-      name: data.name?.trim() || (normalizedEmail ? normalizedEmail.split("@")[0] : "Customer"),
+      name:
+        data.name?.trim() ||
+        (normalizedEmail ? normalizedEmail.split("@")[0] : "Customer"),
       email: normalizedEmail,
       photoURL: data.photoURL || "",
       phone: data.phone || "",
       address: data.address || "",
       city: data.city || "",
-      provider: (data.provider as any) || "google",
+      provider: (data.provider as CustomerRecord["provider"]) || "google",
       lastLoginAt: new Date().toISOString(),
       createdAt: new Date().toISOString(),
       ordersCount: 0,
@@ -534,20 +669,17 @@ export async function saveCustomerLogin(data: {
     currentList.unshift(updatedCustomer);
   }
 
-  // 1. Write to local file on disk
-  try {
-    fs.writeFileSync(LOCAL_CUSTOMERS_FILE, JSON.stringify(currentList, null, 2), "utf-8");
-  } catch (err) {
-    console.warn("Local customers write error:", err);
-  }
+  writeJsonFile(LOCAL_CUSTOMERS_FILE, currentList);
 
-  // 2. Mirror to Firestore if available
-  try {
-    if (adminDb && process.env.FIREBASE_PROJECT_ID) {
-      await adminDb.collection(CUSTOMERS_COLLECTION).doc(updatedCustomer.id).set(updatedCustomer, { merge: true });
+  if (isFirebaseAdminConfigured() && adminDb) {
+    try {
+      await adminDb
+        .collection(CUSTOMERS_COLLECTION)
+        .doc(updatedCustomer.id)
+        .set(updatedCustomer, { merge: true });
+    } catch (error) {
+      console.warn("Firestore saveCustomer error:", error);
     }
-  } catch (error) {
-    console.warn("Firestore saveCustomer error:", error);
   }
 
   return updatedCustomer;
@@ -567,7 +699,9 @@ export async function recordCustomerOrder(order: CustomerOrder): Promise<void> {
       targetIndex = currentList.findIndex((c) => c.uid === order.customerUid);
     }
     if (targetIndex === -1 && customerEmail) {
-      targetIndex = currentList.findIndex((c) => c.email.toLowerCase() === customerEmail);
+      targetIndex = currentList.findIndex(
+        (c) => c.email.toLowerCase() === customerEmail,
+      );
     }
     if (targetIndex === -1 && customerPhone) {
       targetIndex = currentList.findIndex((c) => c.phone === customerPhone);
@@ -576,8 +710,11 @@ export async function recordCustomerOrder(order: CustomerOrder): Promise<void> {
     if (targetIndex >= 0) {
       const existing = currentList[targetIndex];
       const newOrdersCount = (existing.ordersCount || 0) + 1;
-      const newTotalSpent = Number(((existing.totalSpent || 0) + order.total).toFixed(2));
-      const newPoints = (existing.rewardPoints || 0) + Math.round(order.total * 10);
+      const newTotalSpent = Number(
+        ((existing.totalSpent || 0) + order.total).toFixed(2),
+      );
+      const newPoints =
+        (existing.rewardPoints || 0) + Math.round(order.total * 10);
 
       currentList[targetIndex] = {
         ...existing,
@@ -593,23 +730,20 @@ export async function recordCustomerOrder(order: CustomerOrder): Promise<void> {
         status: newOrdersCount >= 2 ? "vip" : existing.status,
       };
 
-      try {
-        fs.writeFileSync(LOCAL_CUSTOMERS_FILE, JSON.stringify(currentList, null, 2), "utf-8");
-      } catch (err) {
-        console.warn("Failed to update customer order locally:", err);
-      }
+      writeJsonFile(LOCAL_CUSTOMERS_FILE, currentList);
 
-      try {
-        if (adminDb && process.env.FIREBASE_PROJECT_ID) {
-          await adminDb.collection(CUSTOMERS_COLLECTION).doc(currentList[targetIndex].id).set(currentList[targetIndex], { merge: true });
+      if (isFirebaseAdminConfigured() && adminDb) {
+        try {
+          await adminDb
+            .collection(CUSTOMERS_COLLECTION)
+            .doc(currentList[targetIndex].id)
+            .set(currentList[targetIndex], { merge: true });
+        } catch (err) {
+          console.warn("Failed to sync customer order to Firestore:", err);
         }
-      } catch (err) {
-        console.warn("Failed to sync customer order to Firestore:", err);
       }
     }
   } catch (e) {
     console.warn("recordCustomerOrder error:", e);
   }
 }
-
-

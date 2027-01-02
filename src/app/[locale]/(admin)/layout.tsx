@@ -16,13 +16,28 @@ export default function AdminLayout({
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
 
   useEffect(() => {
-    // Check client-side authentication cookie
-    const hasAdminSession = document.cookie.includes("sb_admin_session=true");
-    if (!hasAdminSession) {
-      window.location.href = "/signin";
-    } else {
-      setIsCheckingAuth(false);
-    }
+    let active = true;
+    const verifySession = async () => {
+      try {
+        const res = await fetch("/api/auth/login", { cache: "no-store" });
+        if (!res.ok) {
+          window.location.href = "/signin";
+          return;
+        }
+        const data = await res.json();
+        if (!data?.authenticated) {
+          window.location.href = "/signin";
+          return;
+        }
+        if (active) setIsCheckingAuth(false);
+      } catch {
+        window.location.href = "/signin";
+      }
+    };
+    verifySession();
+    return () => {
+      active = false;
+    };
   }, []);
 
   if (isCheckingAuth) {

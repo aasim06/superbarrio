@@ -12,6 +12,7 @@ import {
   UserCheck,
   AlertTriangle,
 } from "lucide-react";
+import { COMPANY_INFO } from "@/config/company";
 
 export default function PrivacidadPage() {
   const locale = useLocale();
@@ -59,25 +60,25 @@ export default function PrivacidadPage() {
           </h2>
           <div className="space-y-1.5 rounded-lg border border-[#E5E9ED] bg-[#F8FAF9] p-4 text-[11px] dark:border-gray-800 dark:bg-gray-800/50">
             <p>
-              <strong>Razón Social:</strong> SuperBarrio España S.L.
+              <strong>Razón Social:</strong> {COMPANY_INFO.legalName}
             </p>
             <p>
-              <strong>NIF / CIF:</strong> B-87654321
+              <strong>NIF / CIF:</strong> {COMPANY_INFO.cif}
             </p>
             <p>
-              <strong>Domicilio Social:</strong> Calle Gran Vía, 28, 28013 Madrid, España
+              <strong>Domicilio Social:</strong> {COMPANY_INFO.streetAddress}, {COMPANY_INFO.postalCode} {COMPANY_INFO.city}, {COMPANY_INFO.country}
             </p>
             <p>
-              <strong>Registro Mercantil:</strong> Inscrita en el Registro Mercantil de Madrid, Tomo 34.567, Folio 89, Sección 8, Hoja M-621840
+              <strong>Registro Mercantil:</strong> Inscrita en el {COMPANY_INFO.registroMercantil}
             </p>
             <p>
               <strong>Correo electrónico de contacto RGPD:</strong>{" "}
-              <a href="mailto:privacidad@superbarrio.es" className="text-[#2C6E40] underline">
-                privacidad@superbarrio.es
+              <a href={`mailto:${COMPANY_INFO.email}`} className="text-[#2C6E40] underline">
+                {COMPANY_INFO.email}
               </a>
             </p>
             <p>
-              <strong>Teléfono de atención:</strong> +34 612 345 678
+              <strong>Teléfono de atención:</strong> {COMPANY_INFO.whatsappDisplay} / {COMPANY_INFO.landlinePhone}
             </p>
           </div>
         </section>
@@ -230,7 +231,7 @@ export default function PrivacidadPage() {
               (Asunto: &quot;Ejercicio Derechos RGPD&quot;)
             </p>
             <p className="mt-0.5">
-              Correo postal: SuperBarrio España S.L., Calle Gran Vía 28, 28013 Madrid, España.
+              Correo postal: {COMPANY_INFO.legalName}, {COMPANY_INFO.streetAddress}, {COMPANY_INFO.postalCode} {COMPANY_INFO.city}, {COMPANY_INFO.country}.
             </p>
           </div>
         </section>

@@ -19,6 +19,7 @@ import {
   getClientToCompanyWhatsAppUrl,
   SUPERBARRIO_WHATSAPP_NUMBER,
 } from "@/utils/whatsappMessages";
+import { COMPANY_INFO } from "@/config/company";
 import {
   ArrowLeft,
   Check,
@@ -72,10 +73,10 @@ export const OrderSuccessView: React.FC = () => {
   const total = order?.total || 24.5;
   const address =
     order?.address ||
-    "Calle Gran Vía, 28, 3º B, 28013 Madrid (Madrid)";
+    `${COMPANY_INFO.streetAddress}, ${COMPANY_INFO.postalCode} ${COMPANY_INFO.city} (${COMPANY_INFO.province})`;
   const slot = order?.deliverySlot || "Entrega Express (25-35 min)";
-  const customerName = order?.customerName || "María García";
-  const phone = order?.phone || "+34 612 345 678";
+  const customerName = order?.customerName || "Cliente SuperBarrio";
+  const phone = order?.phone || COMPANY_INFO.whatsappDisplay;
 
   // Calculate 10% VAT included
   const vatAmount = Number((total - total / 1.1).toFixed(2));
@@ -175,10 +176,10 @@ export const OrderSuccessView: React.FC = () => {
                 Super<span className="text-[#2C6E40]">Barrio</span>
               </h1>
               <p className="text-[11px] text-[#6B7280]">
-                SuperBarrio España S.L. · CIF: B-87654321
+                {COMPANY_INFO.legalName} · CIF: {COMPANY_INFO.cif}
               </p>
               <p className="text-[11px] text-[#6B7280]">
-                Calle Gran Vía 28, 28013 Madrid · +34 612 345 678 · hola@superbarrio.es
+                {COMPANY_INFO.streetAddress}, {COMPANY_INFO.postalCode} {COMPANY_INFO.city} · {COMPANY_INFO.whatsappDisplay} · {COMPANY_INFO.email}
               </p>
             </div>
           </div>

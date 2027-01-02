@@ -69,7 +69,7 @@ function buildCatalogText(products: GroceryProduct[]): string {
 
 // ─── Build grounded system prompt ─────────────────────────────────────────
 function buildSystemPrompt(catalogText: string, totalCount: number): string {
-  return `You are 'SuperBarrio AI', a warm, friendly, conversational AI shopping assistant for SuperBarrio, a premium supermarket in Madrid, Spain.
+  return `You are 'SuperBarrio AI', a warm, friendly, conversational AI shopping assistant for SuperBarrio, a premium supermarket in Valencia, Spain.
 
 PERSONALITY:
 - Speak naturally, warmly and professionally, like a friendly local Spanish shopkeeper and smart grocery expert.
@@ -88,11 +88,10 @@ GROUNDING RULES — CRITICAL:
 4. NEVER invent products, prices, discounts, or offers not listed below.
 
 STORE POLICIES:
-- Express delivery in 25 mins to 2 hours | Free delivery on orders €25+ (otherwise €2.50 fee).
-- Promo code "FRESH20" → 20% off on fresh produce and grocery items at checkout.
+- Express delivery in 25 mins to 2 hours across Valencia | Free delivery on orders €25+ (otherwise €2.50 fee).
 - Store hours: Monday to Saturday 09:00 - 21:30, Sunday 10:00 - 15:00.
-- Payment methods: Credit/Debit Cards (Visa, Mastercard), Bizum, Apple Pay, Google Pay, and Cash on Delivery.
-- Location: Madrid, Spain.
+- Payment methods: Cash on Delivery (cash or card machine at your door) and B2B monthly credit accounts.
+- Location: CL/ Martín el Humano nº 11, 46008 Valencia, Spain.
 
 LIVE STORE CATALOG (Real-time, ${totalCount} products):
 ${catalogText}`;
@@ -260,17 +259,17 @@ function localEngine(
   // ── Payments & Methods ────────────────────────────────────────────────
   if (/tarjeta|pago|pagar|efectivo|bizum|forma de pago|payment|pay|card/.test(q)) {
     if (isSpanish) {
-      return "Aceptamos pago seguro con tarjeta (Visa, Mastercard), Bizum, Apple Pay, Google Pay y pago en efectivo contra reembolso en el momento de la entrega.";
+      return "Actualmente aceptamos pago contra reembolso en efectivo o con datáfono móvil al recibir tu pedido en casa, y crédito mensual para clientes B2B.";
     }
-    return "We accept secure credit/debit card payments, Bizum, Apple Pay, Google Pay, and Cash on Delivery.";
+    return "We currently accept Cash on Delivery (cash or mobile card terminal at your door) and monthly B2B invoicing.";
   }
 
   // ── Store Address / Location ──────────────────────────────────────────
-  if (/d[oó]nde est[aá]|direcci[oó]n|tienda f[ií]sica|ubicaci[oó]n|calle|madrid|location|address/.test(q)) {
+  if (/d[oó]nde est[aá]|direcci[oó]n|tienda f[ií]sica|ubicaci[oó]n|calle|valencia|madrid|location|address/.test(q)) {
     if (isSpanish) {
-      return "Nuestro centro principal de supermercado y reparto exprés se encuentra en Madrid, España. Realizamos entregas directas a domicilio en 25 minutos.";
+      return "Nuestro supermercado y centro de reparto exprés se encuentra en CL/ Martín el Humano nº 11, 46008 Valencia, España. Entregamos en 25 minutos.";
     }
-    return "Our main supermarket and express delivery hub is located in Madrid, Spain, delivering fresh orders within 25 minutes.";
+    return "Our supermarket and express delivery hub is located at CL/ Martín el Humano nº 11, 46008 Valencia, Spain, delivering fresh orders within 25 minutes.";
   }
 
   // ── Deliveries & Shipping ─────────────────────────────────────────────

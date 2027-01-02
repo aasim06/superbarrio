@@ -16,6 +16,7 @@ import {
   getAllProducts,
   saveProduct,
   deleteProduct,
+  syncProductsFromServer,
 } from "@/data/groceryData";
 import { GroceryProduct } from "@/types/grocery";
 import {
@@ -134,6 +135,7 @@ export default function ProductsTableView() {
 
   useEffect(() => {
     refreshProducts();
+    void syncProductsFromServer(true);
 
     const handleUpdate = () => {
       refreshProducts();
@@ -367,7 +369,7 @@ export default function ProductsTableView() {
   };
 
   // Save Edit Changes
-  const handleSaveEdit = (e: React.FormEvent) => {
+  const handleSaveEdit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingProduct) return;
 
@@ -409,12 +411,19 @@ export default function ProductsTableView() {
     // Save in local storage & dispatch sync
     saveProduct(updatedProduct);
 
-    // Sync with API
-    fetch("/api/products", {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(updatedProduct),
-    }).catch((err) => console.warn("API sync error:", err));
+    // Sync with server DB (Firestore / persistent catalog)
+    try {
+      const res = await fetch("/api/products", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(updatedProduct),
+      });
+      if (res.ok) {
+        await syncProductsFromServer(true);
+      }
+    } catch (err) {
+      console.warn("API sync error:", err);
+    }
 
     refreshProducts();
     setIsEditModalOpen(false);
@@ -428,7 +437,7 @@ export default function ProductsTableView() {
   };
 
   // Confirm Single Delete
-  const handleConfirmDelete = () => {
+  const handleConfirmDelete = async () => {
     if (!productToDelete) return;
     const id = productToDelete.id;
     const name = productToDelete.name;
@@ -436,9 +445,16 @@ export default function ProductsTableView() {
     deleteProduct(id);
 
     // Sync with API
-    fetch(`/api/products?id=${encodeURIComponent(id)}`, {
-      method: "DELETE",
-    }).catch((err) => console.warn("API delete error:", err));
+    try {
+      const res = await fetch(`/api/products?id=${encodeURIComponent(id)}`, {
+        method: "DELETE",
+      });
+      if (res.ok) {
+        await syncProductsFromServer(true);
+      }
+    } catch (err) {
+      console.warn("API delete error:", err);
+    }
 
     setSelectedIds((prev) => prev.filter((item) => item !== id));
     refreshProducts();
@@ -448,13 +464,20 @@ export default function ProductsTableView() {
   };
 
   // Confirm Bulk Delete
-  const handleConfirmBulkDelete = () => {
-    selectedIds.forEach((id) => {
-      deleteProduct(id);
-      fetch(`/api/products?id=${encodeURIComponent(id)}`, {
-        method: "DELETE",
-      }).catch(() => {});
-    });
+  const handleConfirmBulkDelete = async () => {
+    await Promise.all(
+      selectedIds.map(async (id) => {
+        deleteProduct(id);
+        try {
+          await fetch(`/api/products?id=${encodeURIComponent(id)}`, {
+            method: "DELETE",
+          });
+        } catch {
+          // ignore
+        }
+      }),
+    );
+    await syncProductsFromServer(true);
 
     const count = selectedIds.length;
     setSelectedIds([]);
@@ -1181,7 +1204,7 @@ export default function ProductsTableView() {
           <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
             Are you sure you want to delete{" "}
             <span className="font-bold text-gray-900 dark:text-white">
-              "{productToDelete?.name}"
+              &ldquo;{productToDelete?.name}&rdquo;
             </span>
             ? This product will be immediately removed from the catalog, storefront, and inventory.
           </p>

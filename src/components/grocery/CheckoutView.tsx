@@ -10,19 +10,12 @@ import { getProductLocalized } from "@/data/groceryData";
 import { recordKhataPurchase, getKhataCustomers } from "@/data/khataStore";
 import {
   WhatsAppIcon,
-  CreditCardIcon,
   DollarLineIcon,
   LeafIcon,
   CartIcon,
   EsFlagIcon,
 } from "@/icons";
-import {
-  BizumLogo,
-  VisaLogo,
-  MastercardLogo,
-  ApplePayLogo,
-  PayPalLogo,
-} from "./PaymentCardLogos";
+import { Lock } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useCustomerAuth } from "@/context/CustomerAuthContext";
 import { formatPrice } from "@/utils/currency";
@@ -186,8 +179,8 @@ export const CheckoutView: React.FC = () => {
   // Per-field Zod validation errors
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
 
-  // Payment Method
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("bizum");
+  // Payment Method (Cash on Delivery default)
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("cod");
 
   // B2B Khata Customers (Hotels & Clubs) State
   const [availableKhataClients, setAvailableKhataClients] = useState<KhataCustomer[]>([]);
@@ -415,12 +408,7 @@ export const CheckoutView: React.FC = () => {
           province: formData.province,
           notes: formData.notes || "",
           deliverySlot: chosenSlotLabel,
-          paymentMethod:
-            paymentMethod === "khata" || paymentMethod === "bizum"
-              ? "bizum"
-              : paymentMethod === "cod"
-              ? "cash"
-              : "card",
+          paymentMethod,
           items: cart.map((it) => ({ id: it.id, quantity: it.quantity })),
           couponCode: promoCode || undefined,
         }),
@@ -1368,189 +1356,7 @@ export const CheckoutView: React.FC = () => {
                   </div>
 
                   <div role="radiogroup" aria-label={t("paymentSection.title")} className="mt-5 space-y-2.5">
-                    {/* 1. Credit / Debit Card */}
-                    <div
-                      role="radio"
-                      tabIndex={0}
-                      aria-checked={paymentMethod === "card"}
-                      onClick={() => setPaymentMethod("card")}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === " ") {
-                          e.preventDefault();
-                          setPaymentMethod("card");
-                        }
-                      }}
-                      className={`flex cursor-pointer items-center justify-between gap-3 rounded-lg border p-3.5 ${
-                        paymentMethod === "card"
-                          ? "border-[#2C6E40] bg-[#DCE6DC]/60 dark:border-emerald-500 dark:bg-emerald-950/30"
-                          : "border-[#E5E9ED] bg-white hover:border-[#2C6E40]/50 dark:border-gray-700 dark:bg-gray-900"
-                      }`}
-                    >
-                      <div className="flex items-center gap-3 min-w-0 flex-1">
-                        <div className="flex h-9 w-11 shrink-0 items-center justify-center rounded-md border border-[#E5E9ED] bg-white text-[#1B281E] dark:border-gray-700 dark:bg-gray-800 dark:text-white">
-                          <CreditCardIcon className="h-4.5 w-4.5" />
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <span className="text-sm font-semibold text-[#1B281E] dark:text-white">
-                              {t("paymentSection.card")}
-                            </span>
-                            <span className="inline-flex items-center gap-1.5">
-                              <VisaLogo className="h-2.5 w-auto" />
-                              <MastercardLogo className="h-3 w-auto" />
-                            </span>
-                          </div>
-                          <p className="mt-0.5 text-xs text-[#6B7280] dark:text-gray-400">
-                            {t("paymentSection.cardDesc")}
-                          </p>
-                        </div>
-                      </div>
-                      <span
-                        className={`flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-full border ${
-                          paymentMethod === "card"
-                            ? "border-[#2C6E40] bg-[#2C6E40]"
-                            : "border-[#CBD5E1] bg-white dark:border-gray-600 dark:bg-gray-800"
-                        }`}
-                      >
-                        {paymentMethod === "card" && (
-                          <span className="h-1.5 w-1.5 rounded-full bg-white" />
-                        )}
-                      </span>
-                    </div>
-
-                    {/* 2. Bizum */}
-                    <div
-                      role="radio"
-                      tabIndex={0}
-                      aria-checked={paymentMethod === "bizum"}
-                      onClick={() => setPaymentMethod("bizum")}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === " ") {
-                          e.preventDefault();
-                          setPaymentMethod("bizum");
-                        }
-                      }}
-                      className={`flex cursor-pointer items-center justify-between gap-3 rounded-lg border p-3.5 ${
-                        paymentMethod === "bizum"
-                          ? "border-[#2C6E40] bg-[#DCE6DC]/60 dark:border-emerald-500 dark:bg-emerald-950/30"
-                          : "border-[#E5E9ED] bg-white hover:border-[#2C6E40]/50 dark:border-gray-700 dark:bg-gray-900"
-                      }`}
-                    >
-                      <div className="flex items-center gap-3 min-w-0 flex-1">
-                        <div className="flex h-9 w-11 shrink-0 items-center justify-center rounded-md border border-[#E5E9ED] bg-white dark:border-gray-700 dark:bg-gray-800">
-                          <BizumLogo className="h-3.5 w-auto" />
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <span className="text-sm font-semibold text-[#1B281E] dark:text-white">
-                            {t("paymentSection.bizum")}
-                          </span>
-                          <p className="mt-0.5 text-xs text-[#6B7280] dark:text-gray-400">
-                            {t("paymentSection.bizumDesc")}
-                          </p>
-                        </div>
-                      </div>
-                      <span
-                        className={`flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-full border ${
-                          paymentMethod === "bizum"
-                            ? "border-[#2C6E40] bg-[#2C6E40]"
-                            : "border-[#CBD5E1] bg-white dark:border-gray-600 dark:bg-gray-800"
-                        }`}
-                      >
-                        {paymentMethod === "bizum" && (
-                          <span className="h-1.5 w-1.5 rounded-full bg-white" />
-                        )}
-                      </span>
-                    </div>
-
-                    {/* 3. PayPal */}
-                    <div
-                      role="radio"
-                      tabIndex={0}
-                      aria-checked={paymentMethod === "paypal"}
-                      onClick={() => setPaymentMethod("paypal")}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === " ") {
-                          e.preventDefault();
-                          setPaymentMethod("paypal");
-                        }
-                      }}
-                      className={`flex cursor-pointer items-center justify-between gap-3 rounded-lg border p-3.5 ${
-                        paymentMethod === "paypal"
-                          ? "border-[#2C6E40] bg-[#DCE6DC]/60 dark:border-emerald-500 dark:bg-emerald-950/30"
-                          : "border-[#E5E9ED] bg-white hover:border-[#2C6E40]/50 dark:border-gray-700 dark:bg-gray-900"
-                      }`}
-                    >
-                      <div className="flex items-center gap-3 min-w-0 flex-1">
-                        <div className="flex h-9 w-11 shrink-0 items-center justify-center rounded-md border border-[#E5E9ED] bg-white dark:border-gray-700 dark:bg-gray-800">
-                          <PayPalLogo className="h-3.5 w-auto" />
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <span className="text-sm font-semibold text-[#1B281E] dark:text-white">
-                            {t("paymentSection.paypal")}
-                          </span>
-                          <p className="mt-0.5 text-xs text-[#6B7280] dark:text-gray-400">
-                            {t("paymentSection.paypalDesc")}
-                          </p>
-                        </div>
-                      </div>
-                      <span
-                        className={`flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-full border ${
-                          paymentMethod === "paypal"
-                            ? "border-[#2C6E40] bg-[#2C6E40]"
-                            : "border-[#CBD5E1] bg-white dark:border-gray-600 dark:bg-gray-800"
-                        }`}
-                      >
-                        {paymentMethod === "paypal" && (
-                          <span className="h-1.5 w-1.5 rounded-full bg-white" />
-                        )}
-                      </span>
-                    </div>
-
-                    {/* 4. Apple Pay / Google Pay */}
-                    <div
-                      role="radio"
-                      tabIndex={0}
-                      aria-checked={paymentMethod === "apple_google"}
-                      onClick={() => setPaymentMethod("apple_google")}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === " ") {
-                          e.preventDefault();
-                          setPaymentMethod("apple_google");
-                        }
-                      }}
-                      className={`flex cursor-pointer items-center justify-between gap-3 rounded-lg border p-3.5 ${
-                        paymentMethod === "apple_google"
-                          ? "border-[#2C6E40] bg-[#DCE6DC]/60 dark:border-emerald-500 dark:bg-emerald-950/30"
-                          : "border-[#E5E9ED] bg-white hover:border-[#2C6E40]/50 dark:border-gray-700 dark:bg-gray-900"
-                      }`}
-                    >
-                      <div className="flex items-center gap-3 min-w-0 flex-1">
-                        <div className="flex h-9 w-11 shrink-0 items-center justify-center rounded-md border border-[#E5E9ED] bg-white text-[#1B281E] dark:border-gray-700 dark:bg-gray-800 dark:text-white">
-                          <ApplePayLogo className="h-3.5 w-auto" />
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <span className="text-sm font-semibold text-[#1B281E] dark:text-white">
-                            {t("paymentSection.appleGoogle")}
-                          </span>
-                          <p className="mt-0.5 text-xs text-[#6B7280] dark:text-gray-400">
-                            {t("paymentSection.appleGoogleDesc")}
-                          </p>
-                        </div>
-                      </div>
-                      <span
-                        className={`flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-full border ${
-                          paymentMethod === "apple_google"
-                            ? "border-[#2C6E40] bg-[#2C6E40]"
-                            : "border-[#CBD5E1] bg-white dark:border-gray-600 dark:bg-gray-800"
-                        }`}
-                      >
-                        {paymentMethod === "apple_google" && (
-                          <span className="h-1.5 w-1.5 rounded-full bg-white" />
-                        )}
-                      </span>
-                    </div>
-
-                    {/* 5. Cash on Delivery */}
+                    {/* 1. Cash on Delivery (Primary Active Method) */}
                     <div
                       role="radio"
                       tabIndex={0}
@@ -1569,15 +1375,22 @@ export const CheckoutView: React.FC = () => {
                       }`}
                     >
                       <div className="flex items-center gap-3 min-w-0 flex-1">
-                        <div className="flex h-9 w-11 shrink-0 items-center justify-center rounded-md border border-[#E5E9ED] bg-white text-[#1B281E] dark:border-gray-700 dark:bg-gray-800 dark:text-white">
+                        <div className="flex h-9 w-11 shrink-0 items-center justify-center rounded-md border border-[#E5E9ED] bg-white text-[#2C6E40] dark:border-gray-700 dark:bg-gray-800 dark:text-emerald-400">
                           <DollarLineIcon className="h-4.5 w-4.5" />
                         </div>
                         <div className="min-w-0 flex-1">
-                          <span className="text-sm font-semibold text-[#1B281E] dark:text-white">
-                            {t("paymentSection.cod")}
-                          </span>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="text-sm font-semibold text-[#1B281E] dark:text-white">
+                              {t("paymentSection.cod")}
+                            </span>
+                            <span className="rounded bg-[#DCE6DC] px-2 py-0.5 text-[11px] font-medium text-[#215431] dark:bg-emerald-950/60 dark:text-emerald-300">
+                              {isEs ? "Contra reembolso" : "Pay at Door"}
+                            </span>
+                          </div>
                           <p className="mt-0.5 text-xs text-[#6B7280] dark:text-gray-400">
-                            {t("paymentSection.codDesc")}
+                            {isEs
+                              ? "Paga cómodamente en efectivo o con datáfono móvil al recibir tu pedido en casa."
+                              : "Pay in cash or via mobile card terminal upon doorstep delivery."}
                           </p>
                         </div>
                       </div>
@@ -1594,7 +1407,7 @@ export const CheckoutView: React.FC = () => {
                       </span>
                     </div>
 
-                    {/* 6. B2B Credit Invoice */}
+                    {/* 2. B2B Credit Invoice */}
                     <div
                       role="radio"
                       tabIndex={0}
@@ -1640,6 +1453,16 @@ export const CheckoutView: React.FC = () => {
                         {paymentMethod === "khata" && (
                           <span className="h-1.5 w-1.5 rounded-full bg-white" />
                         )}
+                      </span>
+                    </div>
+
+                    {/* Notice for Online Payments */}
+                    <div className="flex items-center gap-2 rounded-lg border border-dashed border-[#CBD5E1] bg-[#F8FAF9] px-3.5 py-2.5 text-xs text-[#5A6B5C] dark:border-gray-700 dark:bg-gray-800/40 dark:text-gray-400">
+                      <Lock className="h-3.5 w-3.5 shrink-0 text-[#2C6E40] dark:text-emerald-400" />
+                      <span>
+                        {isEs
+                          ? "Pago online con Tarjeta / Bizum: Próximamente · De momento solo pagas al recibir tu pedido."
+                          : "Online Card / Bizum gateway coming soon · Pay safely upon doorstep delivery."}
                       </span>
                     </div>
 

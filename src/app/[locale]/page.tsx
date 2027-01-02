@@ -15,33 +15,33 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://superbarrio.es";
 
   const title = isEs
-    ? "SuperBarrio Madrid | Supermercado y Frutería Online a Domicilio en 25 Min"
-    : "SuperBarrio Madrid | Farm-Fresh Online Supermarket & Express Grocery Delivery";
+    ? "SuperBarrio Valencia | Supermercado y Frutería Online a Domicilio en 25 Min"
+    : "SuperBarrio Valencia | Farm-Fresh Online Supermarket & Express Grocery Delivery";
 
   const description = isEs
-    ? "Compra frutas y verduras frescas de la huerta, carnes de origen y productos básicos en Madrid. Reparto exprés a tu puerta en menos de 25 minutos. ¡Envío gratis >25€!"
-    : "Order farm-fresh local fruits, vegetables, artisan meats, and daily essentials delivered in under 25 minutes across Madrid. Free delivery over €25!";
+    ? "Compra frutas y verduras frescas de la huerta, carnes de origen y productos básicos en Valencia. Reparto exprés a tu puerta en menos de 25 minutos. ¡Envío gratis >25€!"
+    : "Order farm-fresh local fruits, vegetables, artisan meats, and daily essentials delivered in under 25 minutes across Valencia. Free delivery over €25!";
 
   const keywords = isEs
     ? [
-        "supermercado online madrid",
-        "frutería a domicilio madrid",
+        "supermercado online valencia",
+        "frutería a domicilio valencia",
         "comprar fruta y verdura online",
         "supermercado de barrio",
         "entrega rápida supermercado 25 minutos",
         "comprar comida fresca online españa",
-        "carnicería online madrid",
+        "carnicería online valencia",
         "tienda de alimentación domicilio",
         "verdura fresca de la huerta",
         "superbarrio supermercado",
       ]
     : [
-        "online grocery store madrid",
-        "fresh fruit delivery madrid",
+        "online grocery store valencia",
+        "fresh fruit delivery valencia",
         "express grocery delivery 25 min",
         "local supermarket spain",
         "order fresh produce online",
-        "same day grocery delivery madrid",
+        "same day grocery delivery valencia",
         "farm to door grocery",
       ];
 

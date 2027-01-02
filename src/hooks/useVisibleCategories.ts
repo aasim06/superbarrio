@@ -1,7 +1,12 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import { GROCERY_CATEGORIES, GROCERY_PRODUCTS, getAllProducts } from "@/data/groceryData";
+import {
+  GROCERY_CATEGORIES,
+  GROCERY_PRODUCTS,
+  getAllProducts,
+  syncProductsFromServer,
+} from "@/data/groceryData";
 import { GroceryProduct } from "@/types/grocery";
 import {
   BakeryIcon,
@@ -345,6 +350,7 @@ export function useVisibleCategories() {
     if (loaded !== GROCERY_PRODUCTS) {
       setProducts(loaded);
     }
+    void syncProductsFromServer();
     const handleUpdate = () => {
       setProducts(getAllProducts());
     };

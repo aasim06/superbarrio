@@ -4,6 +4,8 @@ import PageBreadcrumb from "@/components/common/PageBreadCrumb";
 import OrdersTableClient from "./OrdersTableClient";
 import type { Metadata } from "next";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Orders Management | SuperBarrio Control Center",
   description: "Monitor and manage customer grocery orders, payment statuses, and delivery dispatch.",

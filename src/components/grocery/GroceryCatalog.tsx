@@ -6,7 +6,11 @@ import GroceryHeroBanner from "@/components/grocery/GroceryHeroBanner";
 import CategoryBar from "@/components/grocery/CategoryBar";
 import ProductCard from "@/components/grocery/ProductCard";
 import SortFilterBar from "@/components/grocery/SortFilterBar";
-import { GROCERY_PRODUCTS, getAllProducts } from "@/data/groceryData";
+import {
+  GROCERY_PRODUCTS,
+  getAllProducts,
+  syncProductsFromServer,
+} from "@/data/groceryData";
 import { GroceryProduct } from "@/types/grocery";
 import { useGroceryCart } from "@/context/GroceryCartContext";
 import { useLocale, useTranslations } from "next-intl";
@@ -81,6 +85,7 @@ export const GroceryCatalog: React.FC = () => {
     if (loaded !== GROCERY_PRODUCTS) {
       setProducts(loaded);
     }
+    void syncProductsFromServer();
     const handleUpdate = () => {
       setProducts(getAllProducts());
     };

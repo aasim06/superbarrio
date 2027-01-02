@@ -2,7 +2,8 @@
  * WhatsApp Baileys Connection Manager
  *
  * Manages a singleton WhatsApp Web connection using @whiskeysockets/baileys.
- * Provides QR code generation, connection state tracking, and message sending.
+ * Shares runtime state on globalThis across Next.js route bundles and auto-reconnects
+ * when persisted credentials exist on disk.
  */
 
 import makeWASocket, {
@@ -13,6 +14,7 @@ import makeWASocket, {
   fetchLatestBaileysVersion,
 } from "@whiskeysockets/baileys";
 import { Boom } from "@hapi/boom";
+import fs from "fs";
 import path from "path";
 import QRCode from "qrcode";
 
@@ -26,7 +28,7 @@ export type WhatsAppStatus =
 
 export interface WhatsAppState {
   status: WhatsAppStatus;
-  qrCode: string | null; // data URI for the QR image
+  qrCode: string | null;
   user: {
     id: string;
     name: string;
@@ -36,53 +38,107 @@ export interface WhatsAppState {
 
 type Listener = (state: WhatsAppState) => void;
 
-// ─── Singleton ───────────────────────────────────────────────────────
-let sock: WASocket | null = null;
-let currentState: WhatsAppState = {
-  status: "disconnected",
-  qrCode: null,
-  user: null,
-  error: null,
-};
-const listeners = new Set<Listener>();
+interface WhatsAppRuntime {
+  sock: WASocket | null;
+  currentState: WhatsAppState;
+  listeners: Set<Listener>;
+  reconnectTimer: ReturnType<typeof setTimeout> | null;
+  autoBootAttempted: boolean;
+}
 
+const globalForWa = globalThis as unknown as {
+  __sbWhatsappRuntime?: WhatsAppRuntime;
+};
+
+if (!globalForWa.__sbWhatsappRuntime) {
+  globalForWa.__sbWhatsappRuntime = {
+    sock: null,
+    currentState: {
+      status: "disconnected",
+      qrCode: null,
+      user: null,
+      error: null,
+    },
+    listeners: new Set<Listener>(),
+    reconnectTimer: null,
+    autoBootAttempted: false,
+  };
+}
+
+const runtime = globalForWa.__sbWhatsappRuntime;
 const AUTH_DIR = path.join(process.cwd(), ".whatsapp-auth");
+const CREDS_FILE = path.join(AUTH_DIR, "creds.json");
 
 function broadcast(state: WhatsAppState) {
-  currentState = state;
-  listeners.forEach((fn) => fn(state));
+  runtime.currentState = state;
+  runtime.listeners.forEach((fn) => {
+    try {
+      fn(state);
+    } catch {
+      runtime.listeners.delete(fn);
+    }
+  });
+}
+
+function clearReconnectTimer() {
+  if (runtime.reconnectTimer) {
+    clearTimeout(runtime.reconnectTimer);
+    runtime.reconnectTimer = null;
+  }
+}
+
+/**
+ * Automatically reconnect WhatsApp once on runtime startup if saved credentials exist.
+ */
+export function ensureAutoConnect(): void {
+  if (process.env.NEXT_PHASE === "phase-production-build") return;
+  if (runtime.autoBootAttempted) return;
+  runtime.autoBootAttempted = true;
+
+  if (
+    runtime.currentState.status === "disconnected" &&
+    fs.existsSync(CREDS_FILE)
+  ) {
+    void connect();
+  }
 }
 
 // ─── Public API ──────────────────────────────────────────────────────
 
 /** Subscribe to state changes; returns an unsubscribe function. */
 export function subscribe(fn: Listener): () => void {
-  listeners.add(fn);
-  // Immediately send the current state so new subscribers get the latest
-  fn(currentState);
+  ensureAutoConnect();
+  runtime.listeners.add(fn);
+  fn(runtime.currentState);
   return () => {
-    listeners.delete(fn);
+    runtime.listeners.delete(fn);
   };
 }
 
 /** Return the current snapshot without subscribing. */
 export function getState(): WhatsAppState {
-  return currentState;
+  ensureAutoConnect();
+  return runtime.currentState;
 }
 
 /** Start or restart the WhatsApp connection. */
 export async function connect(): Promise<void> {
-  // If already connected do nothing
-  if (currentState.status === "connected" && sock) return;
+  if (
+    (runtime.currentState.status === "connected" && runtime.sock) ||
+    runtime.currentState.status === "connecting"
+  ) {
+    return;
+  }
 
-  // Clean up any previous socket
-  if (sock) {
+  clearReconnectTimer();
+
+  if (runtime.sock) {
     try {
-      sock.end(undefined);
+      runtime.sock.end(undefined);
     } catch {
       /* ignore */
     }
-    sock = null;
+    runtime.sock = null;
   }
 
   broadcast({
@@ -93,31 +149,30 @@ export async function connect(): Promise<void> {
   });
 
   try {
-    // eslint-disable-next-line react-hooks/rules-of-hooks
     const { state: authState, saveCreds } =
+      // eslint-disable-next-line react-hooks/rules-of-hooks
       await useMultiFileAuthState(AUTH_DIR);
 
     const { version } = await fetchLatestBaileysVersion();
 
-    sock = makeWASocket({
+    const socket = makeWASocket({
       version,
       auth: authState,
       printQRInTerminal: false,
-      browser: ["SMBURIO Admin", "Chrome", "1.0.0"],
+      browser: ["SuperBarrio Admin", "Chrome", "1.0.0"],
       generateHighQualityLinkPreview: false,
     });
+    runtime.sock = socket;
 
-    // ── Connection updates ──────────────────────────────────────────
-    sock.ev.on("connection.update", async (update: Partial<ConnectionState>) => {
+    socket.ev.on("connection.update", async (update: Partial<ConnectionState>) => {
       const { connection, lastDisconnect, qr } = update;
 
-      // QR received → convert to data URI
       if (qr) {
         try {
           const dataUri = await QRCode.toDataURL(qr, {
             width: 320,
             margin: 2,
-            color: { dark: "#1a1a2e", light: "#ffffff" },
+            color: { dark: "#1B281E", light: "#ffffff" },
           });
           broadcast({
             status: "qr",
@@ -126,31 +181,40 @@ export async function connect(): Promise<void> {
             error: null,
           });
         } catch {
-          /* QR generation error – next one will come */
+          /* next QR event will arrive */
         }
       }
 
       if (connection === "close") {
         const boom = lastDisconnect?.error as Boom | undefined;
         const statusCode = boom?.output?.statusCode;
-        const shouldReconnect =
-          statusCode !== DisconnectReason.loggedOut;
+        const shouldReconnect = statusCode !== DisconnectReason.loggedOut;
 
         if (shouldReconnect) {
-          // Retry after a short delay
-          setTimeout(() => connect(), 3000);
+          broadcast({
+            status: "connecting",
+            qrCode: null,
+            user: null,
+            error: null,
+          });
+          clearReconnectTimer();
+          runtime.reconnectTimer = setTimeout(() => {
+            runtime.reconnectTimer = null;
+            void connect();
+          }, 3000);
         } else {
-          // Logged out — clear state
+          clearReconnectTimer();
           broadcast({
             status: "disconnected",
             qrCode: null,
             user: null,
             error: "Logged out from WhatsApp",
           });
-          sock = null;
+          runtime.sock = null;
         }
       } else if (connection === "open") {
-        const me = sock?.user;
+        clearReconnectTimer();
+        const me = runtime.sock?.user;
         broadcast({
           status: "connected",
           qrCode: null,
@@ -165,8 +229,7 @@ export async function connect(): Promise<void> {
       }
     });
 
-    // ── Persist credentials on update ───────────────────────────────
-    sock.ev.on("creds.update", saveCreds);
+    socket.ev.on("creds.update", saveCreds);
   } catch (err) {
     broadcast({
       status: "error",
@@ -179,24 +242,26 @@ export async function connect(): Promise<void> {
 
 /** Disconnect and optionally log out (clear credentials). */
 export async function disconnect(logout = false): Promise<void> {
-  if (sock) {
+  clearReconnectTimer();
+  runtime.autoBootAttempted = true;
+
+  if (runtime.sock) {
     try {
       if (logout) {
-        await sock.logout();
+        await runtime.sock.logout();
       } else {
-        sock.end(undefined);
+        runtime.sock.end(undefined);
       }
     } catch {
       /* ignore */
     }
-    sock = null;
+    runtime.sock = null;
   }
 
-  // If logging out, remove auth files
   if (logout) {
-    const fs = await import("fs/promises");
+    const fsp = await import("fs/promises");
     try {
-      await fs.rm(AUTH_DIR, { recursive: true, force: true });
+      await fsp.rm(AUTH_DIR, { recursive: true, force: true });
     } catch {
       /* ignore */
     }
@@ -210,12 +275,14 @@ export async function disconnect(logout = false): Promise<void> {
   });
 }
 
-/** Send a text message to a given phone number (international format e.g. 34632250561 or +34632250561). */
+/** Send a text message to a given phone number (international format e.g. 34632250561). */
 export async function sendWhatsAppMessage(
   toPhone: string,
-  text: string
+  text: string,
 ): Promise<{ success: boolean; error?: string }> {
-  if (!sock || currentState.status !== "connected") {
+  ensureAutoConnect();
+
+  if (!runtime.sock || runtime.currentState.status !== "connected") {
     return { success: false, error: "WhatsApp socket is not connected" };
   }
 
@@ -225,15 +292,14 @@ export async function sendWhatsAppMessage(
       return { success: false, error: "Invalid phone number" };
     }
     const jid = `${cleanNumber}@s.whatsapp.net`;
-    await sock.sendMessage(jid, { text });
+    await runtime.sock.sendMessage(jid, { text });
     return { success: true };
   } catch (err) {
     console.error("sendWhatsAppMessage error:", err);
     return {
       success: false,
-      error: err instanceof Error ? err.message : "Failed to send WhatsApp message",
+      error:
+        err instanceof Error ? err.message : "Failed to send WhatsApp message",
     };
   }
 }
-
-

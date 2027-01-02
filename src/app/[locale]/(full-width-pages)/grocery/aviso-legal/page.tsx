@@ -4,6 +4,7 @@ import React from "react";
 import { Link } from "@/i18n/navigation";
 import { useLocale } from "next-intl";
 import { Building2, ArrowLeft, Scale, Shield, FileCheck, CheckCircle } from "lucide-react";
+import { COMPANY_INFO } from "@/config/company";
 
 export default function AvisoLegalPage() {
   const locale = useLocale();
@@ -51,13 +52,13 @@ export default function AvisoLegalPage() {
             En cumplimiento del deber de información contemplado en el artículo 10 de la Ley 34/2002, de 11 de julio, de Servicios de la Sociedad de la Información y de Comercio Electrónico (LSSI-CE), se facilitan a continuación los datos del titular:
           </p>
           <div className="space-y-1.5 rounded-lg border border-[#E5E9ED] bg-[#F8FAF9] p-4 text-[11px] dark:border-gray-800 dark:bg-gray-800/50">
-            <p><strong>Titular:</strong> SuperBarrio España S.L.</p>
-            <p><strong>Número de Identificación Fiscal (NIF / CIF):</strong> B-87654321</p>
-            <p><strong>Domicilio Social:</strong> Calle Gran Vía, 28, 28013 Madrid, España</p>
-            <p><strong>Datos Registrales:</strong> Registro Mercantil de Madrid, Tomo 34.567, Folio 89, Sección 8, Hoja M-621840</p>
+            <p><strong>Titular:</strong> {COMPANY_INFO.legalName}</p>
+            <p><strong>Número de Identificación Fiscal (NIF / CIF):</strong> {COMPANY_INFO.cif}</p>
+            <p><strong>Domicilio Social:</strong> {COMPANY_INFO.streetAddress}, {COMPANY_INFO.postalCode} {COMPANY_INFO.city}, {COMPANY_INFO.country}</p>
+            <p><strong>Datos Registrales:</strong> {COMPANY_INFO.registroMercantil}</p>
             <p><strong>Actividad Mercantil:</strong> Comercio al por menor y distribución online de productos de alimentación, bebidas y droguería a domicilio (CNAE 4711 / 4791)</p>
-            <p><strong>Email de contacto:</strong> <a href="mailto:hola@superbarrio.es" className="text-[#2C6E40] underline">hola@superbarrio.es</a></p>
-            <p><strong>Teléfono / WhatsApp de atención:</strong> +34 612 345 678</p>
+            <p><strong>Email de contacto:</strong> <a href={`mailto:${COMPANY_INFO.email}`} className="text-[#2C6E40] underline">{COMPANY_INFO.email}</a></p>
+            <p><strong>Teléfono / WhatsApp de atención:</strong> {COMPANY_INFO.whatsappDisplay} / {COMPANY_INFO.landlinePhone}</p>
           </div>
         </section>
 
@@ -82,7 +83,7 @@ export default function AvisoLegalPage() {
             <span>3. Propiedad Intelectual e Industrial</span>
           </h2>
           <p>
-            Todos los contenidos del portal (incluyendo, a título enunciativo, marcas comerciales, logotipos, denominaciones de fantasía "SuperBarrio", software, código fuente, fotografías de productos, textos y diseño gráfico) son propiedad de SuperBarrio España S.L. o de terceros que han autorizado legítimamente su uso, estando protegidos por la legislación española e internacional sobre propiedad intelectual e industrial.
+            Todos los contenidos del portal (incluyendo, a título enunciativo, marcas comerciales, logotipos, denominaciones de fantasía &ldquo;SuperBarrio&rdquo;, software, código fuente, fotografías de productos, textos y diseño gráfico) son propiedad de {COMPANY_INFO.legalName} o de terceros que han autorizado legítimamente su uso, estando protegidos por la legislación española e internacional sobre propiedad intelectual e industrial.
           </p>
         </section>
 
@@ -103,7 +104,7 @@ export default function AvisoLegalPage() {
             5. Legislación Aplicable y Fuero Judicial
           </h2>
           <p>
-            Las relaciones establecidas entre SuperBarrio España S.L. y los usuarios de la plataforma se regirán por la normativa española vigente. Para la resolución de cualquier controversia o discrepancia, las partes se someten a los <strong>Juzgados y Tribunales de la ciudad de Madrid (España)</strong>, sin perjuicio de los fueros imperativos aplicables a consumidores y usuarios según el Real Decreto Legislativo 1/2007.
+            Las relaciones establecidas entre {COMPANY_INFO.legalName} y los usuarios de la plataforma se regirán por la normativa española vigente. Para la resolución de cualquier controversia o discrepancia, las partes se someten a los <strong>Juzgados y Tribunales de la ciudad de {COMPANY_INFO.city} ({COMPANY_INFO.country})</strong>, sin perjuicio de los fueros imperativos aplicables a consumidores y usuarios según el Real Decreto Legislativo 1/2007.
           </p>
         </section>
       </div>

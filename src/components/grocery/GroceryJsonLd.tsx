@@ -1,5 +1,6 @@
 import React from "react";
 import { GROCERY_PRODUCTS } from "@/data/groceryData";
+import { COMPANY_INFO } from "@/config/company";
 
 interface GroceryJsonLdProps {
   locale: string;
@@ -22,23 +23,23 @@ export const GroceryJsonLd: React.FC<GroceryJsonLdProps> = ({ locale }) => {
     description: isEs
       ? "Tu supermercado de barrio online en España. Frutas, verduras y alimentos frescos de la huerta a tu cocina en menos de 25 minutos."
       : "Your local online grocery store in Spain. Farm-fresh fruits, vegetables and everyday essentials delivered in under 25 minutes.",
-    telephone: "+34612345678",
-    email: "hola@superbarrio.es",
+    telephone: COMPANY_INFO.whatsappDisplay,
+    email: COMPANY_INFO.email,
     priceRange: "€",
     currenciesAccepted: "EUR",
-    paymentAccepted: "Cash, Credit Card, Bizum, Apple Pay, Google Pay",
+    paymentAccepted: "Cash on Delivery, Mobile Card Terminal at Door",
     address: {
       "@type": "PostalAddress",
-      streetAddress: "Calle Gran Vía, 28",
-      addressLocality: "Madrid",
-      addressRegion: "Madrid",
-      postalCode: "28013",
+      streetAddress: COMPANY_INFO.streetAddress,
+      addressLocality: COMPANY_INFO.city,
+      addressRegion: COMPANY_INFO.province,
+      postalCode: COMPANY_INFO.postalCode,
       addressCountry: "ES",
     },
     geo: {
       "@type": "GeoCoordinates",
-      latitude: 40.4200,
-      longitude: -3.7038,
+      latitude: COMPANY_INFO.geo.latitude,
+      longitude: COMPANY_INFO.geo.longitude,
     },
     openingHoursSpecification: [
       {
@@ -59,15 +60,15 @@ export const GroceryJsonLd: React.FC<GroceryJsonLdProps> = ({ locale }) => {
     areaServed: [
       {
         "@type": "City",
-        name: "Madrid",
+        name: COMPANY_INFO.city,
       },
       {
         "@type": "Country",
-        name: "España",
+        name: COMPANY_INFO.country,
       },
     ],
     sameAs: [
-      "https://wa.me/34612345678",
+      `https://wa.me/${COMPANY_INFO.whatsappNumber}`,
       "https://instagram.com/superbarrio.es",
     ],
   };
@@ -152,7 +153,7 @@ export const GroceryJsonLd: React.FC<GroceryJsonLdProps> = ({ locale }) => {
             name: "¿Cuánto tarda la entrega de la compra con SuperBarrio?",
             acceptedAnswer: {
               "@type": "Answer",
-              text: "Entregamos tu pedido fresco en menos de 25 a 35 minutos en Madrid con furgonetas refrigeradas de temperatura controlada.",
+              text: "Entregamos tu pedido fresco en menos de 25 a 35 minutos en Valencia con furgonetas refrigeradas de temperatura controlada.",
             },
           },
           {
@@ -160,7 +161,7 @@ export const GroceryJsonLd: React.FC<GroceryJsonLdProps> = ({ locale }) => {
             name: "¿Cuál es el pedido mínimo para envío gratis?",
             acceptedAnswer: {
               "@type": "Answer",
-              text: "El envío es completamente gratis para pedidos superiores a 25€ utilizando el cupón FRESH20.",
+              text: "El envío es completamente gratis para pedidos superiores a 25€.",
             },
           },
           {
@@ -168,7 +169,7 @@ export const GroceryJsonLd: React.FC<GroceryJsonLdProps> = ({ locale }) => {
             name: "¿Qué métodos de pago aceptáis?",
             acceptedAnswer: {
               "@type": "Answer",
-              text: "Aceptamos Bizum, tarjetas de crédito y débito (Visa, Mastercard), Apple Pay, Google Pay y pago contra reembolso en efectivo.",
+              text: "Aceptamos pago contra reembolso (efectivo o datáfono móvil al recibir el pedido en tu puerta) y crédito mensual para clientes B2B.",
             },
           },
           {
@@ -186,7 +187,7 @@ export const GroceryJsonLd: React.FC<GroceryJsonLdProps> = ({ locale }) => {
             name: "How fast is delivery with SuperBarrio?",
             acceptedAnswer: {
               "@type": "Answer",
-              text: "We deliver farm-fresh groceries to your kitchen in 25 to 35 minutes across Madrid using temperature-controlled refrigerated vans.",
+              text: "We deliver farm-fresh groceries to your kitchen in 25 to 35 minutes across Valencia using temperature-controlled refrigerated vans.",
             },
           },
           {
@@ -194,7 +195,7 @@ export const GroceryJsonLd: React.FC<GroceryJsonLdProps> = ({ locale }) => {
             name: "Is there free delivery?",
             acceptedAnswer: {
               "@type": "Answer",
-              text: "Yes, delivery is 100% free on all orders over €25 with promo code FRESH20.",
+              text: "Yes, delivery is 100% free on all orders over €25.",
             },
           },
           {
@@ -202,7 +203,7 @@ export const GroceryJsonLd: React.FC<GroceryJsonLdProps> = ({ locale }) => {
             name: "What payment methods are supported?",
             acceptedAnswer: {
               "@type": "Answer",
-              text: "We accept Bizum, credit & debit cards (Visa, Mastercard), Apple Pay, Google Pay, and Cash on Delivery.",
+              text: "We accept Cash on Delivery (cash or mobile card terminal at your door) and monthly B2B invoicing.",
             },
           },
         ],

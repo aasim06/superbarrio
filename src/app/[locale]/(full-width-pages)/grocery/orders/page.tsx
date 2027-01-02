@@ -53,19 +53,40 @@ export default function CustomerOrdersPage() {
         }
 
         const visibleOrders: CustomerOrder[] = [...localOrders];
-
+        const queryParts: string[] = [];
+        if (localOrders.length > 0) {
+          const orderIds = localOrders
+            .map((o) => o.orderId)
+            .filter(Boolean)
+            .slice(0, 25);
+          if (orderIds.length > 0) {
+            queryParts.push(`orderIds=${encodeURIComponent(orderIds.join(","))}`);
+          }
+        }
         if (user && user.email) {
+          queryParts.push(`email=${encodeURIComponent(user.email)}`);
+        }
+
+        if (queryParts.length > 0) {
           try {
-            const res = await fetch("/api/orders");
+            const res = await fetch(`/api/orders?${queryParts.join("&")}`, {
+              cache: "no-store",
+            });
             const json = await res.json();
             if (json.success && Array.isArray(json.data)) {
-              const userEmail = user.email.toLowerCase();
+              const serverMap = new Map<string, CustomerOrder>(
+                (json.data as CustomerOrder[]).map((o) => [o.orderId, o]),
+              );
+              // Update local order statuses with authoritative server statuses
+              for (let i = 0; i < visibleOrders.length; i++) {
+                const match = serverMap.get(visibleOrders[i].orderId);
+                if (match) {
+                  visibleOrders[i] = { ...visibleOrders[i], status: match.status };
+                }
+              }
               const ids = new Set(visibleOrders.map((o) => o.orderId));
               json.data.forEach((serverOrder: CustomerOrder) => {
-                const matchesEmail =
-                  serverOrder.email &&
-                  serverOrder.email.toLowerCase() === userEmail;
-                if (matchesEmail && !ids.has(serverOrder.orderId)) {
+                if (!ids.has(serverOrder.orderId)) {
                   visibleOrders.push(serverOrder);
                 }
               });

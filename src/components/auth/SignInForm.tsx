@@ -5,16 +5,15 @@ import Checkbox from "@/components/form/input/Checkbox";
 import Input from "@/components/form/input/InputField";
 import Label from "@/components/form/Label";
 import Button from "@/components/ui/button/Button";
-import { Link, useRouter } from "@/i18n/navigation";
+import { Link } from "@/i18n/navigation";
 import { ChevronLeftIcon, EyeCloseIcon, EyeIcon } from "@/icons";
 import { toast } from "sonner";
 import { signInWithPopup, GoogleAuthProvider } from "firebase/auth";
 import { auth, isFirebaseConfigured } from "@/lib/firebase/config";
 
 export default function SignInForm() {
-  const router = useRouter();
-  const [identifier, setIdentifier] = useState("admin");
-  const [password, setPassword] = useState("admin");
+  const [identifier, setIdentifier] = useState("");
+  const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
@@ -43,8 +42,6 @@ export default function SignInForm() {
       const data = await res.json();
 
       if (data.success) {
-        // Explicitly set client-side cookie so layout guard passes immediately
-        document.cookie = "sb_admin_session=true; path=/; max-age=604800; SameSite=Lax";
         toast.success("¡Bienvenido! Sesión iniciada correctamente.");
 
         const callback =
@@ -58,7 +55,7 @@ export default function SignInForm() {
       } else {
         toast.error(data.error || "Usuario o contraseña incorrectos.");
       }
-    } catch (err) {
+    } catch {
       toast.error("Error de conexión al iniciar sesión.");
     } finally {
       setIsLoading(false);
@@ -76,8 +73,9 @@ export default function SignInForm() {
       const provider = new GoogleAuthProvider();
       const result = await signInWithPopup(auth, provider);
       const googleEmail = result.user?.email;
+      const idToken = await result.user.getIdToken();
 
-      if (!googleEmail) {
+      if (!googleEmail || !idToken) {
         toast.error("No se pudo obtener el email de Google.");
         return;
       }
@@ -85,13 +83,12 @@ export default function SignInForm() {
       const res = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ isGoogle: true, googleEmail }),
+        body: JSON.stringify({ isGoogle: true, googleEmail, idToken }),
       });
 
       const data = await res.json();
 
       if (data.success) {
-        document.cookie = "sb_admin_session=true; path=/; max-age=604800; SameSite=Lax";
         toast.success(`¡Bienvenido ${result.user?.displayName || "Admin"}!`);
         const callback =
           typeof window !== "undefined"
@@ -182,32 +179,6 @@ export default function SignInForm() {
               </div>
             </div>
 
-            {/* Quick Helper Credentials Card */}
-            <div className="mb-4 rounded-2xl border border-emerald-200 bg-emerald-50/90 p-3.5 shadow-xs dark:border-emerald-900/60 dark:bg-emerald-950/40">
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-                <div className="text-xs">
-                  <div className="flex items-center gap-1.5 font-bold text-emerald-800 dark:text-emerald-300">
-                    <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-                    <span>Credenciales de Acceso Admin:</span>
-                  </div>
-                  <p className="mt-1 text-emerald-700/90 dark:text-emerald-400 text-[11px]">
-                    Usuario: <strong className="font-mono bg-white dark:bg-gray-800 px-1.5 py-0.5 rounded text-emerald-900 dark:text-white">admin</strong>{" "}
-                    | Clave: <strong className="font-mono bg-white dark:bg-gray-800 px-1.5 py-0.5 rounded text-emerald-900 dark:text-white">admin</strong>
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIdentifier("admin");
-                    setPassword("admin");
-                  }}
-                  className="self-start sm:self-auto rounded-lg bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white shadow-xs hover:bg-emerald-700 active:scale-95 transition cursor-pointer"
-                >
-                  Autocompletar
-                </button>
-              </div>
-            </div>
-
             <form onSubmit={handleLogin} className="space-y-4">
               <div>
                 <Label>
@@ -217,7 +188,7 @@ export default function SignInForm() {
                   type="text"
                   value={identifier}
                   onChange={(e) => setIdentifier(e.target.value)}
-                  placeholder="admin o aasimameer06@gmail.com"
+                  placeholder="pedidos@superbarrio.es"
                   required
                 />
               </div>

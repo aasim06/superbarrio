@@ -5,6 +5,7 @@ import Badge from "../ui/badge/Badge";
 import {
   computeGroceryDashboardMetrics,
   getAllGroceryOrders,
+  syncOrdersFromServer,
 } from "@/data/groceryAdminStore";
 import { AlertIcon, LeafIcon } from "@/icons";
 import { useLocale } from "next-intl";
@@ -18,6 +19,7 @@ export default function TopSellingGroceries() {
 
   useEffect(() => {
     setMetrics(computeGroceryDashboardMetrics(getAllGroceryOrders()));
+    void syncOrdersFromServer();
 
     const handleUpdate = () => {
       setMetrics(computeGroceryDashboardMetrics(getAllGroceryOrders()));

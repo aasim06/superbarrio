@@ -1021,7 +1021,7 @@
       "emailPlaceholder": "maria.garcia@email.es",
       "phone": "Teléfono móvil (+34) *",
       "phonePlaceholder": "612 345 678",
-      "phoneHelp": "Para avisos de entrega y Bizum",
+      "phoneHelp": "Para avisos de entrega y WhatsApp",
       "street": "Calle y número *",
       "streetPlaceholder": "p. ej. Calle Colón, 14",
       "apartment": "Piso, puerta (opcional)",

@@ -20,12 +20,8 @@ import {
 } from "@/icons";
 import { openCookieSettings } from "./CookieConsentBanner";
 import { getSpainLegalLinks } from "@/data/spainCheckoutData";
+import { COMPANY_INFO } from "@/config/company";
 import {
-  BizumLogo,
-  VisaLogo,
-  MastercardLogo,
-  ApplePayLogo,
-  PayPalLogo,
   CashBadgeIcon,
   PaymentBadge,
 } from "./PaymentCardLogos";
@@ -177,12 +173,19 @@ export const GroceryFooter: React.FC = () => {
             <div className="space-y-2 text-xs text-[#6B7280] dark:text-gray-400">
               <div className="flex items-center gap-2">
                 <MapPinIcon className="h-4 w-4 shrink-0 text-[#2C6E40]" />
-                <span>Calle Gran Vía, 28, 28013 Madrid, España (CIF: B-87654321)</span>
+                <span>
+                  {COMPANY_INFO.streetAddress}, {COMPANY_INFO.postalCode}{" "}
+                  {COMPANY_INFO.city}, {COMPANY_INFO.country} (CIF:{" "}
+                  {COMPANY_INFO.cif})
+                </span>
               </div>
               <div className="flex items-center gap-2">
                 <PhoneIcon className="h-4 w-4 shrink-0 text-[#2C6E40]" />
-                <a href="tel:+34612345678" className="font-medium text-[#1B281E] hover:text-[#2C6E40] dark:text-gray-200">
-                  +34 612 345 678
+                <a
+                  href={`tel:${COMPANY_INFO.whatsappDisplay.replace(/\s+/g, "")}`}
+                  className="font-medium text-[#1B281E] hover:text-[#2C6E40] dark:text-gray-200"
+                >
+                  {COMPANY_INFO.whatsappDisplay}
                 </a>
                 <span>·</span>
                 <span className="text-[#2C6E40] font-medium">
@@ -191,8 +194,11 @@ export const GroceryFooter: React.FC = () => {
               </div>
               <div className="flex items-center gap-2">
                 <MailIcon className="h-4 w-4 shrink-0 text-[#2C6E40]" />
-                <a href="mailto:hola@superbarrio.es" className="hover:text-[#2C6E40]">
-                  hola@superbarrio.es
+                <a
+                  href={`mailto:${COMPANY_INFO.email}`}
+                  className="hover:text-[#2C6E40]"
+                >
+                  {COMPANY_INFO.email}
                 </a>
               </div>
             </div>
@@ -291,7 +297,7 @@ export const GroceryFooter: React.FC = () => {
                   : "25-minute deliveries in refrigerated vans."}
               </p>
               <a
-                href="https://wa.me/34612345678?text=Hola%20SuperBarrio,%20quiero%20hacer%20un%20pedido%20fresco."
+                href={`https://wa.me/${COMPANY_INFO.whatsappNumber}?text=Hola%20SuperBarrio,%20quiero%20hacer%20un%20pedido%20fresco.`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="mt-3 inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-[#2C6E40] hover:bg-[#215431] px-3 text-xs font-medium text-white whitespace-nowrap"
@@ -308,34 +314,28 @@ export const GroceryFooter: React.FC = () => {
       <div className="mx-auto flex w-full max-w-[1920px] flex-col items-center justify-between gap-4 px-3 pt-6 text-xs sm:flex-row sm:px-6 lg:px-8 xl:px-10 md:pe-20 xl:pe-20 text-[#6B7280] dark:text-gray-400">
         <div className="text-center sm:text-start">
           <p>
-            © {new Date().getFullYear()} SuperBarrio España S.L. · {isEs ? "Todos los derechos reservados." : "All rights reserved."}
+            © {new Date().getFullYear()} {COMPANY_INFO.legalName} ·{" "}
+            {isEs ? "Todos los derechos reservados." : "All rights reserved."}
           </p>
           <p className="mt-0.5 text-[11px] text-[#94A3B8]">
             {isEs
-              ? "Inscrita en el Registro Mercantil de Madrid. IVA incluido en todos los precios mostrados."
-              : "Registered in the Mercantile Registry of Madrid. VAT included in all displayed prices."}
+              ? `Inscrita en el ${COMPANY_INFO.registroMercantil}. IVA incluido.`
+              : `Registered in the Mercantile Registry of ${COMPANY_INFO.city}. VAT included.`}
           </p>
         </div>
 
         <div className="flex flex-wrap items-center justify-center gap-2">
-          <PaymentBadge title="Bizum España">
-            <BizumLogo className="h-3.5 w-auto" />
-          </PaymentBadge>
-          <PaymentBadge title="Visa">
-            <VisaLogo className="h-3.5 w-auto" />
-          </PaymentBadge>
-          <PaymentBadge title="Mastercard">
-            <MastercardLogo className="h-4 w-auto" />
-          </PaymentBadge>
-          <PaymentBadge title="Apple Pay">
-            <ApplePayLogo className="h-3.5 w-auto text-[#1B281E] dark:text-white" />
-          </PaymentBadge>
-          <PaymentBadge title="PayPal">
-            <PayPalLogo className="h-3.5 w-auto" />
-          </PaymentBadge>
-          <PaymentBadge title="Cash on Delivery" label={isEs ? "Efectivo" : "Cash"}>
+          <PaymentBadge
+            title="Cash on Delivery"
+            label={isEs ? "Contra Reembolso" : "Cash on Delivery"}
+          >
             <CashBadgeIcon className="h-3.5 w-3.5 text-[#2C6E40]" />
           </PaymentBadge>
+          <div className="inline-flex h-7 items-center gap-1 rounded-md border border-[#E5E9ED] bg-white px-2.5 text-[11px] font-medium text-[#1B281E] dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200">
+            <span>
+              {isEs ? "Datáfono en puerta" : "Card at Door"}
+            </span>
+          </div>
           <div className="inline-flex h-7 items-center gap-1 rounded-md border border-[#E5E9ED] bg-[#DCE6DC] px-2.5 text-[11px] font-medium text-[#215431] dark:border-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-300">
             <CheckCircleIcon className="h-3.5 w-3.5 text-[#2C6E40]" />
             <span>SSL 256-Bit</span>

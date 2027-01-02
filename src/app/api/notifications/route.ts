@@ -1,5 +1,7 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { getOrders, getProducts } from "@/lib/firebase/db";
+import { getAdminSessionFromRequest } from "@/lib/auth/adminSession";
+import { COMPANY_INFO } from "@/config/company";
 
 export interface StoreNotification {
   id: string;
@@ -27,7 +29,15 @@ function formatRelativeTime(dateStr?: string): string {
   return `${diffDays}d ago`;
 }
 
-export async function GET() {
+export async function GET(request: NextRequest) {
+  const session = await getAdminSessionFromRequest(request);
+  if (!session) {
+    return NextResponse.json(
+      { success: false, error: "Unauthorized" },
+      { status: 401 },
+    );
+  }
+
   try {
     const [orders, products] = await Promise.all([getOrders(), getProducts()]);
 
@@ -87,7 +97,7 @@ export async function GET() {
       id: "notif-delivery-dispatch",
       type: "delivery",
       title: "Delivery Slots Active",
-      description: "Express fulfillment windows ready for Zona Centro & Salamanca.",
+      description: `Express fulfillment windows ready for ${COMPANY_INFO.city} Centro & Ruzafa.`,
       timeAgo: "Today",
       timestamp: Date.now() - 1000 * 60 * 120,
       link: "/delivery",

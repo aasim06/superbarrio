@@ -14,6 +14,7 @@ import {
   clearAllGroceryOrders,
   simulateNewOrder,
   updateOrderStatusInStorage,
+  syncOrdersFromServer,
 } from "@/data/groceryAdminStore";
 import { CustomerOrder } from "@/types/grocery";
 import {
@@ -49,6 +50,7 @@ export default function RecentOrders() {
 
   useEffect(() => {
     refreshOrders();
+    void syncOrdersFromServer();
 
     const handleUpdate = () => {
       refreshOrders();

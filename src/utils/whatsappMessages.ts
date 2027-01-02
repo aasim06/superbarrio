@@ -1,7 +1,26 @@
 import { CustomerOrder } from "@/types/grocery";
 import { formatPrice } from "@/utils/currency";
+import { COMPANY_INFO } from "@/config/company";
 
-export const SUPERBARRIO_WHATSAPP_NUMBER = "34632250561";
+export const SUPERBARRIO_WHATSAPP_NUMBER = COMPANY_INFO.whatsappNumber;
+
+function formatPaymentMethodLabel(method: string | undefined, locale: string): string {
+  const isEs = locale === "es";
+  switch (method) {
+    case "cod":
+      return isEs
+        ? "CONTRA REEMBOLSO (Efectivo / Datáfono al recibir)"
+        : "CASH ON DELIVERY (Cash / Card at Door)";
+    case "khata":
+      return isEs ? "CRÉDITO MENSUAL B2B" : "B2B MONTHLY CREDIT";
+    case "bizum":
+      return "BIZUM";
+    case "card":
+      return isEs ? "TARJETA" : "CARD";
+    default:
+      return isEs ? "CONTRA REEMBOLSO" : "CASH ON DELIVERY";
+  }
+}
 
 /**
  * 1. Client -> Company WhatsApp Message
@@ -44,7 +63,7 @@ export function formatClientToCompanyOrderMessage(
   }
   msg += `• *Gastos de Envío:* ${order.deliveryFee === 0 ? (isEs ? "GRATIS" : "FREE") : formatPrice(order.deliveryFee, locale)}\n`;
   msg += `💳 *TOTAL A PAGAR:* ${formatPrice(order.total, locale)}\n`;
-  msg += `💵 *Método de Pago:* ${order.paymentMethod ? order.paymentMethod.toUpperCase() : "CONTRA REEMBOLSO"}\n`;
+  msg += `💵 *Método de Pago:* ${formatPaymentMethodLabel(order.paymentMethod, locale)}\n`;
   msg += `⚡ *Franja de Entrega:* ${order.deliverySlot || (isEs ? "Entrega Express (25-35 min)" : "Express Delivery")}\n\n`;
 
   msg += isEs
@@ -74,15 +93,15 @@ export function formatCompanyToClientThanksMessage(
   msg += `🔖 *Nº de Pedido:* #${order.orderId}\n`;
   msg += `📍 *Dirección de Entrega:* ${order.address}\n`;
   msg += `⚡ *Tiempo Estimado de Entrega:* 25-35 minutos\n`;
-  msg += `💳 *Total a Pagar:* ${formatPrice(order.total, locale)} (${order.paymentMethod ? order.paymentMethod.toUpperCase() : "CONTRA REEMBOLSO"})\n\n`;
+  msg += `💳 *Total a Pagar:* ${formatPrice(order.total, locale)} (${formatPaymentMethodLabel(order.paymentMethod, locale)})\n\n`;
 
   msg += isEs
     ? `🛵 *Tu repartidor SuperBarrio saldrá en breve hacia tu dirección.*\n\n`
     : `🛵 *Your SuperBarrio express courier will depart shortly to your address.*\n\n`;
 
   msg += isEs
-    ? `Si necesitas modificar algo o tienes alguna pregunta sobre tu entrega, puedes responder directamente a este mensaje de WhatsApp o llamarnos al +34 632 250 561.\n\n`
-    : `If you need to make any changes or have questions about delivery, feel free to reply directly to this chat or call us at +34 632 250 561.\n\n`;
+    ? `Si necesitas modificar algo o tienes alguna pregunta sobre tu entrega, puedes responder directamente a este mensaje de WhatsApp o llamarnos al ${COMPANY_INFO.whatsappDisplay}.\n\n`
+    : `If you need to make any changes or have questions about delivery, feel free to reply directly to this chat or call us at ${COMPANY_INFO.whatsappDisplay}.\n\n`;
 
   msg += isEs
     ? `¡Muchas gracias por confiar en SuperBarrio España! 💚`

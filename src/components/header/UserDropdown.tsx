@@ -70,7 +70,6 @@ export default function UserDropdown() {
     } catch {
       // ignore
     }
-    document.cookie = "sb_admin_session=; path=/; max-age=0;";
     window.location.href = "/signin";
   };
 

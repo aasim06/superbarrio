@@ -16,8 +16,42 @@ export function getLocalStorageOrders(): CustomerOrder[] {
   }
 }
 
-// Combine localStorage orders (filter out legacy static mock orders for 100% genuine data)
+let serverOrdersCache: CustomerOrder[] | null = null;
+let ordersSyncPromise: Promise<CustomerOrder[]> | null = null;
+
+/**
+ * Fetch and cache authoritative orders from /api/orders for the Admin Dashboard.
+ */
+export async function syncOrdersFromServer(
+  force = false,
+): Promise<CustomerOrder[]> {
+  if (typeof window === "undefined") return [];
+  if (!force && serverOrdersCache) return serverOrdersCache;
+  if (!force && ordersSyncPromise) return ordersSyncPromise;
+
+  ordersSyncPromise = fetch("/api/orders", { cache: "no-store" })
+    .then((res) => (res.ok ? res.json() : null))
+    .then((json) => {
+      if (json?.success && Array.isArray(json.data)) {
+        serverOrdersCache = json.data as CustomerOrder[];
+        window.dispatchEvent(new CustomEvent("grocery-orders-updated"));
+        return serverOrdersCache;
+      }
+      return getAllGroceryOrders();
+    })
+    .catch(() => getAllGroceryOrders())
+    .finally(() => {
+      ordersSyncPromise = null;
+    });
+
+  return ordersSyncPromise;
+}
+
+// Combine server synced orders with localStorage orders fallback
 export function getAllGroceryOrders(): CustomerOrder[] {
+  if (serverOrdersCache) {
+    return serverOrdersCache;
+  }
   const localOrders = getLocalStorageOrders();
   return localOrders.filter(
     (o) => !o.orderId.startsWith("ES-984") && !o.customerName?.includes("María García Fernández")
@@ -36,7 +70,7 @@ export function clearAllGroceryOrders(): void {
   }
 }
 
-// Update order status in localStorage & trigger update event
+// Update order status on server & localStorage fallback
 export function updateOrderStatusInStorage(
   orderId: string,
   newStatus: CustomerOrder["status"],
@@ -47,6 +81,9 @@ export function updateOrderStatusInStorage(
   const updated = all.map((o) =>
     o.orderId === orderId ? { ...o, status: newStatus } : o,
   );
+  if (serverOrdersCache) {
+    serverOrdersCache = updated;
+  }
 
   try {
     localStorage.setItem("tailgrocery_orders", JSON.stringify(updated));
@@ -54,6 +91,12 @@ export function updateOrderStatusInStorage(
   } catch {
     // Ignore
   }
+
+  fetch("/api/orders", {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ orderId, status: newStatus }),
+  }).catch(() => {});
 
   return updated;
 }

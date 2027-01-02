@@ -5,6 +5,7 @@ import { Link } from "@/i18n/navigation";
 import { useLocale } from "next-intl";
 import { Cookie, ShieldCheck, ArrowLeft, Settings, CheckCircle2, AlertCircle } from "lucide-react";
 import { openCookieSettings } from "@/components/grocery/CookieConsentBanner";
+import { COMPANY_INFO } from "@/config/company";
 
 export default function PoliticaCookiesPage() {
   const locale = useLocale();
@@ -109,7 +110,7 @@ export default function PoliticaCookiesPage() {
                 <span className="text-[10px] font-semibold text-[#6B7280] dark:text-gray-400">Requieren consentimiento</span>
               </div>
               <p className="mt-2 text-[11px] text-[#6B7280] dark:text-gray-400">
-                Permiten recordar información para que el usuario acceda al servicio con determinadas características que pueden diferenciar su experiencia de la de otros usuarios (por ejemplo, el idioma de navegación o la zona de entrega en Madrid/España).
+                Permiten recordar información para que el usuario acceda al servicio con determinadas características que pueden diferenciar su experiencia de la de otros usuarios (por ejemplo, el idioma de navegación o la zona de entrega en {COMPANY_INFO.city}/{COMPANY_INFO.country}).
               </p>
             </div>
           </div>
@@ -192,7 +193,7 @@ export default function PoliticaCookiesPage() {
               <a href="mailto:privacidad@superbarrio.es" className="font-semibold text-[#2C6E40] underline">
                 privacidad@superbarrio.es
               </a>{" "}
-              o contactar con SuperBarrio España S.L. en Calle Gran Vía, 28, 28013 Madrid, España.
+              o contactar con {COMPANY_INFO.legalName} en {COMPANY_INFO.streetAddress}, {COMPANY_INFO.postalCode} {COMPANY_INFO.city}, {COMPANY_INFO.country}.
             </p>
           </div>
         </section>

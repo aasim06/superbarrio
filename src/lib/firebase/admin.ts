@@ -33,4 +33,12 @@ const adminDb: Firestore = getFirestore(adminApp);
 const adminAuth: Auth = getAuth(adminApp);
 const adminStorage: Storage = getStorage(adminApp);
 
+export function isFirebaseAdminConfigured(): boolean {
+  return Boolean(
+    process.env.FIREBASE_PROJECT_ID &&
+      process.env.FIREBASE_CLIENT_EMAIL &&
+      process.env.FIREBASE_PRIVATE_KEY,
+  );
+}
+
 export { adminApp, adminDb, adminAuth, adminStorage };

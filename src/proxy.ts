@@ -1,6 +1,10 @@
 import createMiddleware from "next-intl/middleware";
 import { type NextRequest, NextResponse } from "next/server";
 import { routing } from "./i18n/routing";
+import {
+  ADMIN_SESSION_COOKIE,
+  verifyAdminSessionToken,
+} from "./lib/auth/adminSession";
 
 const handleI18n = createMiddleware(routing);
 
@@ -19,7 +23,7 @@ const PROTECTED_ADMIN_ROUTES = [
   "/whatsapp",
 ];
 
-export default function proxy(request: NextRequest) {
+export default async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // Determine current locale (defaults to es)
@@ -29,12 +33,13 @@ export default function proxy(request: NextRequest) {
   // Check if target is an admin-protected route
   const strippedPath = pathname.replace(/^\/(es|en)(\/|$)/, "/");
   const isAdminRoute = PROTECTED_ADMIN_ROUTES.some(
-    (route) => strippedPath === route || strippedPath.startsWith(`${route}/`)
+    (route) => strippedPath === route || strippedPath.startsWith(`${route}/`),
   );
 
   if (isAdminRoute) {
-    const hasAdminSession = request.cookies.get("sb_admin_session")?.value === "true";
-    if (!hasAdminSession) {
+    const token = request.cookies.get(ADMIN_SESSION_COOKIE)?.value;
+    const session = await verifyAdminSessionToken(token);
+    if (!session) {
       const signinUrl = new URL(`/${currentLocale}/signin`, request.url);
       signinUrl.searchParams.set("callbackUrl", pathname);
       return NextResponse.redirect(signinUrl);

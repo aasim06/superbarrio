@@ -45,12 +45,12 @@ export default function CustomerProfilePage() {
   const [addressForm, setAddressForm] = useState<SavedAddress>({
     label: isEs ? "Casa" : "Home",
     fullName: user?.displayName || "",
-    street: "Calle Gran Vía, 28",
+    street: "CL/ Martín el Humano nº 11",
     apartment: "3º B",
-    city: "Madrid",
-    postalCode: "28013",
-    province: "Madrid",
-    phone: "612 345 678",
+    city: "Valencia",
+    postalCode: "46008",
+    province: "Valencia",
+    phone: "632 250 561",
     isDefault: true,
   });
 
@@ -81,12 +81,12 @@ export default function CustomerProfilePage() {
             parsed.fullName ||
             user?.displayName ||
             (isEs ? "Cliente SuperBarrio" : "SuperBarrio Customer"),
-          street: parsed.street || "Calle Gran Vía, 28",
+          street: parsed.street || "CL/ Martín el Humano nº 11",
           apartment: parsed.apartment || "Piso 3º B",
-          city: parsed.city || "Madrid",
-          postalCode: parsed.postalCode || "28013",
-          province: parsed.province || "Madrid",
-          phone: parsed.phone || "612 345 678",
+          city: parsed.city || "Valencia",
+          postalCode: parsed.postalCode || "46008",
+          province: parsed.province || "Valencia",
+          phone: parsed.phone || "632 250 561",
           isDefault: true,
         };
         setSavedAddresses([addr]);
@@ -97,12 +97,12 @@ export default function CustomerProfilePage() {
           fullName:
             user?.displayName ||
             (isEs ? "Cliente SuperBarrio" : "SuperBarrio Customer"),
-          street: "Calle Gran Vía, 28",
+          street: "CL/ Martín el Humano nº 11",
           apartment: "Piso 3º B",
-          city: "Madrid",
-          postalCode: "28013",
-          province: "Madrid",
-          phone: "612 345 678",
+          city: "Valencia",
+          postalCode: "46008",
+          province: "Valencia",
+          phone: "632 250 561",
           isDefault: true,
         };
         setSavedAddresses([defaultAddr]);

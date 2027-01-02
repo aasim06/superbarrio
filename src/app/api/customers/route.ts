@@ -1,9 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCustomers, saveCustomerLogin } from "@/lib/firebase/db";
+import { getAdminSessionFromRequest } from "@/lib/auth/adminSession";
 
 export const dynamic = "force-dynamic";
 
-export async function GET() {
+export async function GET(request: NextRequest) {
+  const session = await getAdminSessionFromRequest(request);
+  if (!session) {
+    return NextResponse.json(
+      { success: false, error: "Unauthorized" },
+      { status: 401 },
+    );
+  }
+
   try {
     const customers = await getCustomers();
     return NextResponse.json(
@@ -12,13 +21,15 @@ export async function GET() {
         headers: {
           "Cache-Control": "no-store, max-age=0",
         },
-      }
+      },
     );
-  } catch (error: any) {
+  } catch (error: unknown) {
+    const message =
+      error instanceof Error ? error.message : "Failed to fetch customers";
     console.error("GET /api/customers error:", error);
     return NextResponse.json(
-      { success: false, error: error?.message || "Failed to fetch customers" },
-      { status: 500 }
+      { success: false, error: message },
+      { status: 500 },
     );
   }
 }
@@ -30,7 +41,7 @@ export async function POST(request: NextRequest) {
     if (!body || !body.email) {
       return NextResponse.json(
         { success: false, error: "Customer email is required" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -46,11 +57,13 @@ export async function POST(request: NextRequest) {
     });
 
     return NextResponse.json({ success: true, data: saved }, { status: 200 });
-  } catch (error: any) {
+  } catch (error: unknown) {
+    const message =
+      error instanceof Error ? error.message : "Failed to record customer login";
     console.error("POST /api/customers error:", error);
     return NextResponse.json(
-      { success: false, error: error?.message || "Failed to record customer login" },
-      { status: 500 }
+      { success: false, error: message },
+      { status: 500 },
     );
   }
 }
