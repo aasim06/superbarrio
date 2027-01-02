@@ -14,6 +14,7 @@ import {
   Share2,
   ShieldCheck,
   ShoppingCart,
+  Smartphone,
   Sun,
   Tag,
   UserCircle,
@@ -27,6 +28,7 @@ import { useCustomerAuth } from "@/context/CustomerAuthContext";
 import { useTheme } from "@/context/ThemeContext";
 import { useLocaleSwitch } from "@/hooks/useLocaleSwitch";
 import { useVisibleCategories } from "@/hooks/useVisibleCategories";
+import { usePWAInstall } from "@/hooks/usePWAInstall";
 import { VALENCIA_DELIVERY_ZONES, getSpainLegalLinks } from "@/data/spainCheckoutData";
 import { openCookieSettings } from "./CookieConsentBanner";
 import { languages } from "@/i18n/languages";
@@ -57,6 +59,7 @@ export const MobileMenuDrawer: React.FC = () => {
   const { user, setIsAuthModalOpen, logout } = useCustomerAuth();
   const { onSaleCount } = useVisibleCategories();
   const [showZones, setShowZones] = useState(false);
+  const { isStandalone, triggerInstall } = usePWAInstall();
 
   useEffect(() => {
     if (!isMenuDrawerOpen) return;
@@ -104,6 +107,12 @@ export const MobileMenuDrawer: React.FC = () => {
       // ignore cancellation
     }
     toast.success(isEs ? "Enlace copiado" : "Link copied");
+  };
+
+  const handleInstallApp = async () => {
+    triggerHaptic("selection");
+    setIsMenuDrawerOpen(false);
+    await triggerInstall();
   };
 
   const firstName = user?.displayName?.split(" ")[0];
@@ -361,6 +370,25 @@ export const MobileMenuDrawer: React.FC = () => {
               </span>
               <span>{isEs ? "Compartir" : "Share"}</span>
             </button>
+
+            {!isStandalone && (
+              <button
+                type="button"
+                tabIndex={tabIndex}
+                onClick={handleInstallApp}
+                className="flex w-full items-center gap-3 px-3.5 py-3 text-sm font-medium text-[#1B281E] hover:bg-[#F2F6F2] dark:text-gray-200 dark:hover:bg-gray-800"
+              >
+                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#DCE6DC] text-[#2C6E40] dark:bg-emerald-950/70">
+                  <Smartphone className="h-4 w-4" />
+                </span>
+                <span className="flex-1 text-start">
+                  {isEs ? "Instalar App" : "Install App"}
+                </span>
+                <span className="rounded-full bg-[#DCE6DC] px-2 py-0.5 text-[10px] font-bold text-[#2C6E40] dark:bg-emerald-950/60 dark:text-emerald-300">
+                  iOS / App
+                </span>
+              </button>
+            )}
           </div>
 
           {/* Language & Dark Mode Controls inside Drawer */}

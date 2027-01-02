@@ -27,6 +27,10 @@ const CookieConsentBanner = dynamic(
   () => import("@/components/grocery/CookieConsentBanner"),
   { ssr: false },
 );
+const PWAInstallBanner = dynamic(
+  () => import("@/components/grocery/PWAInstallBanner"),
+  { ssr: false },
+);
 
 /**
  * GroceryOverlays — Client-side only overlay manager.
@@ -54,6 +58,7 @@ export default function GroceryOverlays() {
       <FlyingCartOverlay />
       <CustomerAuthModal />
       <CookieConsentBanner />
+      <PWAInstallBanner />
     </>
   );
 }

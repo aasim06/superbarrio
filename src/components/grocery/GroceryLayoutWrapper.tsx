@@ -1,7 +1,8 @@
 "use client";
 
-import React from "react";
+import React, { useEffect } from "react";
 import { usePathname } from "@/i18n/navigation";
+import type { BeforeInstallPromptEvent } from "@/hooks/usePWAInstall";
 import { GroceryCartProvider } from "@/context/GroceryCartContext";
 import { CustomerAuthProvider } from "@/context/CustomerAuthContext";
 import GroceryHeader from "@/components/grocery/GroceryHeader";
@@ -18,6 +19,18 @@ export default function GroceryLayoutWrapper({
   const pathname = usePathname();
   const isCheckoutRoute =
     pathname.includes("/checkout") || pathname.includes("/order-success");
+
+  // Capture Chrome/Android install prompt early before dynamic overlays mount
+  useEffect(() => {
+    const onBeforeInstall = (e: Event) => {
+      e.preventDefault();
+      window.__sbDeferredInstallPrompt = e as BeforeInstallPromptEvent;
+      window.dispatchEvent(new CustomEvent("sb-pwa-prompt-ready"));
+    };
+    window.addEventListener("beforeinstallprompt", onBeforeInstall);
+    return () =>
+      window.removeEventListener("beforeinstallprompt", onBeforeInstall);
+  }, []);
 
   return (
     <SmoothScrollProvider>

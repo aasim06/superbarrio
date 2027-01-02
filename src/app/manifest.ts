@@ -2,24 +2,39 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "SuperBarrio Supermercado",
+    id: "/",
+    name: "SuperBarrio España · Supermercado",
     short_name: "SuperBarrio",
-    description: "Supermercado online en Madrid con alimentos frescos de granja directos a tu puerta en 25 minutos.",
+    description:
+      "Supermercado online en España con alimentos frescos de huerta directos a tu puerta en 25 minutos.",
     start_url: "/",
+    scope: "/",
     display: "standalone",
-    background_color: "#0E382C",
-    theme_color: "#0E382C",
+    background_color: "#E8EFE8",
+    theme_color: "#2C6E40",
     orientation: "portrait",
     categories: ["shopping", "food", "lifestyle"],
     icons: [
       {
-        src: "/icon.png",
-        sizes: "32x32",
+        src: "/icon-192.png",
+        sizes: "192x192",
         type: "image/png",
         purpose: "any",
       },
       {
-        src: "/apple-icon.png",
+        src: "/icon-512.png",
+        sizes: "512x512",
+        type: "image/png",
+        purpose: "any",
+      },
+      {
+        src: "/icon-512.png",
+        sizes: "512x512",
+        type: "image/png",
+        purpose: "maskable",
+      },
+      {
+        src: "/apple-touch-icon.png",
         sizes: "180x180",
         type: "image/png",
         purpose: "any",
@@ -28,7 +43,7 @@ export default function manifest(): MetadataRoute.Manifest {
         src: "/icon.svg",
         sizes: "any",
         type: "image/svg+xml",
-        purpose: "maskable",
+        purpose: "any",
       },
     ],
   };
