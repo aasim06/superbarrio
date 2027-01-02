@@ -119,10 +119,11 @@ export async function POST(req: NextRequest) {
     const trimmedPrompt = prompt.trim();
     const apiKey = process.env.GEMINI_API_KEY;
 
-    const liveProducts: GroceryProduct[] =
+    const rawProducts: GroceryProduct[] =
       Array.isArray(clientProducts) && clientProducts.length > 0
         ? (clientProducts as GroceryProduct[])
         : GROCERY_PRODUCTS;
+    const liveProducts = rawProducts.filter((p) => !p.isHidden);
 
     const catalogText = buildCatalogText(liveProducts);
     const systemInstruction = buildSystemPrompt(catalogText, liveProducts.length);

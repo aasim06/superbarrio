@@ -15,7 +15,7 @@ import {
   saveProduct,
   saveBulkProducts,
   getCustomProducts,
-  getAllProducts,
+  getAllAdminProducts,
   deleteProduct,
   syncProductsFromServer,
 } from "@/data/groceryData";
@@ -107,6 +107,7 @@ export default function AddProductView() {
   const [badge, setBadge] = useState("");
   const [origin, setOrigin] = useState("España");
   const [description, setDescription] = useState("");
+  const [isHidden, setIsHidden] = useState(false);
 
   // Feedback, List & Search State
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -139,7 +140,7 @@ export default function AddProductView() {
   // Load custom products on mount and check for ?edit= query
   useEffect(() => {
     setCustomProducts(getCustomProducts());
-    void syncProductsFromServer(true).then((serverList) => {
+    void syncProductsFromServer(true, true).then((serverList) => {
       if (typeof window !== "undefined") {
         const params = new URLSearchParams(window.location.search);
         const editId = params.get("edit");
@@ -156,7 +157,7 @@ export default function AddProductView() {
       const params = new URLSearchParams(window.location.search);
       const editId = params.get("edit");
       if (editId) {
-        const all = getAllProducts();
+        const all = getAllAdminProducts();
         const target = all.find((p) => p.id === editId);
         if (target) {
           handleEdit(target);
@@ -235,6 +236,7 @@ export default function AddProductView() {
       rating: 4.9,
       reviewsCount: 38,
       inStock: !isOutOfStock,
+      isHidden,
       stockQuantity: stockNum,
       lowStockThreshold: lowStockNum,
       sku: sku.trim() || undefined,
@@ -254,6 +256,7 @@ export default function AddProductView() {
       costNum,
       unit,
       isOutOfStock,
+      isHidden,
       stockNum,
       lowStockNum,
       sku,
@@ -283,6 +286,7 @@ export default function AddProductView() {
       rating: 5.0,
       reviewsCount: 1,
       inStock: !isOutOfStock,
+      isHidden,
       stockQuantity: stockNum,
       lowStockThreshold: lowStockNum,
       sku: sku.trim() || undefined,
@@ -305,7 +309,7 @@ export default function AddProductView() {
         body: JSON.stringify(productData),
       });
       if (res.ok) {
-        await syncProductsFromServer(true);
+        await syncProductsFromServer(true, true);
       }
     } catch (err) {
       console.warn("Server products sync fallback:", err);
@@ -347,6 +351,7 @@ export default function AddProductView() {
     setBadge(product.badge || "");
     setOrigin(product.origin || "");
     setDescription(product.description || "");
+    setIsHidden(Boolean(product.isHidden));
 
     // Scroll to form smoothly
     window.scrollTo({ top: 120, behavior: "smooth" });
@@ -368,6 +373,7 @@ export default function AddProductView() {
     setImageUrl("");
     setBadge("");
     setOrigin("");
+    setIsHidden(false);
   };
 
   // Handle Delete
@@ -1116,6 +1122,19 @@ export default function AddProductView() {
                   value={description}
                   onChange={(val) => setDescription(val)}
                   rows={3}
+                />
+              </div>
+
+              {/* 7. Storefront Visibility Toggle */}
+              <div className="rounded-xl border border-gray-200 bg-gray-50/80 px-4 py-3 dark:border-gray-800 dark:bg-gray-800/40">
+                <Switch
+                  label={
+                    isHidden
+                      ? "Hidden from Customer Storefront (Draft)"
+                      : "Visible on Customer Storefront"
+                  }
+                  checked={!isHidden}
+                  onChange={(val) => setIsHidden(!val)}
                 />
               </div>
 

@@ -70,7 +70,13 @@ function getMergedLocalProducts(): GroceryProduct[] {
 /**
  * Fetch all products from Firestore (or persistent local catalog overrides + seed fallback)
  */
-export async function getProducts(category?: string): Promise<GroceryProduct[]> {
+export async function getProducts(
+  category?: string,
+  options?: { includeHidden?: boolean },
+): Promise<GroceryProduct[]> {
+  const includeHidden = Boolean(options?.includeHidden);
+  let result: GroceryProduct[] | null = null;
+
   if (isFirebaseAdminConfigured() && adminDb) {
     try {
       let queryRef: FirebaseFirestore.Query =
@@ -80,7 +86,7 @@ export async function getProducts(category?: string): Promise<GroceryProduct[]> 
       }
       const snapshot = await queryRef.get();
       if (!snapshot.empty) {
-        return snapshot.docs.map(
+        result = snapshot.docs.map(
           (doc) => ({ id: doc.id, ...doc.data() }) as GroceryProduct,
         );
       }
@@ -89,11 +95,15 @@ export async function getProducts(category?: string): Promise<GroceryProduct[]> 
     }
   }
 
-  const allLocal = getMergedLocalProducts();
-  if (category && category !== "all") {
-    return allLocal.filter((p) => p.category === category);
+  if (!result) {
+    const allLocal = getMergedLocalProducts();
+    result =
+      category && category !== "all"
+        ? allLocal.filter((p) => p.category === category)
+        : allLocal;
   }
-  return allLocal;
+
+  return includeHidden ? result : result.filter((p) => !p.isHidden);
 }
 
 /**
@@ -136,6 +146,7 @@ export async function saveProduct(
     rating: product.rating ?? 5,
     reviewsCount: product.reviewsCount ?? 0,
     inStock: product.inStock !== false,
+    isHidden: Boolean(product.isHidden),
     stockQuantity: product.stockQuantity ?? 50,
     lowStockThreshold: product.lowStockThreshold ?? 10,
     sku: product.sku || `SB-${Date.now().toString().slice(-4)}`,
@@ -176,6 +187,27 @@ export async function saveProduct(
   }
 
   return fullProduct;
+}
+
+/**
+ * Toggle visibility (hide/show on storefront) for one or multiple products
+ */
+export async function setProductsVisibility(
+  ids: string[],
+  isHidden: boolean,
+): Promise<GroceryProduct[]> {
+  const uniqueIds = Array.from(new Set(ids.filter(Boolean)));
+  const updatedList: GroceryProduct[] = [];
+
+  for (const id of uniqueIds) {
+    const existing = await getProductById(id);
+    if (existing) {
+      const updated = await saveProduct({ ...existing, isHidden });
+      updatedList.push(updated);
+    }
+  }
+
+  return updatedList;
 }
 
 /**
@@ -238,6 +270,10 @@ export async function createOrder(
     const product = await getProductById(itemInput.id);
     if (!product) {
       throw new Error(`Product with ID ${itemInput.id} not found.`);
+    }
+
+    if (product.isHidden) {
+      throw new Error(`Product "${product.name}" is currently unavailable.`);
     }
 
     if (

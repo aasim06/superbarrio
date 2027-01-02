@@ -5,7 +5,10 @@ import Badge from "@/components/ui/badge/Badge";
 import { formatPrice } from "@/utils/currency";
 import { GroceryProduct } from "@/types/grocery";
 import Pagination from "@/components/tables/Pagination";
-import { getAllProducts, syncProductsFromServer } from "@/data/groceryData";
+import {
+  getAllAdminProducts,
+  syncProductsFromServer,
+} from "@/data/groceryData";
 import { SearchIcon, CloseIcon } from "@/icons";
 
 interface Props {
@@ -19,9 +22,9 @@ export default function InventoryTableClient({ initialProducts }: Props) {
   const itemsPerPage = 8;
 
   useEffect(() => {
-    setProducts(getAllProducts());
-    void syncProductsFromServer(true);
-    const handleUpdate = () => setProducts(getAllProducts());
+    setProducts(getAllAdminProducts());
+    void syncProductsFromServer(true, true);
+    const handleUpdate = () => setProducts(getAllAdminProducts());
     window.addEventListener("grocery-products-updated", handleUpdate);
     window.addEventListener("storage", handleUpdate);
     return () => {

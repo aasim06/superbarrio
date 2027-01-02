@@ -13,11 +13,13 @@ import { Modal } from "@/components/ui/modal";
 import Pagination from "@/components/tables/Pagination";
 import {
   GROCERY_CATEGORIES,
-  getAllProducts,
+  getAllAdminProducts,
   saveProduct,
   deleteProduct,
   syncProductsFromServer,
+  setProductsVisibilityLocal,
 } from "@/data/groceryData";
+import { Eye, EyeOff } from "lucide-react";
 import { GroceryProduct } from "@/types/grocery";
 import {
   PlusIcon,
@@ -114,6 +116,7 @@ export default function ProductsTableView() {
   const [editStockQuantity, setEditStockQuantity] = useState("50");
   const [editLowStockThreshold, setEditLowStockThreshold] = useState("10");
   const [editInStock, setEditInStock] = useState(true);
+  const [editIsHidden, setEditIsHidden] = useState(false);
   const [editExpiryDate, setEditExpiryDate] = useState("");
   const [editImageUrl, setEditImageUrl] = useState("");
   const [editBadge, setEditBadge] = useState("");
@@ -128,14 +131,14 @@ export default function ProductsTableView() {
     setTimeout(() => setToastMessage(null), 4000);
   };
 
-  // Load products
+  // Load products (including hidden items for Admin)
   const refreshProducts = () => {
-    setProducts(getAllProducts());
+    setProducts(getAllAdminProducts());
   };
 
   useEffect(() => {
     refreshProducts();
-    void syncProductsFromServer(true);
+    void syncProductsFromServer(true, true);
 
     const handleUpdate = () => {
       refreshProducts();
@@ -201,10 +204,12 @@ export default function ProductsTableView() {
 
   const stockStatusOptions = useMemo(
     () => [
-      { value: "all", label: "All Stock Statuses" },
+      { value: "all", label: "All Stock & Visibility" },
       { value: "in_stock", label: "In Stock" },
       { value: "low_stock", label: "Low Stock (Alert)" },
       { value: "out_of_stock", label: "Out of Stock" },
+      { value: "visible", label: "Visible on Store" },
+      { value: "hidden", label: "Hidden from Store" },
     ],
     []
   );
@@ -227,12 +232,17 @@ export default function ProductsTableView() {
     let inStock = 0;
     let lowStock = 0;
     let outOfStock = 0;
+    let hiddenCount = 0;
     let totalInventoryValue = 0;
 
     products.forEach((p) => {
       const stock = p.stockQuantity ?? 50;
       const threshold = p.lowStockThreshold ?? 10;
       totalInventoryValue += p.price * stock;
+
+      if (p.isHidden) {
+        hiddenCount++;
+      }
 
       if (!p.inStock || stock === 0) {
         outOfStock++;
@@ -243,7 +253,14 @@ export default function ProductsTableView() {
       }
     });
 
-    return { total, inStock, lowStock, outOfStock, totalInventoryValue };
+    return {
+      total,
+      inStock,
+      lowStock,
+      outOfStock,
+      hiddenCount,
+      totalInventoryValue,
+    };
   }, [products]);
 
   // Filter & Sort Products
@@ -268,11 +285,17 @@ export default function ProductsTableView() {
       list = list.filter((p) => p.category === selectedCategory);
     }
 
-    // Stock status filter
+    // Stock & Visibility filter
     if (stockFilter !== "all") {
       list = list.filter((p) => {
         const stock = p.stockQuantity ?? 50;
         const threshold = p.lowStockThreshold ?? 10;
+        if (stockFilter === "visible") {
+          return !p.isHidden;
+        }
+        if (stockFilter === "hidden") {
+          return Boolean(p.isHidden);
+        }
         if (stockFilter === "out_of_stock") {
           return !p.inStock || stock === 0;
         }
@@ -360,6 +383,7 @@ export default function ProductsTableView() {
         : "10"
     );
     setEditInStock(product.inStock !== false);
+    setEditIsHidden(Boolean(product.isHidden));
     setEditExpiryDate(product.expiryDate || "");
     setEditImageUrl(product.imageUrl || "");
     setEditBadge(product.badge || "");
@@ -401,6 +425,7 @@ export default function ProductsTableView() {
       stockQuantity: stockNum,
       lowStockThreshold: lowStockNum,
       inStock: editInStock && stockNum > 0,
+      isHidden: editIsHidden,
       expiryDate: editExpiryDate || undefined,
       badge: editBadge.trim() || undefined,
       origin: editOrigin.trim() || "SuperBarrio",
@@ -419,7 +444,7 @@ export default function ProductsTableView() {
         body: JSON.stringify(updatedProduct),
       });
       if (res.ok) {
-        await syncProductsFromServer(true);
+        await syncProductsFromServer(true, true);
       }
     } catch (err) {
       console.warn("API sync error:", err);
@@ -428,6 +453,66 @@ export default function ProductsTableView() {
     refreshProducts();
     setIsEditModalOpen(false);
     showToast(`Product "${updatedProduct.name}" updated successfully!`);
+  };
+
+  // Toggle individual product visibility (Hide / Show on Storefront)
+  const handleToggleVisibility = async (product: GroceryProduct) => {
+    const nextHidden = !product.isHidden;
+    setProductsVisibilityLocal([product.id], nextHidden);
+    refreshProducts();
+
+    try {
+      const res = await fetch("/api/products", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: product.id, isHidden: nextHidden }),
+      });
+      if (!res.ok) {
+        throw new Error("Visibility update failed");
+      }
+      await syncProductsFromServer(true, true);
+      refreshProducts();
+      showToast(
+        nextHidden
+          ? `"${product.name}" hidden from customer storefront.`
+          : `"${product.name}" is now visible on customer storefront.`,
+      );
+    } catch {
+      setProductsVisibilityLocal([product.id], Boolean(product.isHidden));
+      refreshProducts();
+      showToast("Failed to update product visibility.");
+    }
+  };
+
+  // Bulk Hide or Show selected products
+  const handleBulkVisibility = async (nextHidden: boolean) => {
+    if (selectedIds.length === 0) return;
+    const targetIds = [...selectedIds];
+    setProductsVisibilityLocal(targetIds, nextHidden);
+    refreshProducts();
+
+    try {
+      const res = await fetch("/api/products", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ids: targetIds, isHidden: nextHidden }),
+      });
+      if (!res.ok) {
+        throw new Error("Bulk visibility update failed");
+      }
+      await syncProductsFromServer(true, true);
+      refreshProducts();
+      setSelectedIds([]);
+      showToast(
+        nextHidden
+          ? `${targetIds.length} product(s) hidden from storefront.`
+          : `${targetIds.length} product(s) are now visible on storefront.`,
+      );
+    } catch {
+      await syncProductsFromServer(true, true);
+      refreshProducts();
+      showToast("Failed to update visibility for selected products.");
+    }
   };
 
   // Open Delete Single Modal
@@ -450,7 +535,7 @@ export default function ProductsTableView() {
         method: "DELETE",
       });
       if (res.ok) {
-        await syncProductsFromServer(true);
+        await syncProductsFromServer(true, true);
       }
     } catch (err) {
       console.warn("API delete error:", err);
@@ -477,7 +562,7 @@ export default function ProductsTableView() {
         }
       }),
     );
-    await syncProductsFromServer(true);
+    await syncProductsFromServer(true, true);
 
     const count = selectedIds.length;
     setSelectedIds([]);
@@ -532,7 +617,7 @@ export default function ProductsTableView() {
               {metrics.total}
             </h4>
             <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-              Active supermarket products
+              {metrics.total - metrics.hiddenCount} visible · {metrics.hiddenCount} hidden on store
             </p>
           </div>
           <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-brand-50 text-brand-600 dark:bg-brand-950/40 dark:text-brand-400">
@@ -661,7 +746,10 @@ export default function ProductsTableView() {
               {/* Refresh button */}
               <button
                 type="button"
-                onClick={refreshProducts}
+                onClick={async () => {
+                  await syncProductsFromServer(true, true);
+                  refreshProducts();
+                }}
                 title="Refresh product list"
                 className="inline-flex h-11 items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3.5 text-xs font-semibold text-gray-600 transition hover:bg-gray-50 active:scale-95 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
               >
@@ -689,7 +777,23 @@ export default function ProductsTableView() {
                 </span>{" "}
                 product(s) selected
               </span>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => void handleBulkVisibility(true)}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-700 transition hover:bg-amber-100 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-300"
+                >
+                  <EyeOff className="h-3.5 w-3.5" />
+                  <span>Hide on Store</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void handleBulkVisibility(false)}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-700 transition hover:bg-emerald-100 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300"
+                >
+                  <Eye className="h-3.5 w-3.5" />
+                  <span>Show on Store</span>
+                </button>
                 <button
                   type="button"
                   onClick={() => setIsBulkDeleteModalOpen(true)}
@@ -728,13 +832,14 @@ export default function ProductsTableView() {
                   <th className="px-4 py-3.5 whitespace-nowrap">Sale Price</th>
                   <th className="px-4 py-3.5 whitespace-nowrap">Cost & Margin</th>
                   <th className="px-4 py-3.5 whitespace-nowrap">Stock & Status</th>
+                  <th className="px-4 py-3.5 whitespace-nowrap">Storefront</th>
                   <th className="px-4 py-3.5 text-right whitespace-nowrap">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100 bg-white text-gray-700 dark:divide-gray-800 dark:bg-gray-900 dark:text-gray-300">
                 {filteredProducts.length === 0 ? (
                   <tr>
-                    <td colSpan={8} className="py-16 text-center">
+                    <td colSpan={9} className="py-16 text-center">
                       <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gray-100 text-gray-400 dark:bg-gray-800">
                         <BoxCubeIcon className="h-7 w-7" />
                       </div>
@@ -776,7 +881,11 @@ export default function ProductsTableView() {
                       <tr
                         key={p.id}
                         className={`transition hover:bg-gray-50/70 dark:hover:bg-gray-800/50 ${
-                          isSelected ? "bg-brand-50/40 dark:bg-brand-950/20" : ""
+                          isSelected
+                            ? "bg-brand-50/40 dark:bg-brand-950/20"
+                            : p.isHidden
+                              ? "bg-gray-50/60 opacity-75 dark:bg-gray-800/30"
+                              : ""
                         }`}
                       >
                         {/* Checkbox */}
@@ -811,6 +920,12 @@ export default function ProductsTableView() {
                                 <span className="font-semibold text-gray-900 line-clamp-1 dark:text-white">
                                   {p.name}
                                 </span>
+                                {p.isHidden && (
+                                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
+                                    <EyeOff className="h-2.5 w-2.5" />
+                                    Hidden
+                                  </span>
+                                )}
                                 {p.badge && (
                                   <span className="shrink-0 rounded-full bg-brand-50 px-2 py-0.5 text-[10px] font-bold text-brand-700 dark:bg-brand-950/40 dark:text-brand-300">
                                     {p.badge}
@@ -880,6 +995,15 @@ export default function ProductsTableView() {
                               <Badge color="success">In Stock</Badge>
                             )}
                           </div>
+                        </td>
+
+                        {/* Storefront Visibility Toggle */}
+                        <td className="px-4 py-3 whitespace-nowrap">
+                          <Switch
+                            label={p.isHidden ? "Hidden" : "Visible"}
+                            checked={!p.isHidden}
+                            onChange={() => void handleToggleVisibility(p)}
+                          />
                         </td>
 
                         {/* Actions: Edit & Delete */}
@@ -1102,6 +1226,18 @@ export default function ProductsTableView() {
                 />
               </div>
             </div>
+          </div>
+
+          <div className="rounded-xl border border-gray-200 bg-gray-50/70 px-4 py-3 dark:border-gray-800 dark:bg-gray-800/40">
+            <Switch
+              label={
+                editIsHidden
+                  ? "Hidden from Customer Storefront (Draft)"
+                  : "Visible on Customer Storefront"
+              }
+              checked={!editIsHidden}
+              onChange={(val) => setEditIsHidden(!val)}
+            />
           </div>
 
           {/* Row 5: Badge & Origin */}

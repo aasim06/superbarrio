@@ -19,6 +19,7 @@ export interface GroceryProduct {
   rating: number;
   reviewsCount: number;
   inStock: boolean;
+  isHidden?: boolean;
   stockQuantity?: number;
   lowStockThreshold?: number;
   sku?: string;

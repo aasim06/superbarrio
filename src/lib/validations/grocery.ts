@@ -13,6 +13,7 @@ export const ProductSchema = z.object({
   rating: z.number().min(0).max(5).default(5),
   reviewsCount: z.number().int().min(0).default(0),
   inStock: z.boolean().default(true),
+  isHidden: z.boolean().optional().default(false),
   stockQuantity: z.number().int().min(0).default(50),
   lowStockThreshold: z.number().int().min(0).default(10),
   sku: z.string().optional(),

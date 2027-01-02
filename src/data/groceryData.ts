@@ -49001,42 +49001,10 @@ export function getDeletedProductIds(): string[] {
 }
 
 let serverProductsCache: GroceryProduct[] | null = null;
+let serverAdminProductsCache: GroceryProduct[] | null = null;
 let serverSyncPromise: Promise<GroceryProduct[]> | null = null;
 
-/**
- * Fetch and cache authoritative catalog products from /api/products (Firestore / server store),
- * broadcasting an update event so storefront & admin stay synchronized across devices.
- */
-export async function syncProductsFromServer(
-  force = false,
-): Promise<GroceryProduct[]> {
-  if (typeof window === "undefined") return GROCERY_PRODUCTS;
-  if (!force && serverProductsCache) return serverProductsCache;
-  if (!force && serverSyncPromise) return serverSyncPromise;
-
-  serverSyncPromise = fetch("/api/products", { cache: "no-store" })
-    .then((res) => (res.ok ? res.json() : null))
-    .then((json) => {
-      if (json?.success && Array.isArray(json.data) && json.data.length > 0) {
-        serverProductsCache = json.data as GroceryProduct[];
-        window.dispatchEvent(new CustomEvent("grocery-products-updated"));
-        return serverProductsCache;
-      }
-      return getAllProducts();
-    })
-    .catch(() => getAllProducts())
-    .finally(() => {
-      serverSyncPromise = null;
-    });
-
-  return serverSyncPromise;
-}
-
-// Get all products (server synced cache -> custom overrides + default seed catalog, excluding deleted)
-export function getAllProducts(): GroceryProduct[] {
-  if (serverProductsCache && serverProductsCache.length > 0) {
-    return serverProductsCache;
-  }
+function getLocalMergedProductsRaw(): GroceryProduct[] {
   const deletedIds = getDeletedProductIds();
   const custom = getCustomProducts();
   if (deletedIds.length === 0 && custom.length === 0) {
@@ -49049,6 +49017,111 @@ export function getAllProducts(): GroceryProduct[] {
     ...validCustom,
     ...GROCERY_PRODUCTS.filter((p) => !customIds.has(p.id) && !deletedSet.has(p.id)),
   ];
+}
+
+/**
+ * Fetch and cache authoritative catalog products from /api/products (Firestore / server store),
+ * broadcasting an update event so storefront & admin stay synchronized across devices.
+ */
+export async function syncProductsFromServer(
+  force = false,
+  includeHidden = false,
+): Promise<GroceryProduct[]> {
+  if (typeof window === "undefined") return GROCERY_PRODUCTS;
+  if (!force && includeHidden && serverAdminProductsCache) {
+    return serverAdminProductsCache;
+  }
+  if (!force && !includeHidden && serverProductsCache) {
+    return serverProductsCache;
+  }
+  if (!force && serverSyncPromise) return serverSyncPromise;
+
+  const url = includeHidden ? "/api/products?includeHidden=1" : "/api/products";
+
+  serverSyncPromise = fetch(url, { cache: "no-store" })
+    .then((res) => (res.ok ? res.json() : null))
+    .then((json) => {
+      if (json?.success && Array.isArray(json.data) && json.data.length > 0) {
+        const list = json.data as GroceryProduct[];
+        if (includeHidden) {
+          serverAdminProductsCache = list;
+          serverProductsCache = list.filter((p) => !p.isHidden);
+        } else {
+          serverProductsCache = list.filter((p) => !p.isHidden);
+        }
+        window.dispatchEvent(new CustomEvent("grocery-products-updated"));
+        return includeHidden ? serverAdminProductsCache || list : serverProductsCache;
+      }
+      return includeHidden ? getAllAdminProducts() : getAllProducts();
+    })
+    .catch(() => (includeHidden ? getAllAdminProducts() : getAllProducts()))
+    .finally(() => {
+      serverSyncPromise = null;
+    });
+
+  return serverSyncPromise;
+}
+
+// Get all visible storefront products (excludes hidden products)
+export function getAllProducts(): GroceryProduct[] {
+  const source =
+    serverProductsCache && serverProductsCache.length > 0
+      ? serverProductsCache
+      : getLocalMergedProductsRaw();
+  return source.filter((p) => !p.isHidden);
+}
+
+// Get all catalog products for Admin Panel (includes hidden products)
+export function getAllAdminProducts(): GroceryProduct[] {
+  if (serverAdminProductsCache && serverAdminProductsCache.length > 0) {
+    return serverAdminProductsCache;
+  }
+  return getLocalMergedProductsRaw();
+}
+
+// Update visibility locally for one or more products
+export function setProductsVisibilityLocal(
+  ids: string[],
+  isHidden: boolean,
+): GroceryProduct[] {
+  if (typeof window === "undefined") return GROCERY_PRODUCTS;
+  const idSet = new Set(ids);
+  const currentAll = getAllAdminProducts();
+  const changedProducts: GroceryProduct[] = [];
+
+  const nextAll = currentAll.map((p) => {
+    if (idSet.has(p.id)) {
+      const updated = { ...p, isHidden };
+      changedProducts.push(updated);
+      return updated;
+    }
+    return p;
+  });
+
+  if (serverAdminProductsCache) {
+    serverAdminProductsCache = nextAll;
+  }
+  if (serverProductsCache) {
+    serverProductsCache = nextAll.filter((p) => !p.isHidden);
+  }
+
+  const custom = getCustomProducts();
+  const customMap = new Map(custom.map((p) => [p.id, p]));
+  for (const cp of changedProducts) {
+    customMap.set(cp.id, cp);
+  }
+
+  try {
+    localStorage.setItem(
+      "tailgrocery_custom_products",
+      JSON.stringify(Array.from(customMap.values())),
+    );
+    window.dispatchEvent(new CustomEvent("grocery-products-updated"));
+  } catch (e) {
+    console.error("Failed to update product visibility locally", e);
+  }
+
+  return nextAll;
 }
 
 // Save or update a product
@@ -49064,12 +49137,16 @@ export function saveProduct(product: GroceryProduct): GroceryProduct[] {
   } else {
     updated = [product, ...custom];
   }
-  if (serverProductsCache) {
-    const cacheIdx = serverProductsCache.findIndex((p) => p.id === product.id);
-    serverProductsCache =
-      cacheIdx >= 0
-        ? serverProductsCache.map((p, idx) => (idx === cacheIdx ? product : p))
-        : [product, ...serverProductsCache];
+  if (serverAdminProductsCache) {
+    const adminIdx = serverAdminProductsCache.findIndex((p) => p.id === product.id);
+    serverAdminProductsCache =
+      adminIdx >= 0
+        ? serverAdminProductsCache.map((p, idx) => (idx === adminIdx ? product : p))
+        : [product, ...serverAdminProductsCache];
+    serverProductsCache = serverAdminProductsCache.filter((p) => !p.isHidden);
+  } else if (serverProductsCache) {
+    const without = serverProductsCache.filter((p) => p.id !== product.id);
+    serverProductsCache = product.isHidden ? without : [product, ...without];
   }
   try {
     localStorage.setItem("tailgrocery_deleted_products", JSON.stringify(deleted));
@@ -49090,11 +49167,19 @@ export function saveBulkProducts(newProducts: GroceryProduct[]): GroceryProduct[
   const custom = getCustomProducts();
   const remaining = custom.filter((p) => !newProductIds.has(p.id));
   const updated = [...newProducts, ...remaining];
-  if (serverProductsCache) {
+  if (serverAdminProductsCache) {
+    const remainingAdmin = serverAdminProductsCache.filter(
+      (p) => !newProductIds.has(p.id),
+    );
+    serverAdminProductsCache = [...newProducts, ...remainingAdmin];
+    serverProductsCache = serverAdminProductsCache.filter((p) => !p.isHidden);
+  } else if (serverProductsCache) {
     const remainingServer = serverProductsCache.filter(
       (p) => !newProductIds.has(p.id),
     );
-    serverProductsCache = [...newProducts, ...remainingServer];
+    serverProductsCache = [...newProducts, ...remainingServer].filter(
+      (p) => !p.isHidden,
+    );
   }
   try {
     localStorage.setItem("tailgrocery_deleted_products", JSON.stringify(cleanedDeleted));
@@ -49111,6 +49196,11 @@ export function deleteProduct(productId: string): GroceryProduct[] {
   if (typeof window === "undefined") return GROCERY_PRODUCTS;
   const custom = getCustomProducts().filter((p) => p.id !== productId);
   const deleted = Array.from(new Set([...getDeletedProductIds(), productId]));
+  if (serverAdminProductsCache) {
+    serverAdminProductsCache = serverAdminProductsCache.filter(
+      (p) => p.id !== productId,
+    );
+  }
   if (serverProductsCache) {
     serverProductsCache = serverProductsCache.filter((p) => p.id !== productId);
   }
